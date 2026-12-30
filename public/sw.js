@@ -4,7 +4,7 @@
    - same-origin static assets are cache-first and filled in as they are fetched
    Bump VERSION when shipping a new build to drop old caches on activate. */
 
-const VERSION = 'v3';
+const VERSION = 'v4';
 const CACHE = `planner-2027-${VERSION}`;
 
 const CORE = [
@@ -43,6 +43,17 @@ self.addEventListener('activate', (event) => {
         ),
       )
       .then(() => self.clients.claim()),
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
+      const client = clients.find((item) => 'focus' in item);
+      if (client) return client.focus();
+      return self.clients.openWindow('./');
+    }),
   );
 });
 

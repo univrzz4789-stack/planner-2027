@@ -132,7 +132,9 @@ How alerts are delivered:
   stop them. A background tick also catches up alerts missed after sleep/wake (last 30
   minutes, latest missed alert per reminder only).
 - **Browser / PWA** — reminders fire while the tab stays open via the Web Notifications
-  API, with the same catch-up rule after the tab was asleep.
+  API (falling back to `ServiceWorkerRegistration.showNotification()` on Android Chrome,
+  which blocks the `Notification` constructor), with the same catch-up rule after the tab
+  was asleep. Tapping a service-worker notification focuses or reopens the app.
 - **Packaged mobile** — Android/iOS scheduling is not wired up yet; the Settings card
   explains that reminders fire in the desktop apps and browsers.
 

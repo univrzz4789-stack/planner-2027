@@ -68,6 +68,44 @@ export async function requestNotificationPermission(): Promise<ReminderPermissio
   }
 }
 
+/**
+ * Shows a browser notification.
+ *
+ * Desktop browsers allow `new Notification(...)`. Chrome on Android forbids that
+ * constructor ("Illegal constructor. Use ServiceWorkerRegistration.showNotification()
+ * instead."), so fall back to the registered service worker's showNotification().
+ */
+async function showWebNotification(title: string, options: NotificationOptions, onClick?: () => void): Promise<boolean> {
+  if (typeof Notification !== 'undefined') {
+    try {
+      const notification = new Notification(title, options);
+      if (onClick) notification.onclick = onClick;
+      return true;
+    } catch {
+      /* Illegal constructor on Android Chrome — fall through to the service worker. */
+    }
+  }
+  if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
+    try {
+      let registration = await navigator.serviceWorker.getRegistration();
+      if (!registration || !registration.active) {
+        registration =
+          (await Promise.race([
+            navigator.serviceWorker.ready,
+            new Promise<null>((resolve) => setTimeout(() => resolve(null), 2000)),
+          ])) ?? registration;
+      }
+      if (registration && typeof registration.showNotification === 'function') {
+        await registration.showNotification(title, options);
+        return true;
+      }
+    } catch {
+      return false;
+    }
+  }
+  return false;
+}
+
 /** Sends an immediate test toast. Requests permission first if needed. */
 export async function sendTestReminderNotification(): Promise<{ ok: boolean; message: string }> {
   const capability = reminderCapability();
@@ -90,15 +128,18 @@ export async function sendTestReminderNotification(): Promise<{ ok: boolean; mes
     if (capability === 'desktop') {
       const { sendNotification } = await import('@tauri-apps/plugin-notification');
       sendNotification({ title, body });
-    } else {
-      new Notification(title, { body, tag: 'planner-reminder-test' });
+      return {
+        ok: true,
+        message: 'Test sent. If you do not see it, check your system notification settings for 2027 Planner.',
+      };
+    }
+    const shown = await showWebNotification(title, { body, tag: 'planner-reminder-test' });
+    if (!shown) {
+      return { ok: false, message: 'Could not show a notification in this browser.' };
     }
     return {
       ok: true,
-      message:
-        capability === 'desktop'
-          ? 'Test sent. If you do not see it, check your system notification settings for 2027 Planner.'
-          : 'Test sent. If you do not see it, check your browser site settings for notifications.',
+      message: 'Test sent. If you do not see it, check your browser site settings for notifications.',
     };
   } catch (err) {
     return { ok: false, message: err instanceof Error ? err.message : 'Could not send the test notification.' };
@@ -106,21 +147,13 @@ export async function sendTestReminderNotification(): Promise<{ ok: boolean; mes
 }
 
 /** Browser-only immediate toast for the in-tab scheduler. */
-export function showWebReminderNotification(alert: ReminderAlert): boolean {
-  if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return false;
-  try {
-    const notification = new Notification(alert.title, {
-      body: alert.body,
-      tag: `planner-reminder-${alert.reminderId}`,
-    });
-    notification.onclick = () => {
-      window.focus();
-      notification.close();
-    };
-    return true;
-  } catch {
-    return false;
-  }
+export function showWebReminderNotification(alert: ReminderAlert): void {
+  if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+  void showWebNotification(
+    alert.title,
+    { body: alert.body, tag: `planner-reminder-${alert.reminderId}` },
+    () => window.focus(),
+  );
 }
 
 /** Concrete alert handed to the Rust scheduler for exact-time delivery. */

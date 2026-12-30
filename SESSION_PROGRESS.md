@@ -3,7 +3,7 @@
 ## Goal
 Sell "pay once, lifetime access, all platforms (Win/macOS/Android+iOS via App Store unlocked by same key), $29, roll-over into future years, public repo". Launch at $0 cost first (unsigned builds).
 
-## STATUS — REMINDERS FEATURE DONE, RUST BUILD VERIFIED, QA 156/156, COMMITTED
+## STATUS — REMINDERS FEATURE DONE, RUST BUILD VERIFIED, QA 161/161, COMMITTED
 
 ### Completed this session
 - Rust compile: `cargo check` and `cargo build` (dev) both pass on Linux with WebKitGTK 2.52.6
@@ -16,10 +16,12 @@ Sell "pay once, lifetime access, all platforms (Win/macOS/Android+iOS via App St
   - New section 5 — web reminders (fake clock at 2026-12-30 21:58:30 UTC, paused + `runFor`) with mocked Notification: Up next card (off state, link to settings), capability + read-only permission copy, seed Sleep reminder, enable permission request + next alert, Send test, add reminder validation (empty title, custom leads 0/721, custom lead add/remove, preset lead), save + persistence, in-tab scheduled firing ("Sleep" at 10 PM and "Stretch" with custom message), edit cancel/save keeping id, double-confirm delete, chosen days (empty rejected, Sat/Sun + 1hr/45m/30m leads), monthly (day 0/32 rejected, 31st, next tomorrow), one-time (past rejected, future accepted), Up next top 3 alerts, reload persistence, v3 → v4 migration to empty reminders (no Up next).
   - New section 6 — permission denied: reminder saved off, blocked copy/notice, toggle stays off, Send test error, no notification fired, permission requested once.
   - New section 7 — desktop simulation (Windows UA + mocked Tauri invoke/events, Notification granted): launch syncs empty queue, enabling pushes concrete alerts (id/title/body/alertAt/reminderId), native count shown, Send test fires, scheduler rejection shows error box, resync clears it, disabling pushes empty queue.
-  - Final run: **156 ok, ALL PASS**, no unexpected console/page errors. Output: `/tmp/opencode/qa/phase1-out-today.txt`.
+  - New section 8 — Android Chrome fallback (mobile UA + Notification constructor throwing "Illegal constructor" + mocked service worker registration): Send test and in-tab alert go through `ServiceWorkerRegistration.showNotification()`, no error shown, toggle enables reminder.
+  - Final run: **161 ok, ALL PASS**, no unexpected console/page errors. Output: `/tmp/opencode/qa/phase1-out-today.txt`.
+- Android Chrome bug fixed (found from phone screenshot on `localhost:4173`): `src/lib/notifications.ts` now routes web notifications through `showWebNotification`: tries `new Notification(...)` first (desktop browsers + test mocks), and when that throws (Chrome Android) falls back to the registered service worker's `showNotification()`, waiting briefly for `serviceWorker.ready` if the registration is not active yet. `public/sw.js` adds a `notificationclick` handler (focus or reopen app) and bumps cache VERSION to `v4` (QA check updated).
 - `npm run lint` clean, `npm run build` clean.
 - Docs updated: `NOTES.md` (new "Reminders (local notifications)" section; Rust build note), `README.md` (Today/Settings bullets, new "Reminders" section, notification plugin, project map).
-- Reminders work committed (types, lib, components, styles, Rust scheduler, Cargo.lock, docs).
+- Reminders work committed (types, lib, components, styles, Rust scheduler, Cargo.lock, docs) as `fcddb9c`; Android Chrome SW fallback + sw v4 committed immediately after.
 
 ### Reminders implementation (already in place)
 - `src/types.ts` — `ReminderRepeat`, `Reminder`, `PlannerData.reminders`.

@@ -119,8 +119,11 @@ carried over.
   it to `src-tauri/src/reminders.rs` — 5-second background tick, catch-up/wake-gap rules,
   system toasts via `tauri-plugin-notification`, and a `tray-icon` tray (Open/Quit,
   left-click shows the window) with close-to-tray. Web/PWA runs an in-tab 10-second tick
-  with Web Notifications while the tab is open. Packaged Android/iOS is intentionally not
-  implemented yet; the Settings card says so
+  with Web Notifications while the tab is open (Chrome on Android blocks the `Notification`
+  constructor, so `showWebNotification` falls back to the service worker's
+  `showNotification()`, waiting briefly for `serviceWorker.ready`; `sw.js` handles
+  `notificationclick` to focus/reopen the app and cache version is now `v4`). Packaged
+  Android/iOS is intentionally not implemented yet; the Settings card says so
 - Permission is read on mount only; requested only from explicit actions (enabling a
   reminder, saving an enabled one, or Send test). Defaults: a heads-up is its own
   notification ("Sleep in 1 hour", "Sleep in 30 minutes", … then "Sleep")
@@ -131,7 +134,8 @@ carried over.
   add / edit / delete (double-tap confirm) / toggle / test / permission granted and denied /
   validation (empty title, custom leads 0 and 721, no chosen days, monthly day range, past
   one-time date) / Up next / in-tab scheduled firing / v3 → v4 migration / desktop queue
-  push and scheduler error recovery. Linux `cargo check` and `cargo build` pass. Still to
+  push and scheduler error recovery / Android Chrome illegal-constructor fallback through
+  the service worker. Linux `cargo check` and `cargo build` pass. Still to
   verify on a real Windows/macOS run: OS notification permission dialogs, tray and
   close-to-tray behavior, native toast delivery
 - Tauri wiring: `tauri-plugin-notification = "2"`, `notification:default` capability,
