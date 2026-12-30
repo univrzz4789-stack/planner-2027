@@ -44,6 +44,17 @@ Sell "pay once, lifetime access, all platforms (Win/macOS/Android+iOS via App St
   768×1024, 390×844; dark/light, clear/frosted, blank and goals-only states. No horizontal
   overflow. `npm run lint`, `npm run build` clean; phase1 QA re-run ALL PASS (161 checks).
 
+### Layout polish — compact sidebar, centered shell, unified spacing
+- Sidebar card reduced to 244px wide (from 272px) with tighter inner padding, 34px brand mark,
+  40px nav rows, 38px preference rows and a 34px avatar.
+- App shell centered with max-width 1440px, 16px outer gutter and 16px sidebar/main gap;
+  main content fills the shell symmetrically (aligned to sidebar top) and centers on wide screens.
+- Unified spacing scale: `--space: 16px` for section/grid gaps and `--pad: 20px` for all card
+  padding (bento cards, stat cells, goal/tracker rows, hero card, up-next card); all page grids
+  use 16px gaps and the header/content gap is 16px everywhere.
+- Kept the latest bento Life Dashboard design; still one screen at 1440×950 and 1366×768.
+  Re-ran lint, build and phase1 QA (ALL PASS).
+
 ### Reminders implementation (already in place)
 - `src/types.ts` — `ReminderRepeat`, `Reminder`, `PlannerData.reminders`.
 - `src/lib/reminders.ts` — scheduling core: repeats, month-end clamp, leads 60/30/10/0 + custom 1–720, normalize/validate/draftToReminder, upcomingAlerts, nextAlertForReminder, dueAlerts catch-up (30 min, latest per reminder), labels/summaries.

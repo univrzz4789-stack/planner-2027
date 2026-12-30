@@ -148,7 +148,7 @@ export default function App() {
         aria-current={active ? 'page' : undefined}
         onClick={() => setPage(item.id)}
       >
-        <Icon size={19} aria-hidden />
+        <Icon size={18} aria-hidden />
         <span>{item.label}</span>
         {item.id === 'today' && todayCount > 0 ? <span className="nav-count">{todayCount}</span> : null}
       </button>
@@ -186,7 +186,7 @@ export default function App() {
         <p className="nav-label">Preferences</p>
         <div className="pref-group">
           <div className="pref-row">
-            <Layers size={17} aria-hidden />
+            <Layers size={16} aria-hidden />
             <span className="grow">Clear glass</span>
             <Switch
               label="Clear glass"
@@ -195,7 +195,7 @@ export default function App() {
             />
           </div>
           <div className="pref-row">
-            <Moon size={17} aria-hidden />
+            <Moon size={16} aria-hidden />
             <span className="grow">Focus mode</span>
             <Switch
               label="Focus mode"
