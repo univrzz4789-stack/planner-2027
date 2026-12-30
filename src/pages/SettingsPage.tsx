@@ -271,7 +271,7 @@ export function SettingsPage() {
               <pre style={{ margin: '10px 0 0', whiteSpace: 'pre-wrap', fontSize: 12.5 }}>{'VITE_SUPABASE_URL=https://your-project.supabase.co\nVITE_SUPABASE_ANON_KEY=your-anon-public-key'}</pre>
             </div>
             <p className="small muted" style={{ margin: 0 }}>
-              Then in Supabase: run this SQL (SQL Editor → New query → Run); under Authentication → URL Configuration add your Site URL and <code>http://localhost:5173/**</code>; under Authentication → Emails → Magic Link include <code>{'{{ .Token }}'}</code> so the email carries a 6-digit code; and under Authentication → SMTP Settings connect your own sender (Resend) — Supabase&apos;s built-in email is rate-limited for testing only.
+              Then in Supabase: run this SQL (SQL Editor → New query → Run); under Authentication → URL Configuration add your Site URL and Redirect URLs for <code>http://localhost:5173/**</code> (dev) and <code>http://localhost:4173/**</code> (preview); under Authentication → Emails → Magic Link include <code>{'{{ .Token }}'}</code> so the email carries a 6-digit code; and under Authentication → SMTP Settings connect your own sender (Resend) — Supabase&apos;s built-in email is rate-limited for testing only. Keys are baked in at build time, so run <code>npm run build</code> before previewing.
             </p>
             <details>
               <summary className="small" style={{ cursor: 'pointer', fontWeight: 600 }}>Show setup SQL</summary>

@@ -46,7 +46,7 @@ Sell "pay once, lifetime access, all platforms (Win/macOS/Android+iOS via App St
 1. **Supabase** project → `.env.local` + GitHub repo Variables:
    - `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`
    - SQL Editor: run `SYNC_SQL` (from `src/lib/sync.ts` or Settings → Show setup SQL)
-   - Auth → URL Configuration: Site URL + `http://localhost:5173/**` + deployed URL `/**`
+   - Auth → URL Configuration: Site URL + `http://localhost:5173/**` (dev) + `http://localhost:4173/**` (preview) + deployed URL `/**`
    - Auth → Emails → Magic Link: include `{{ .Token }}` in the body (sends the 6-digit code)
    - Auth → SMTP Settings: connect Resend (host `smtp.resend.com`, port 465, user `resend`, password = Resend API key, verified from address)
 2. **Gumroad**: create product ("2027 Planner", $29) → `VITE_GUMROAD_PRODUCT_ID`, optional `VITE_GUMROAD_PRODUCT_PERMALINK`, `VITE_GUMROAD_PRODUCT_URL`

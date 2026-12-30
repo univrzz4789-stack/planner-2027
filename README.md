@@ -80,8 +80,9 @@ calendar sync of any kind; it only syncs its own planner data between devices.
    `public.planner2027_states` with Row Level Security so each signed-in user can only read
    and write their own row, and adds the table to the realtime publication.
 4. Under Authentication → URL Configuration, set **Site URL** to your deployed origin and
-   add **Redirect URLs** for `https://your-site/**` plus `http://localhost:5173/**` (used by
-   the web magic-link fallback and sign-in redirects).
+   add **Redirect URLs** for `https://your-site/**` plus `http://localhost:5173/**` (dev
+   server) and `http://localhost:4173/**` (preview build) (used by the web magic-link
+   fallback and sign-in redirects).
 5. Under Authentication → Emails → Magic Link, edit the template so the body includes
    `{{ .Token }}`. The app signs in with the 6-digit code from that email; without
    `{{ .Token }}` the email only contains a link and the code field has nothing to accept.
@@ -93,6 +94,10 @@ calendar sync of any kind; it only syncs its own planner data between devices.
    enter your email → Email me a code**, then type the 6-digit code from the inbox. Use the
    same email on your other device. On the web (not packaged builds) a "sign-in link
    instead" fallback is also offered; packaged desktop/mobile builds use the code flow only.
+
+`.env.local` is read when the dev server starts and baked into production builds, so after
+changing it restart `npm run dev` (port 5173) or run `npm run build` before `npm run
+preview` (port 4173).
 
 How syncing behaves:
 
