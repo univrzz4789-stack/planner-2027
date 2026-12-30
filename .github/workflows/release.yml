@@ -1,0 +1,255 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  meta:
+    name: Version
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: version
+        run: |
+          VERSION=$(node -e "console.log(JSON.parse(require('fs').readFileSync('package.json','utf8')).version)")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+  desktop:
+    name: Desktop (${{ matrix.name }})
+    needs: meta
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: windows
+            platform: windows-latest
+            args: ''
+            rust-targets: ''
+          - name: macos
+            platform: macos-latest
+            args: '--target universal-apple-darwin'
+            rust-targets: 'aarch64-apple-darwin,x86_64-apple-darwin'
+    runs-on: ${{ matrix.platform }}
+    env:
+      VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL || secrets.VITE_SUPABASE_URL }}
+      VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY || secrets.VITE_SUPABASE_ANON_KEY }}
+      VITE_GUMROAD_PRODUCT_ID: ${{ vars.VITE_GUMROAD_PRODUCT_ID || secrets.VITE_GUMROAD_PRODUCT_ID }}
+      VITE_GUMROAD_PRODUCT_PERMALINK: ${{ vars.VITE_GUMROAD_PRODUCT_PERMALINK || secrets.VITE_GUMROAD_PRODUCT_PERMALINK }}
+      VITE_GUMROAD_PRODUCT_URL: ${{ vars.VITE_GUMROAD_PRODUCT_URL || secrets.VITE_GUMROAD_PRODUCT_URL }}
+      VITE_UPDATE_FEED_URL: ${{ vars.VITE_UPDATE_FEED_URL || secrets.VITE_UPDATE_FEED_URL }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.rust-targets }}
+
+      - name: Cache Rust
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: './src-tauri -> target'
+          key: ${{ matrix.name }}
+
+      - run: npm ci
+
+      - name: Check build configuration
+        shell: bash
+        run: |
+          if [ -z "$VITE_GUMROAD_PRODUCT_ID" ] && [ -z "$VITE_GUMROAD_PRODUCT_PERMALINK" ]; then
+            echo "::warning title=License gate off::VITE_GUMROAD_PRODUCT_ID is not configured; packaged builds will not ask for a license key."
+          fi
+          if [ -z "$VITE_SUPABASE_URL" ] || [ -z "$VITE_SUPABASE_ANON_KEY" ]; then
+            echo "::warning title=Sync off::VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY are not configured; sync will show as off in this build."
+          fi
+
+      - name: Build Tauri bundles
+        shell: bash
+        run: npx tauri build ${{ matrix.args }}
+
+      - name: Stage release assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="${{ needs.meta.outputs.version }}"
+          mkdir -p release-assets
+          if [ "${{ matrix.name }}" = "windows" ]; then
+            nsis=$(find src-tauri/target/release/bundle/nsis -maxdepth 1 -name '*.exe' | head -n 1)
+            msi=$(find src-tauri/target/release/bundle/msi -maxdepth 1 -name '*.msi' | head -n 1)
+            cp "$nsis" "release-assets/2027-Planner-${VERSION}-windows-x64-setup.exe"
+            cp "$msi" "release-assets/2027-Planner-${VERSION}-windows-x64.msi"
+          else
+            dmg=$(find src-tauri/target/universal-apple-darwin/release/bundle/dmg -maxdepth 1 -name '*.dmg' | head -n 1)
+            cp "$dmg" "release-assets/2027-Planner-${VERSION}-macos-universal.dmg"
+          fi
+          ls -lh release-assets
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: desktop-${{ matrix.name }}
+          path: release-assets/*
+          if-no-files-found: error
+
+  android:
+    name: Android (APK)
+    needs: meta
+    runs-on: ubuntu-latest
+    env:
+      VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL || secrets.VITE_SUPABASE_URL }}
+      VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY || secrets.VITE_SUPABASE_ANON_KEY }}
+      VITE_GUMROAD_PRODUCT_ID: ${{ vars.VITE_GUMROAD_PRODUCT_ID || secrets.VITE_GUMROAD_PRODUCT_ID }}
+      VITE_GUMROAD_PRODUCT_PERMALINK: ${{ vars.VITE_GUMROAD_PRODUCT_PERMALINK || secrets.VITE_GUMROAD_PRODUCT_PERMALINK }}
+      VITE_GUMROAD_PRODUCT_URL: ${{ vars.VITE_GUMROAD_PRODUCT_URL || secrets.VITE_GUMROAD_PRODUCT_URL }}
+      VITE_UPDATE_FEED_URL: ${{ vars.VITE_UPDATE_FEED_URL || secrets.VITE_UPDATE_FEED_URL }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages and NDK
+        run: |
+          set -euo pipefail
+          SDK="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          yes | sdkmanager --licenses > /dev/null || true
+          yes | sdkmanager --install "platforms;android-37" "build-tools;37.0.0" "platform-tools" "ndk;29.0.13846066" | tail -n 5
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_HOME=$SDK/ndk/29.0.13846066" >> "$GITHUB_ENV"
+          echo "NDK_HOME=$SDK/ndk/29.0.13846066" >> "$GITHUB_ENV"
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi,i686-linux-android,x86_64-linux-android
+
+      - name: Cache Rust
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: './src-tauri -> target'
+          key: android
+
+      - run: npm ci
+
+      - name: Check build configuration
+        run: |
+          if [ -z "$VITE_GUMROAD_PRODUCT_ID" ] && [ -z "$VITE_GUMROAD_PRODUCT_PERMALINK" ]; then
+            echo "::warning title=License gate off::VITE_GUMROAD_PRODUCT_ID is not configured; packaged builds will not ask for a license key."
+          fi
+          if [ -z "$VITE_SUPABASE_URL" ] || [ -z "$VITE_SUPABASE_ANON_KEY" ]; then
+            echo "::warning title=Sync off::VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY are not configured; sync will show as off in this build."
+          fi
+
+      # Debug-signed APK: installs on any phone without a keystore secret. See README "Release builds"
+      # for switching to a release keystore before charging money or publishing to a store.
+      - name: Init Android project
+        run: npx tauri android init --ci --skip-targets-install
+
+      - name: Build universal APK
+        run: npx tauri android build --debug --apk --ci
+
+      - name: Stage release assets
+        run: |
+          set -euo pipefail
+          VERSION="${{ needs.meta.outputs.version }}"
+          mkdir -p release-assets
+          apk=$(find src-tauri/gen/android/app/build/outputs/apk -name '*.apk' | head -n 1)
+          if [ -z "$apk" ]; then
+            echo "No APK produced" >&2
+            exit 1
+          fi
+          cp "$apk" "release-assets/2027-Planner-${VERSION}-android.apk"
+          ls -lh release-assets
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: android
+          path: release-assets/*
+          if-no-files-found: error
+
+  publish:
+    name: Draft release + update feed
+    needs: [meta, desktop, android]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: Generate update feed
+        env:
+          GUMROAD_URL: ${{ vars.VITE_GUMROAD_PRODUCT_URL || secrets.VITE_GUMROAD_PRODUCT_URL }}
+        run: |
+          node scripts/make-update-feed.mjs \
+            --version "${{ needs.meta.outputs.version }}" \
+            --repo "${{ github.repository }}" \
+            --notes "Bug fixes and improvements. See GitHub Releases for details." \
+            --gumroad "$GUMROAD_URL" \
+            --out release-assets/latest.json
+
+      - name: Create draft GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ needs.meta.outputs.version }}
+          name: 2027 Planner v${{ needs.meta.outputs.version }}
+          draft: true
+          prerelease: false
+          fail_on_unmatched_files: true
+          files: release-assets/*
+          body: |
+            ## 2027 Planner v${{ needs.meta.outputs.version }}
+
+            One purchase, every platform. Enter your Gumroad license key on first launch.
+
+            ### Install
+            - **Windows** — run `2027-Planner-${{ needs.meta.outputs.version }}-windows-x64-setup.exe` (or the `.msi`). These builds are unsigned, so SmartScreen may warn once: **More info → Run anyway**.
+            - **macOS** — open `2027-Planner-${{ needs.meta.outputs.version }}-macos-universal.dmg` and drag the app to Applications. First launch: right-click the app → **Open** (or System Settings → Privacy & Security → Open Anyway).
+            - **Android** — copy `2027-Planner-${{ needs.meta.outputs.version }}-android.apk` to your phone and open it. Allow "Install unknown apps" when asked. This first APK is debug-signed; a release-signed APK will replace it in a future update.
+            - **iOS** — coming later; the same license key will unlock it.
+
+            `latest.json` is attached for the in-app update check. Planner data stays on your devices unless you turn on sync.
+      - name: Publish update feed branch
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/update-feed
+          cp release-assets/latest.json /tmp/update-feed/latest.json
+          cd /tmp/update-feed
+          git init -q -b update-feed
+          git add latest.json
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "Update feed for v${{ needs.meta.outputs.version }}"
+          git push --force "https://x-access-token:${GITHUB_TOKEN}@github.com/${{ github.repository }}.git" update-feed

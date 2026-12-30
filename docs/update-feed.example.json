@@ -1,0 +1,12 @@
+{
+  "version": "0.2.0",
+  "releasedAt": "2027-01-15",
+  "notes": "Faster backups and a refreshed planner.",
+  "gumroad": "https://gumroad.com/library",
+  "downloads": {
+    "windows": "https://example.com/planner-2027/2027Planner-0.2.0-windows-x64.exe",
+    "macos": "https://example.com/planner-2027/2027Planner-0.2.0-macos-universal.dmg",
+    "android": "https://example.com/planner-2027/2027Planner-0.2.0-android.apk",
+    "ios": "https://apps.apple.com/app/id0000000000"
+  }
+}
