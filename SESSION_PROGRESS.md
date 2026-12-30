@@ -55,6 +55,22 @@ Sell "pay once, lifetime access, all platforms (Win/macOS/Android+iOS via App St
 - Kept the latest bento Life Dashboard design; still one screen at 1440×950 and 1366×768.
   Re-ran lint, build and phase1 QA (ALL PASS).
 
+### Alignment pass — equal gutters and flush bento bottom
+- App shell uses a 24px outer gutter / sidebar gap (16px on short screens) and stretches its
+  main column, so the gutter above, below, left and right of the whole UI is equal (24px at
+  1440×950, 16px at 1366×768) and the floating sidebar card lines up with the bento grid:
+  grid left/right/top sit flush with the sidebar island, grid bottom sits flush with the
+  sidebar bottom.
+- Bento grid now uses `grid-template-rows: auto minmax(0, 9fr) minmax(0, 10fr)` inside a
+  flex column (`page-enter` → `dash-board` → `bento-grid` flex:1) so row 2 and row 3 share the
+  remaining height, keeping every card the same row height and filling the shell.
+- Short-desktop media query widened to `min-width: 1181px and max-height: 900px` (was 840px)
+  with its own 16px shell gutter so 1536×864, 1440×900 and 1366×768 all fit one screen;
+  tablet (≤1180px) resets `grid-template-rows` and stops stretching (`flex: 0 0 auto`).
+- Verified: 1440×950 (scrollH 950, grid bottom 926 = sidebar bottom), 1366×768 (scrollH 768),
+  1536×864, 1440×900, 1920×1080 (shell centered, x 240..1680), 1024×900, 768×1024, 390×844
+  (no horizontal overflow); all 9 pages re-shot at 1440×950.
+
 ### Reminders implementation (already in place)
 - `src/types.ts` — `ReminderRepeat`, `Reminder`, `PlannerData.reminders`.
 - `src/lib/reminders.ts` — scheduling core: repeats, month-end clamp, leads 60/30/10/0 + custom 1–720, normalize/validate/draftToReminder, upcomingAlerts, nextAlertForReminder, dueAlerts catch-up (30 min, latest per reminder), labels/summaries.

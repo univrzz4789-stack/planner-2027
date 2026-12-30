@@ -17,7 +17,7 @@
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --glass-blur: 20px;
   --glass-blur-sm: 12px;
-  --side-gap: 16px;
+  --side-gap: 24px;
   --side-w: 244px;
 }
 
@@ -207,8 +207,8 @@ body::after {
 .app-shell {
   display: grid;
   grid-template-columns: var(--side-w) minmax(0, 1fr);
-  align-items: start;
-  gap: var(--space);
+  align-items: stretch;
+  gap: var(--side-gap);
   width: 100%;
   max-width: 1440px;
   margin: 0 auto;
@@ -246,12 +246,17 @@ body::after {
 
 .main-column {
   min-width: 0;
+  min-height: 0;
   padding: 0;
+  display: flex;
+  flex-direction: column;
 }
 
 .main-column:focus { outline: none; }
 
 .main-inner {
+  flex: 1;
+  min-height: 0;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
@@ -1440,6 +1445,18 @@ body::after {
 /* ---------- Life Dashboard: compact bento ---------- */
 
 .dash-board { min-width: 0; }
+.main-inner-dashboard .page-enter {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.main-inner-dashboard .dash-board {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
 
 .bento-grid {
   display: grid;
@@ -1448,8 +1465,11 @@ body::after {
     "vision vision numbers numbers"
     "tasks habits balance balance"
     "goals trackers routines routines";
+  grid-template-rows: auto minmax(0, 9fr) minmax(0, 10fr);
   gap: var(--space);
   align-items: stretch;
+  flex: 1;
+  min-height: 0;
 }
 
 .bento-vision { grid-area: vision; }
@@ -3088,6 +3108,8 @@ body::after {
       "balance balance"
       "routines routines"
       "goals trackers";
+    grid-template-rows: none;
+    flex: 0 0 auto;
   }
   .task-week { min-height: 128px; }
 }
@@ -3155,7 +3177,8 @@ body::after {
 
 
 /* Short desktop screens: keep the whole bento on one screen at 1366x768 */
-@media (min-width: 1181px) and (max-height: 840px) {
+@media (min-width: 1181px) and (max-height: 900px) {
+  .app-shell { --side-gap: 16px; gap: 16px; padding: 16px; }
   .main-inner { gap: 10px; }
   .page-head-dashboard .page-title { font-size: 28px; }
   .bento-grid { gap: 10px; }
