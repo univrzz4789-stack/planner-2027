@@ -271,7 +271,7 @@ export function SettingsPage() {
               <pre style={{ margin: '10px 0 0', whiteSpace: 'pre-wrap', fontSize: 12.5 }}>{'VITE_SUPABASE_URL=https://your-project.supabase.co\nVITE_SUPABASE_ANON_KEY=your-anon-public-key'}</pre>
             </div>
             <p className="small muted" style={{ margin: 0 }}>
-              Then in Supabase: run this SQL (SQL Editor → New query → Run); under Authentication → URL Configuration add your Site URL and Redirect URLs for <code>http://localhost:5173/**</code> (dev) and <code>http://localhost:4173/**</code> (preview); under Authentication → Emails → Magic Link include <code>{'{{ .Token }}'}</code> so the email carries a 6-digit code; and under Authentication → SMTP Settings connect your own sender (Resend) — Supabase&apos;s built-in email is rate-limited for testing only. Keys are baked in at build time, so run <code>npm run build</code> before previewing.
+              Then in Supabase: run this SQL (SQL Editor → New query → Run); under Authentication → URL Configuration add your Site URL and Redirect URLs for <code>http://localhost:5173/**</code> (dev) and <code>http://localhost:4173/**</code> (preview); under Authentication → Emails add <code>{'{{ .Token }}'}</code> to both the <em>Magic link or OTP</em> and <em>Confirm sign up</em> templates so every email carries the one-time code; and under Authentication → SMTP Settings connect your own sender (Resend) — Supabase&apos;s built-in email is rate-limited for testing only. Keys are baked in at build time, so run <code>npm run build</code> before previewing.
             </p>
             <details>
               <summary className="small" style={{ cursor: 'pointer', fontWeight: 600 }}>Show setup SQL</summary>
@@ -300,11 +300,11 @@ export function SettingsPage() {
         ) : codeSentTo ? (
           <form onSubmit={(event) => void submitCode(event)} className="stack-sm" noValidate>
             <div className="note-box success">
-              <strong>Check your inbox for {codeSentTo}.</strong> Enter the 6-digit code below — it expires in an hour.
+              <strong>Check your inbox for {codeSentTo}.</strong> Enter the code from the email below — it expires in one hour.
             </div>
             <div className="form-row">
               <div className="field grow">
-                <label className="field-label" htmlFor="sync-code">6-digit code</label>
+                <label className="field-label" htmlFor="sync-code">Sign-in code</label>
                 <input
                   id="sync-code"
                   className="input code-input"
@@ -312,7 +312,7 @@ export function SettingsPage() {
                   onChange={(event) => setCode(event.target.value.replace(/\D/g, '').slice(0, 10))}
                   inputMode="numeric"
                   autoComplete="one-time-code"
-                  placeholder="000000"
+                  placeholder="Code from email"
                   autoFocus
                 />
               </div>

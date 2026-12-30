@@ -83,15 +83,18 @@ calendar sync of any kind; it only syncs its own planner data between devices.
    add **Redirect URLs** for `https://your-site/**` plus `http://localhost:5173/**` (dev
    server) and `http://localhost:4173/**` (preview build) (used by the web magic-link
    fallback and sign-in redirects).
-5. Under Authentication → Emails → Magic Link, edit the template so the body includes
-   `{{ .Token }}`. The app signs in with the 6-digit code from that email; without
-   `{{ .Token }}` the email only contains a link and the code field has nothing to accept.
+5. Under Authentication → Emails, edit **both** templates so each body includes
+   `{{ .Token }}`: **Magic link or OTP** and **Confirm sign up**. New/unconfirmed email
+   addresses get the Confirm sign up template; already-confirmed addresses get Magic link
+   or OTP. The app accepts the numeric one-time code (6–10 digits, depending on your
+   project's OTP length); without `{{ .Token }}` the email only contains a link and the
+   code field has nothing to accept. (Editing templates requires custom SMTP below.)
 6. Under Authentication → SMTP Settings, connect your own sender (Resend's free tier works:
    host `smtp.resend.com`, port `465`, user `resend`, password = your Resend API key, from
    a verified domain). Supabase's built-in SMTP is rate-limited for testing only and will
    not reliably deliver real sign-in codes.
 7. Restart `npm run dev` (or rebuild). In the app: **Settings → Phone + laptop sync →
-   enter your email → Email me a code**, then type the 6-digit code from the inbox. Use the
+   enter your email → Email me a code**, then type the code from the inbox. Use the
    same email on your other device. On the web (not packaged builds) a "sign-in link
    instead" fallback is also offered; packaged desktop/mobile builds use the code flow only.
 

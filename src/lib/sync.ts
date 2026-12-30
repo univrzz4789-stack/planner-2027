@@ -76,7 +76,7 @@ function normalizeEmail(email: string): string {
   return trimmed;
 }
 
-/** Send a 6-digit sign-in code. Works in the browser and in packaged desktop/mobile apps. */
+/** Send a one-time sign-in code (6–10 digits, per Supabase OTP length). Works in browsers and packaged apps. */
 export async function sendEmailCode(email: string): Promise<void> {
   const client = getClient();
   if (!client) throw new Error('Sync is not configured in this build yet.');

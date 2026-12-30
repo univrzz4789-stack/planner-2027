@@ -73,7 +73,7 @@ carried over.
 - Enforcement: 14-day offline grace (`OFFLINE_GRACE_DAYS`), quiet re-check when the last
   check is older than 24h on launch/focus/online (`increment_uses_count=false`), manual
   "Check now", two-tap "Deactivate this device" (keeps planner data)
-- Sign-in moved to email 6-digit OTP (`signInWithOtp` + `verifyOtp({ type: 'email' })`) so
+- Sign-in moved to email OTP (`signInWithOtp` + `verifyOtp({ type: 'email' })`, 6–10 digits) so
   it works inside packaged webviews without deep links; magic link stays as a web-only
   alternate. Requires Supabase Magic Link template to include `{{ .Token }}` and custom
   SMTP (Resend) for real delivery
