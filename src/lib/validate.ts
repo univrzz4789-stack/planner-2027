@@ -1,4 +1,5 @@
 import type { PlannerData } from '@/types';
+import { isReminderRepeat, isValidISODate, parseReminderTime } from '@/lib/reminders';
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -14,7 +15,7 @@ const hasStrings = (value: Record<string, unknown>, keys: string[]): boolean =>
  */
 export function isPlannerShape(value: unknown): value is PlannerData {
   if (!isRecord(value)) return false;
-  const { profile, settings, meta, tasks, goals, habits, trackers, journal, reflections } = value;
+  const { profile, settings, meta, tasks, goals, habits, trackers, journal, reflections, reminders } = value;
 
   if (!isRecord(profile) || !isString(profile.name) || !isString(profile.tagline) || !isNumber(profile.year)) {
     return false;
@@ -86,6 +87,32 @@ export function isPlannerShape(value: unknown): value is PlannerData {
   if (
     !Array.isArray(reflections) ||
     !reflections.every((entry) => isRecord(entry) && hasStrings(entry, ['date', 'wins', 'lessons', 'next']))
+  ) {
+    return false;
+  }
+  // Older backups predate reminders: absent is fine, present must be well formed.
+  if (reminders !== undefined && (!Array.isArray(reminders) || !reminders.every(isReminderShape))) {
+    return false;
+  }
+  return true;
+}
+
+function isReminderShape(value: unknown): boolean {
+  if (!isRecord(value)) return false;
+  if (!hasStrings(value, ['id', 'title', 'message', 'time', 'date', 'createdAt'])) return false;
+  if (!isBoolean(value.enabled) || !isReminderRepeat(value.repeat)) return false;
+  if (!isNumber(value.dayOfMonth) || !Number.isInteger(value.dayOfMonth) || value.dayOfMonth < 1 || value.dayOfMonth > 31) return false;
+  if (!isString(value.date) || !isValidISODate(value.date)) return false;
+  if (!isString(value.time) || !parseReminderTime(value.time)) return false;
+  if (
+    !Array.isArray(value.days) ||
+    !value.days.every((day) => isNumber(day) && Number.isInteger(day) && day >= 0 && day <= 6)
+  ) {
+    return false;
+  }
+  if (
+    !Array.isArray(value.leadMinutes) ||
+    !value.leadMinutes.every((minutes) => isNumber(minutes) && Number.isInteger(minutes) && minutes >= 0 && minutes <= 720)
   ) {
     return false;
   }

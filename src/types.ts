@@ -54,6 +54,28 @@ export interface DayReflection {
   next: string;
 }
 
+export type ReminderRepeat = 'daily' | 'weekdays' | 'weekends' | 'custom' | 'monthly' | 'once';
+
+export interface Reminder {
+  id: string;
+  title: string;
+  /** Optional custom notification body; '' uses a sensible default. */
+  message: string;
+  /** Local wall-clock time, HH:mm (24-hour). */
+  time: string;
+  repeat: ReminderRepeat;
+  /** 0 Sun .. 6 Sat — used when repeat is 'custom'. */
+  days: number[];
+  /** yyyy-MM-dd — used when repeat is 'once'. */
+  date: string;
+  /** 1–31 — used when repeat is 'monthly'; short months clamp to their last day. */
+  dayOfMonth: number;
+  /** Minutes before the reminder time to alert; 0 means at the time. Sorted descending. */
+  leadMinutes: number[];
+  enabled: boolean;
+  createdAt: string;
+}
+
 export type ThemeMode = 'dark' | 'light';
 
 export type SceneId = 'dusk' | 'mist' | 'tide' | 'grove' | 'ember' | 'rose';
@@ -97,6 +119,7 @@ export interface PlannerData {
   trackers: Tracker[];
   journal: JournalEntry[];
   reflections: DayReflection[];
+  reminders: Reminder[];
   meta: PlannerMeta;
 }
 

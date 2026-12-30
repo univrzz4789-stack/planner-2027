@@ -136,6 +136,22 @@ export function seedData(): PlannerData {
         next: 'Block 90 minutes for the milestone before checking email.',
       },
     ],
+    reminders: [
+      {
+        // A ready-made example, left off until the owner chooses to turn it on.
+        id: makeId('reminder'),
+        title: 'Sleep',
+        message: '',
+        time: '22:00',
+        repeat: 'daily',
+        days: [],
+        date: isoDaysFromToday(0),
+        dayOfMonth: new Date().getDate(),
+        leadMinutes: [60, 30, 10, 0],
+        enabled: false,
+        createdAt: now,
+      },
+    ],
     meta: { updatedAt: now, seeded: true },
   };
 }
@@ -151,6 +167,7 @@ export function blankData(): PlannerData {
     trackers: [],
     journal: [],
     reflections: [],
+    reminders: [],
     meta: { updatedAt: now, seeded: false },
   };
 }

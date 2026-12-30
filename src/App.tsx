@@ -16,6 +16,7 @@ import { usePlannerStore } from '@/store';
 import { isLicenseGateRequired, useLicenseAutoCheck, useLicenseStore } from '@/lib/license';
 import { todayISO, prettyDate } from '@/lib/dates';
 import { resolveSceneCss } from '@/lib/backdrop';
+import { useReminderRuntime } from '@/lib/reminderRuntime';
 import { Avatar, Switch } from '@/components/ui';
 import { LogoMark } from '@/components/Brand';
 import { LicenseGate } from '@/components/LicenseGate';
@@ -61,7 +62,7 @@ const PAGE_META: Record<PageId, { title: string; sub: string }> = {
   trackers: { title: 'Trackers', sub: 'Daily counts against a target you choose.' },
   reflect: { title: 'Reflect', sub: 'Three lines to close the day, plus free journaling.' },
   insights: { title: 'Insights', sub: 'What the last seven days add up to.' },
-  settings: { title: 'Settings', sub: 'Profile, appearance, backdrop, and your data.' },
+  settings: { title: 'Settings', sub: 'Profile, appearance, backdrop, reminders, and your data.' },
 };
 
 const PAGE_IDS: PageId[] = NAV.map((item) => item.id);
@@ -80,6 +81,7 @@ export default function App() {
   const mobileNavRef = useRef<HTMLElement | null>(null);
 
   useLicenseAutoCheck();
+  useReminderRuntime(data.reminders);
 
   const setPage = useCallback((next: PageId) => {
     setPageState(next);

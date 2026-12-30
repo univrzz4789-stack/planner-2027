@@ -106,15 +106,47 @@ carried over.
 - Build-time config in CI comes from repo Variables (or Secrets) with the same
   `VITE_*` names as `.env.local`; jobs emit warnings when licensing vars are missing
 
+## Reminders (local notifications)
+
+- Data: `Reminder` on `PlannerData.reminders`; persist v4 migrates old planners to an empty
+  list (never sample reminders). `src/lib/reminders.ts` is the single scheduling core:
+  repeat rules (daily / weekdays / weekends / chosen days / monthly with month-end
+  clamping / one time), lead presets [60, 30, 10, 0] plus custom 1–720 minutes,
+  normalization, draft validation, next-alert preview, and overdue catch-up (`dueAlerts`,
+  30-minute window, at most the latest missed alert per reminder)
+- Delivery: desktop (Windows/macOS) expands reminders into a 60-day queue of concrete
+  alerts (`buildNativeAlertQueue`, extended via the `reminders://refresh` event) and hands
+  it to `src-tauri/src/reminders.rs` — 5-second background tick, catch-up/wake-gap rules,
+  system toasts via `tauri-plugin-notification`, and a `tray-icon` tray (Open/Quit,
+  left-click shows the window) with close-to-tray. Web/PWA runs an in-tab 10-second tick
+  with Web Notifications while the tab is open. Packaged Android/iOS is intentionally not
+  implemented yet; the Settings card says so
+- Permission is read on mount only; requested only from explicit actions (enabling a
+  reminder, saving an enabled one, or Send test). Defaults: a heads-up is its own
+  notification ("Sleep in 1 hour", "Sleep in 30 minutes", … then "Sleep")
+- UI: Settings → Reminders card + editor; Today → Up next strip showing the next 3 alerts.
+  Seed data includes one "Sleep" reminder at 10:00 PM with 1 hr / 30 min / 10 min / at-time
+  leads, switched off
+- Verified by Playwright with a fake clock and mocked Notification permission/Tauri invoke:
+  add / edit / delete (double-tap confirm) / toggle / test / permission granted and denied /
+  validation (empty title, custom leads 0 and 721, no chosen days, monthly day range, past
+  one-time date) / Up next / in-tab scheduled firing / v3 → v4 migration / desktop queue
+  push and scheduler error recovery. Linux `cargo check` and `cargo build` pass. Still to
+  verify on a real Windows/macOS run: OS notification permission dialogs, tray and
+  close-to-tray behavior, native toast delivery
+- Tauri wiring: `tauri-plugin-notification = "2"`, `notification:default` capability,
+  `tray-icon` feature on the `tauri` crate; `ReminderScheduler` also lives in Rust so the
+  queue survives closing the window to the tray
+
 ## Not done / next
 
 - License flow verified against mocked Gumroad responses (Playwright); still needs one real
   purchase key against a real Gumroad product
-- Tauri shell has not been compiled yet (no Rust/WebKit toolchain locally, crates.io
-  blocked here): first GitHub Actions run or local `npm run tauri dev` must confirm the
-  Rust build, CSP in the packaged webview, native backup save dialog, opener links, and
-  icons. Verify Android SDK 37 / NDK 29 / Gradle 9.9.2 are available to sdkmanager, and the
-  macOS universal target path.
+- Rust compiles locally on Linux (`cargo check` + `cargo build` dev with WebKitGTK 2.52);
+  the packaged runtime still needs a real run (first GitHub Actions build or `npm run tauri
+  dev`) to confirm CSP in the packaged webview, native backup save dialog, opener links,
+  icons, and notification/tray behavior on Windows/macOS. Verify Android SDK 37 / NDK 29 /
+  Gradle 9.9.2 are available to sdkmanager, and the macOS universal target path.
 - Android release signing: generate a keystore, store base64/alias/password in GitHub
   Secrets, add `keystore.properties` + release signing config to the generated Gradle
   project before selling (first APK is debug-signed)

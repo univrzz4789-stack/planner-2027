@@ -8,6 +8,7 @@ import { Card, CardHead, Button, Switch, Avatar } from '@/components/ui';
 import { BackdropPicker } from '@/components/BackdropPicker';
 import { LicenseCard } from '@/components/LicenseCard';
 import { AboutCard } from '@/components/AboutCard';
+import { RemindersCard } from '@/components/RemindersCard';
 
 export function SettingsPage() {
   const data = usePlannerStore((state) => state.data);
@@ -158,6 +159,8 @@ export function SettingsPage() {
         mode={settings.mode}
         onChange={(recipe) => mutate((d) => recipe(d.settings.background))}
       />
+
+      <RemindersCard />
 
       <LicenseCard />
 

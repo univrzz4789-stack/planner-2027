@@ -27,14 +27,16 @@ registers only in production builds.
   heatmap, tracker mini charts, goal progress bars, and routine streaks. Every figure is
   derived live from your planner; days before you started are left out rather than counted
   as misses
-- **Today** — today's intention, a typographic day score, tasks, and habits due today
+- **Today** — today's intention, a typographic day score, tasks, habits due today, and an
+  **Up next** strip with the next three reminder alerts
 - **Plan** — the week rail; add, complete, and delete tasks on any day; log habits for that day
 - **Goals** — stat cards and goal cards with a "why", a progress slider, and live averages
 - **Habits** — a weekly habit card, per-day schedules, streaks over scheduled days only
 - **Trackers** — daily counts (water, focus minutes, steps…) with a stepper and a 7-day trend
 - **Reflect** — three-line evening writing surface plus free journal entries
 - **Insights** — stat cards, 7-day chart with a headline figure, and goal momentum
-- **Settings** — profile, appearance, backdrop, backup export/import, start blank or restore a sample week
+- **Settings** — profile, appearance, backdrop, local reminders, backup export/import, start
+  blank or restore a sample week
 
 Design — "The Quiet Ledger":
 
@@ -110,6 +112,34 @@ How licensing behaves:
   static host all work). Inside Tauri, external links open in the system browser through
   `@tauri-apps/plugin-opener`.
 
+## Reminders
+
+**Settings → Reminders** keeps gentle local reminders with your planner data (no account, no
+server). Each reminder has a title, optional message, time, a repeat rule (every day,
+weekdays, weekends, chosen days, monthly on a day — short months use their last day — or
+one time), and one or more heads-up leads (1 hour, 30 min, 10 min, at time, or a custom
+1–720 minutes). Each selected lead sends its own notification. Reminders are stored under
+`planner-2027-v1` with the rest of the planner (persist v4; older planners migrate to an
+empty list). The sample week includes one "Sleep" reminder at 10:00 PM with 1 hour, 30
+minutes, and 10 minutes heads-ups, switched off; the **Today** page shows the next three
+alerts in **Up next**.
+
+How alerts are delivered:
+
+- **Windows / macOS app** — the reminder list is expanded into concrete alert timestamps
+  and handed to a Rust scheduler (`src-tauri/src/reminders.rs`). Closing the window hides
+  the app to the system tray so alerts keep firing; choose **Quit** from the tray menu to
+  stop them. A background tick also catches up alerts missed after sleep/wake (last 30
+  minutes, latest missed alert per reminder only).
+- **Browser / PWA** — reminders fire while the tab stays open via the Web Notifications
+  API, with the same catch-up rule after the tab was asleep.
+- **Packaged mobile** — Android/iOS scheduling is not wired up yet; the Settings card
+  explains that reminders fire in the desktop apps and browsers.
+
+Notification permission is read when the Settings card mounts and is only *requested* from
+an explicit action (switching a reminder on, saving an enabled one, or **Send test**). If
+permission is denied, the reminder is saved switched off with a clear message.
+
 ## Packaged apps & releases (Tauri v2)
 
 The native shell lives in `src-tauri/` (Tauri v2, identifier `com.quietledger.planner`,
@@ -119,6 +149,7 @@ build as the PWA, with the service worker disabled. Extra Tauri plugins:
 - `opener` — external links (Gumroad, downloads) open in the system browser
 - `dialog` + `fs` — "Download backup" uses a native save dialog in packaged apps; the web
   build keeps the normal `<a download>` path
+- `notification` — native reminder toasts, plus the `tray-icon` feature for close-to-tray
 - `log` — debug logging only in dev builds
 
 Run a packaged build locally (needs Rust, plus the Tauri prerequisites for your OS):
@@ -207,6 +238,9 @@ src/lib/validate.ts        backup import guard
 src/lib/license.ts         Gumroad verify store, offline grace, re-check, gate predicate
 src/lib/updates.ts         update feed check, semver compare, platform download picker
 src/lib/platform.ts        isTauri(), OS detection, openExternal()
+src/lib/reminders.ts       reminder schedule rules, validation, next-alert + catch-up selectors
+src/lib/notifications.ts   reminder capability, permission, web/native delivery, native queue
+src/lib/reminderRuntime.ts useReminderRuntime: desktop queue sync + in-tab web scheduler
 src/components/ui.tsx      Card, Button, Switch, Checkbox, DayScore, Avatar, EmptyState
 src/components/BackdropPicker.tsx  Backdrop presets, custom colours, photo upload UI
 src/components/Brand.tsx   LogoMark + wordmark
@@ -214,6 +248,10 @@ src/components/LicenseGate.tsx  full-window activation screen (packaged builds)
 src/components/LicenseForm.tsx  license key input + submit
 src/components/LicenseCard.tsx  Settings license status, re-check, deactivate
 src/components/AboutCard.tsx    version, update check, download link
+src/components/RemindersCard.tsx  Settings reminders list, permission flow, test toast
+src/components/ReminderEditor.tsx  add/edit reminder form (repeat, leads, message)
+src/components/UpNextCard.tsx     Today "Up next" alert strip
+src-tauri/src/reminders.rs        Rust alert scheduler, tray icon, close-to-tray
 src/pages/                 Life Dashboard, Today, Plan, Goals, Habits, Trackers, Reflect, Insights, Settings
 ```
 

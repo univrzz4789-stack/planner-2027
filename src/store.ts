@@ -3,6 +3,7 @@ import { persist } from 'zustand/middleware';
 import type { PlannerData } from '@/types';
 import { seedData, blankData } from '@/lib/seed';
 import { ensureBackground } from '@/lib/backdrop';
+import { normalizeReminders } from '@/lib/reminders';
 
 interface PlannerStore {
   data: PlannerData;
@@ -28,6 +29,7 @@ export const usePlannerStore = create<PlannerStore>()(
           data: {
             ...data,
             settings: { ...data.settings, background: ensureBackground(data.settings.background) },
+            reminders: normalizeReminders(data.reminders),
           },
         }),
       startBlank: () => set({ data: blankData() }),
@@ -36,20 +38,27 @@ export const usePlannerStore = create<PlannerStore>()(
     {
       name: 'planner-2027-v1',
       // v2: default glass switched to clear. v3: customizable backdrop settings.
-      version: 3,
+      // v4: local reminders (old planners get an empty list, never sample reminders).
+      version: 4,
       migrate: (persisted, version) => {
         const state = persisted as { data?: PlannerData };
-        if (state?.data?.settings) {
-          if (version < 2) state.data.settings.clearGlass = true;
-          state.data.settings.background = ensureBackground(state.data.settings.background);
+        if (state?.data) {
+          if (state.data.settings) {
+            if (version < 2) state.data.settings.clearGlass = true;
+            state.data.settings.background = ensureBackground(state.data.settings.background);
+          }
+          state.data.reminders = normalizeReminders(state.data.reminders);
         }
         return state as unknown as PlannerStore;
       },
-      // Normalizes hydrated data too, so older saved planners never lack a backdrop.
+      // Normalizes hydrated data too, so older saved planners never lack a backdrop or reminders list.
       merge: (persisted, current) => {
         const saved = persisted as Partial<PlannerStore> | undefined;
-        if (saved?.data?.settings) {
-          saved.data.settings.background = ensureBackground(saved.data.settings.background);
+        if (saved?.data) {
+          if (saved.data.settings) {
+            saved.data.settings.background = ensureBackground(saved.data.settings.background);
+          }
+          saved.data.reminders = normalizeReminders(saved.data.reminders);
         }
         return { ...current, ...saved } as PlannerStore;
       },

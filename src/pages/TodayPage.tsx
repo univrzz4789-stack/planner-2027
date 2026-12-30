@@ -3,6 +3,7 @@ import { CalendarCheck2, Flame, Plus } from 'lucide-react';
 import { usePlannerStore, todayScore, habitStreak } from '@/store';
 import { todayISO, dowOf, prettyDate, makeId, firstNameOf } from '@/lib/dates';
 import { Card, DayScore, Checkbox, EmptyState } from '@/components/ui';
+import { UpNextCard } from '@/components/UpNextCard';
 
 export function TodayPage() {
   const data = usePlannerStore((state) => state.data);
@@ -63,6 +64,8 @@ export function TodayPage() {
         </div>
         <DayScore value={score} />
       </Card>
+
+      <UpNextCard />
 
       <div className="split-grid">
         <section className="card pane" aria-labelledby="today-tasks-title">
