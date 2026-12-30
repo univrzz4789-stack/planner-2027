@@ -39,16 +39,21 @@ carried over.
   gradients and sanitizes saved/imported values; persist v3 migration and
   `replaceData` normalization fill defaults for older data. Grain is softened behind photos
 - Life Dashboard is the first sidebar item and the default landing page (`#/dashboard`):
-  derived entirely from existing planner data in the pure `src/lib/dashboard.ts` selectors,
-  so no schema or persistence change was needed. The 14-day window scores four pillars
-  (tasks due in the window, scheduled routines since each one started, tracker entries that
-  hit target, and current goal progress) and averages the non-empty ones into a life score.
-  Charts: a 270° score gauge with prior-period delta (only when the earlier window has real
-  records), a daily rhythm line that breaks on days with nothing scheduled and averages
-  active days only, a four-axis balance radar, a 16-week Monday-first consistency heatmap of
-  everything logged (tasks, routines, trackers, journal, reflection), 7-day tracker bars
-  against a dashed target, goal progress bars, and a 7-day routine dot matrix with streaks.
-  Each chart is an accessible figure with an aria-label and labelled empty state
+  a compact single-screen bento grid (three rows fit 1440×950 and 1366×768; collapses to two
+  columns ≤1180px and one column ≤720px, with 2×4 number tiles and a stacked score row ≤520px),
+  derived entirely from existing planner data in the pure `src/lib/dashboard.ts` selectors, so
+  no schema or persistence change was needed. The 14-day window scores four pillars (tasks due
+  in the window, scheduled routines since each one started, tracker entries that hit target,
+  and current goal progress) and averages the non-empty ones into a life score. Cards: vision
+  quote + 270° score gauge with prior-period delta (only when the earlier window has real
+  records); "year in numbers" (8 stat tiles from the calendar year: tasks done, routine
+  check-ins, targets hit, active days, goal average, journal entries, reflections, best
+  streak); tasks week strip; habits week sparkline; life balance (16-week Monday-first
+  consistency heatmap of everything logged — tasks, routines, trackers, journal, reflection —
+  next to a quarterly balance wheel for Plans/Routines/Goals/Trackers); all habits grouped by
+  real cadence (Every day / Scheduled days) with 7-day dots and streaks; goal progress bars;
+  and 7-day tracker bars against targets. Each chart is an accessible figure with an
+  aria-label and labelled empty state
 - Accessibility: skip link, focus-visible rings, semantic headings, aria labels on icon
   buttons, reduced-motion support, WCAG AA contrast in both themes
 - Sample data is generated relative to today; "Start blank" leaves a genuinely quiet planner

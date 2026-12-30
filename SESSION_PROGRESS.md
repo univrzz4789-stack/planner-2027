@@ -3,7 +3,7 @@
 ## Goal
 Sell "pay once, lifetime access, all platforms (Win/macOS/Android+iOS via App Store unlocked by same key), $29, roll-over into future years, public repo". Launch at $0 cost first (unsigned builds).
 
-## STATUS — REMINDERS FEATURE DONE, RUST BUILD VERIFIED, QA 161/161, COMMITTED
+## STATUS — REMINDERS + LIFE DASHBOARD BENTO REDESIGN DONE, RUST BUILD VERIFIED, QA 161/161, COMMITTED
 
 ### Completed this session
 - Rust compile: `cargo check` and `cargo build` (dev) both pass on Linux with WebKitGTK 2.52.6
@@ -22,6 +22,27 @@ Sell "pay once, lifetime access, all platforms (Win/macOS/Android+iOS via App St
 - `npm run lint` clean, `npm run build` clean.
 - Docs updated: `NOTES.md` (new "Reminders (local notifications)" section; Rust build note), `README.md` (Today/Settings bullets, new "Reminders" section, notification plugin, project map).
 - Reminders work committed (types, lib, components, styles, Rust scheduler, Cargo.lock, docs) as `fcddb9c`; Android Chrome SW fallback + sw v4 committed immediately after.
+
+### Life Dashboard bento redesign (this session, after reminders commits)
+- Replaced the long scrolling dashboard with a compact bento grid derived only from real
+  planner data, matching the Quiet Ledger monochrome glass style. Layout: row 1 vision
+  (span 2) + year-in-numbers (span 2, 8 tiles); row 2 tasks / habits / life balance (span 2);
+  row 3 goals / trackers / all habits (span 2).
+- `src/lib/dashboard.ts`: added `weekTaskSummary`, `habitWeekRows`, `habitWeekSummary`,
+  `yearSummary` helpers and types alongside the existing pillar/heatmap/tracker selectors.
+- `src/pages/LifeDashboardPage.tsx`: rewritten as bento cards (Vision + `ScoreGauge`,
+  year-in-numbers, tasks week strip, habits week sparkline, balance heatmap + quarterly
+  wheel, cadence-grouped all-habits dots, goals, trackers with day labels). Preserved
+  existing aria/data hooks and empty states/CTAs (`.dash-gauge`, `.dash-tagline`,
+  `.dash-hero-sub`, `.dash-delta`, `.dash-hero-actions`, `.heatmap-grid`, `.dash-goal`,
+  `.page-title` = "Life Dashboard").
+- Compact dashboard page header (`page-head-dashboard`) with date kicker + title inline;
+  sub hidden ≤1180px, stacked title ≤920px. Responsive bento: 4-col desktop → 2-col ≤1180px
+  → 1-col ≤720px; ≤520px 2×4 number tiles and stacked Vision score. A short-desktop
+  (`max-height: 840px`) query keeps the whole grid on one screen at 1366×768 (scrollH 768).
+- Verified at 1440×950 (fits, scrollH 950), 1366×768 (fits, scrollH 768), 1024×900,
+  768×1024, 390×844; dark/light, clear/frosted, blank and goals-only states. No horizontal
+  overflow. `npm run lint`, `npm run build` clean; phase1 QA re-run ALL PASS (161 checks).
 
 ### Reminders implementation (already in place)
 - `src/types.ts` — `ReminderRepeat`, `Reminder`, `PlannerData.reminders`.

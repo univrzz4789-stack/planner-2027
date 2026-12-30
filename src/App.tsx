@@ -218,7 +218,7 @@ export default function App() {
         </div>
       </aside>
 
-      <main className="main-column" id="main-content" tabIndex={-1}>
+      <main className={`main-column ${page === 'dashboard' ? 'main-column-dashboard' : ''}`} id="main-content" tabIndex={-1}>
         <div className="mobile-bar">
           <div className="brand-row">
             <span className="brand-mark" aria-hidden>
@@ -235,7 +235,7 @@ export default function App() {
         </div>
         <nav ref={mobileNavRef} className="mobile-nav" aria-label="Mobile navigation">{NAV.map(navButton)}</nav>
 
-        <div className="main-inner">
+        <div className={`main-inner ${page === 'dashboard' ? 'main-inner-dashboard' : ''}`}>
           <header className={`page-head ${page === 'dashboard' ? 'page-head-dashboard' : ''}`}>
             <div className="page-head-copy">
               <p className="page-kicker">{prettyDate(todayISO())}</p>

@@ -22,11 +22,13 @@ registers only in production builds.
 
 ## What it does
 
-- **Life Dashboard** — the opening page: a 14-day read on plans, routines, trackers, and
-  goals with a life score gauge, daily rhythm line chart, balance radar, 16-week consistency
-  heatmap, tracker mini charts, goal progress bars, and routine streaks. Every figure is
-  derived live from your planner; days before you started are left out rather than counted
-  as misses
+- **Life Dashboard** — the opening page: a compact single-screen bento read on plans,
+  routines, trackers, and goals. A vision quote with a life score gauge and prior-period
+  delta, a year-in-numbers strip, this week's tasks and habit sparkline, a 16-week
+  consistency heatmap beside a quarterly balance wheel, all habits grouped by cadence with
+  7-day dots, goal progress bars, and 7-day tracker charts. Every figure is derived live
+  from your planner; days before you started are left out rather than counted as misses.
+  The grid collapses to two columns on tablets and one on phones
 - **Today** — today's intention, a typographic day score, tasks, habits due today, and an
   **Up next** strip with the next three reminder alerts
 - **Plan** — the week rail; add, complete, and delete tasks on any day; log habits for that day
@@ -235,7 +237,7 @@ src/types.ts               planner data types
 src/lib/seed.ts            relative-date sample week + blank planner
 src/lib/dates.ts           date helpers
 src/lib/backdrop.ts        scene presets, CSS mesh builder, photo resize/sanitizer
-src/lib/dashboard.ts       pure Life Dashboard selectors (pillars, rhythm, heatmap, trackers)
+src/lib/dashboard.ts       pure Life Dashboard selectors (pillars, heatmap, week + year summaries, trackers)
 src/lib/validate.ts        backup import guard
 src/lib/license.ts         Gumroad verify store, offline grace, re-check, gate predicate
 src/lib/updates.ts         update feed check, semver compare, platform download picker

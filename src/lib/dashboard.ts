@@ -1,4 +1,4 @@
-import { addDays, format, startOfWeek, subDays } from 'date-fns';
+import { addDays, differenceInCalendarDays, format, startOfWeek, subDays } from 'date-fns';
 import type { Habit, PlannerData, Tracker } from '@/types';
 import { habitStreak } from '@/store';
 
@@ -406,6 +406,283 @@ export function consistencyHeatmap(
   }
 
   return { weeks, activeDays, elapsedDays, longestStreak, totalActivity };
+}
+
+export interface WeekTaskDay {
+  iso: string;
+  letter: string;
+  dateLabel: string;
+  isToday: boolean;
+  future: boolean;
+  done: number;
+  total: number;
+  pct: number | null;
+}
+
+export interface WeekTaskSummary {
+  days: WeekTaskDay[];
+  /** Done and due counts are Monday through today, so the week is not judged on future days. */
+  done: number;
+  total: number;
+  /** Everything planned across the whole Monday–Sunday week. */
+  planned: number;
+  pct: number | null;
+}
+
+/** Tasks for the calendar week containing today, with a day-by-day strip. */
+export function weekTaskSummary(data: PlannerData, today: string): WeekTaskSummary {
+  const weekStart = startOfWeek(dateOfIso(today), { weekStartsOn: 1 });
+  let done = 0;
+  let total = 0;
+  let planned = 0;
+  const days = Array.from({ length: 7 }, (_, index) => {
+    const date = addDays(weekStart, index);
+    const iso = isoOfDate(date);
+    const future = iso > today;
+    const dayTasks = data.tasks.filter((task) => task.date === iso);
+    const dayDone = dayTasks.filter((task) => task.done).length;
+    planned += dayTasks.length;
+    if (!future) {
+      total += dayTasks.length;
+      done += dayDone;
+    }
+    return {
+      iso,
+      letter: format(date, 'EEEEE'),
+      dateLabel: format(date, 'MMM d'),
+      isToday: iso === today,
+      future,
+      done: dayDone,
+      total: dayTasks.length,
+      pct: dayTasks.length > 0 ? Math.round((dayDone / dayTasks.length) * 100) : null,
+    };
+  });
+  return { days, done, total, planned, pct: total > 0 ? Math.round((done / total) * 100) : null };
+}
+
+export interface WeekHabitCell {
+  iso: string;
+  letter: string;
+  dateLabel: string;
+  scheduled: boolean;
+  logged: boolean;
+  future: boolean;
+}
+
+export interface WeekHabitRow {
+  id: string;
+  name: string;
+  cadence: 'daily' | 'selected';
+  streak: number;
+  days: WeekHabitCell[];
+  logged: number;
+  scheduled: number;
+}
+
+/** Per-habit Monday–Sunday strip for the current week. */
+export function habitWeekRows(data: PlannerData, today: string): WeekHabitRow[] {
+  const weekStart = startOfWeek(dateOfIso(today), { weekStartsOn: 1 });
+  const dates = Array.from({ length: 7 }, (_, index) => addDays(weekStart, index));
+  return data.habits.map((habit) => {
+    const first = habitStart(habit);
+    let logged = 0;
+    let scheduled = 0;
+    const days = dates.map((date) => {
+      const iso = isoOfDate(date);
+      const future = iso > today;
+      const isScheduled = habit.days.includes(date.getDay()) && (!first || iso >= first);
+      const isLogged = Boolean(habit.log[iso]);
+      if (isScheduled && !future) {
+        scheduled += 1;
+        if (isLogged) logged += 1;
+      }
+      return {
+        iso,
+        letter: format(date, 'EEEEE'),
+        dateLabel: format(date, 'MMM d'),
+        scheduled: isScheduled,
+        logged: isLogged,
+        future,
+      };
+    });
+    return {
+      id: habit.id,
+      name: habit.name,
+      cadence: habit.days.length === 7 ? 'daily' : 'selected',
+      streak: habitStreak(habit.log, habit.days, today),
+      days,
+      logged,
+      scheduled,
+    };
+  });
+}
+
+export interface WeekHabitDay {
+  iso: string;
+  letter: string;
+  dateLabel: string;
+  isToday: boolean;
+  future: boolean;
+  scheduled: number;
+  logged: number;
+  pct: number | null;
+}
+
+export interface WeekHabitSummary {
+  days: WeekHabitDay[];
+  logged: number;
+  scheduled: number;
+  pct: number | null;
+  bestStreak: number;
+}
+
+/** Aggregate habit completion for the current Monday–Sunday week, through today. */
+export function habitWeekSummary(data: PlannerData, today: string): WeekHabitSummary {
+  const weekStart = startOfWeek(dateOfIso(today), { weekStartsOn: 1 });
+  const habitStarts = data.habits.map((habit) => ({ habit, first: habitStart(habit) }));
+  let logged = 0;
+  let scheduled = 0;
+  const days = Array.from({ length: 7 }, (_, index) => {
+    const date = addDays(weekStart, index);
+    const iso = isoOfDate(date);
+    const future = iso > today;
+    const weekday = date.getDay();
+    let dayScheduled = 0;
+    let dayLogged = 0;
+    for (const { habit, first } of habitStarts) {
+      if (!habit.days.includes(weekday)) continue;
+      if (first && iso < first) continue;
+      dayScheduled += 1;
+      if (habit.log[iso]) dayLogged += 1;
+    }
+    if (!future) {
+      scheduled += dayScheduled;
+      logged += dayLogged;
+    }
+    return {
+      iso,
+      letter: format(date, 'EEEEE'),
+      dateLabel: format(date, 'MMM d'),
+      isToday: iso === today,
+      future,
+      scheduled: dayScheduled,
+      logged: dayLogged,
+      pct: future || dayScheduled === 0 ? null : Math.round((dayLogged / dayScheduled) * 100),
+    };
+  });
+  const bestStreak = data.habits.reduce(
+    (best, habit) => Math.max(best, habitStreak(habit.log, habit.days, today)),
+    0,
+  );
+  return {
+    days,
+    logged,
+    scheduled,
+    pct: scheduled > 0 ? Math.round((logged / scheduled) * 100) : null,
+    bestStreak,
+  };
+}
+
+export interface YearSummary {
+  year: number;
+  daysLeft: number;
+  tasksDone: number;
+  routineLogs: number;
+  trackerHits: number;
+  activeDays: number;
+  goalAvg: number | null;
+  goalCount: number;
+  journalEntries: number;
+  reflections: number;
+  longestStreak: number;
+}
+
+/** Year-to-date totals for the "in numbers" tiles on the Life Dashboard. */
+export function yearSummary(data: PlannerData, today: string): YearSummary {
+  const year = Number(today.slice(0, 4));
+  const start = `${year}-01-01`;
+  const end = `${year}-12-31`;
+  const active = new Set<string>();
+
+  let tasksDone = 0;
+  for (const task of data.tasks) {
+    if (task.date < start || task.date > end || task.date > today) continue;
+    if (task.done) {
+      tasksDone += 1;
+      active.add(task.date);
+    }
+  }
+
+  let routineLogs = 0;
+  for (const habit of data.habits) {
+    for (const [iso, logged] of Object.entries(habit.log)) {
+      if (logged && iso >= start && iso <= end && iso <= today) {
+        routineLogs += 1;
+        active.add(iso);
+      }
+    }
+  }
+
+  let trackerHits = 0;
+  for (const tracker of data.trackers) {
+    for (const [iso, value] of Object.entries(tracker.logs)) {
+      if (iso < start || iso > end || iso > today || typeof value !== 'number') continue;
+      if (value > 0) active.add(iso);
+      if (value >= tracker.target) trackerHits += 1;
+    }
+  }
+
+  let journalEntries = 0;
+  for (const entry of data.journal) {
+    if (entry.date >= start && entry.date <= end && entry.date <= today) {
+      journalEntries += 1;
+      active.add(entry.date);
+    }
+  }
+
+  let reflections = 0;
+  for (const entry of data.reflections) {
+    if (
+      entry.date >= start &&
+      entry.date <= end &&
+      entry.date <= today &&
+      Boolean(entry.wins.trim() || entry.lessons.trim() || entry.next.trim())
+    ) {
+      reflections += 1;
+      active.add(entry.date);
+    }
+  }
+
+  let longestStreak = 0;
+  let runningStreak = 0;
+  const endIso = today < end ? today : end;
+  for (let cursor = dateOfIso(start); isoOfDate(cursor) <= endIso; cursor = addDays(cursor, 1)) {
+    if (active.has(isoOfDate(cursor))) {
+      runningStreak += 1;
+      if (runningStreak > longestStreak) longestStreak = runningStreak;
+    } else {
+      runningStreak = 0;
+    }
+  }
+
+  const goalAvg = data.goals.length
+    ? Math.round(data.goals.reduce((sum, goal) => sum + goal.progress, 0) / data.goals.length)
+    : null;
+  const daysLeft = Math.max(0, differenceInCalendarDays(dateOfIso(end), dateOfIso(today)));
+
+  return {
+    year,
+    daysLeft,
+    tasksDone,
+    routineLogs,
+    trackerHits,
+    activeDays: active.size,
+    goalAvg,
+    goalCount: data.goals.length,
+    journalEntries,
+    reflections,
+    longestStreak,
+  };
 }
 
 export interface RoutineDay {
