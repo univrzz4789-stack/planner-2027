@@ -1,17 +1,13 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import type { PlannerData, SyncState } from '@/types';
+import type { PlannerData } from '@/types';
 import { seedData, blankData } from '@/lib/seed';
 import { ensureBackground } from '@/lib/backdrop';
 
 interface PlannerStore {
   data: PlannerData;
-  sync: SyncState;
-  /** False until this browser's planner is edited or replaced. Lets sync adopt a signed-in account's copy on a fresh device. */
-  touched: boolean;
   mutate: (recipe: (draft: PlannerData) => void) => void;
   replaceData: (data: PlannerData) => void;
-  setSync: (partial: Partial<SyncState>) => void;
   startBlank: () => void;
   restoreSample: () => void;
 }
@@ -20,14 +16,12 @@ export const usePlannerStore = create<PlannerStore>()(
   persist(
     (set) => ({
       data: seedData(),
-      sync: { configured: false, status: 'local', email: '', lastSyncedAt: '', error: '' },
-      touched: false,
       mutate: (recipe) =>
         set((state) => {
           const draft = structuredClone(state.data);
           recipe(draft);
           draft.meta.updatedAt = new Date().toISOString();
-          return { data: draft, touched: true };
+          return { data: draft };
         }),
       replaceData: (data) =>
         set({
@@ -35,25 +29,23 @@ export const usePlannerStore = create<PlannerStore>()(
             ...data,
             settings: { ...data.settings, background: ensureBackground(data.settings.background) },
           },
-          touched: true,
         }),
-      setSync: (partial) => set((state) => ({ sync: { ...state.sync, ...partial } })),
-      startBlank: () => set({ data: blankData(), touched: true }),
-      restoreSample: () => set({ data: seedData(), touched: true }),
+      startBlank: () => set({ data: blankData() }),
+      restoreSample: () => set({ data: seedData() }),
     }),
     {
       name: 'planner-2027-v1',
       // v2: default glass switched to clear. v3: customizable backdrop settings.
       version: 3,
       migrate: (persisted, version) => {
-        const state = persisted as { data?: PlannerData; touched?: boolean };
+        const state = persisted as { data?: PlannerData };
         if (state?.data?.settings) {
           if (version < 2) state.data.settings.clearGlass = true;
           state.data.settings.background = ensureBackground(state.data.settings.background);
         }
         return state as unknown as PlannerStore;
       },
-      // Normalizes hydrated data too, so older rows pulled from sync or storage never lack a backdrop.
+      // Normalizes hydrated data too, so older saved planners never lack a backdrop.
       merge: (persisted, current) => {
         const saved = persisted as Partial<PlannerStore> | undefined;
         if (saved?.data?.settings) {
@@ -61,7 +53,7 @@ export const usePlannerStore = create<PlannerStore>()(
         }
         return { ...current, ...saved } as PlannerStore;
       },
-      partialize: (state) => ({ data: state.data, touched: state.touched }),
+      partialize: (state) => ({ data: state.data }),
     },
   ),
 );

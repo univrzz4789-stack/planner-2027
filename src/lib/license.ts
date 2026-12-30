@@ -10,7 +10,7 @@ import { isTauri } from '@/lib/platform';
  * - A buyer can stay offline for up to 14 days without being locked out.
  * - Refunded, disputed, or chargebacked purchases are deactivated on the next check.
  * - Everything is stored on this device only; the key is never written into planner
- *   data, backups, or sync rows.
+ *   data or backups.
  */
 export const OFFLINE_GRACE_DAYS = 14;
 const RECHECK_AFTER_MS = 24 * 60 * 60 * 1000;

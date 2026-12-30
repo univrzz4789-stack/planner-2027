@@ -9,7 +9,7 @@ carried over.
 - Floating glass layout adapted from the `glass-sidebar-studio-focus` reference: rounded
   sidebar island inset from the viewport edges, active pill in the sidebar, Clear glass +
   Focus mode toggles, abstract dusk backdrop
-- Local-first data, optional phone + laptop sync only. **No calendar sync**
+- Local-first data. No account, no server, and **no calendar sync**
 - Installable web app
 
 ## Decisions
@@ -36,7 +36,7 @@ carried over.
   six curated presets (Dusk default, Mist, Tide, Grove, Ember, Rose), three-colour custom
   mixes kept separately per theme, or an uploaded photo (resized on-device to a compact
   WebP/JPEG data URL) under a theme-aware fade slider. `src/lib/backdrop.ts` builds the
-  gradients and sanitizes saved/imported/synced values; persist v3 migration and
+  gradients and sanitizes saved/imported values; persist v3 migration and
   `replaceData` normalization fill defaults for older data. Grain is softened behind photos
 - Life Dashboard is the first sidebar item and the default landing page (`#/dashboard`):
   derived entirely from existing planner data in the pure `src/lib/dashboard.ts` selectors,
@@ -54,9 +54,7 @@ carried over.
 - Sample data is generated relative to today; "Start blank" leaves a genuinely quiet planner
 - PWA: hand-written service worker precaching the hashed build assets (injected by a tiny
   Vite plugin), runtime cache for the rest, manifest with maskable icon and shortcuts
-- Sync: one private JSON row per account in Supabase (`planner2027_states`, own-row RLS,
-  realtime). The newest edit wins; a fresh, never-edited browser adopts the account's copy
-  first so starter data cannot overwrite real work
+- Phone + laptop sync was prototyped with Supabase OTP + one private JSON row per account, then **removed from the app** (2026-12-30) to keep launch at $0 with no email/domain dependency. The Supabase project remains dormant for a possible future re-implementation.
 
 ## Phase 1 — commercial plumbing
 
@@ -68,15 +66,11 @@ carried over.
   refunded / chargebacked / disputed purchases deactivate; 4xx = key mismatch; 429/5xx/network
   = transient
 - Stored under `planner-license-v1` (key, email, purchase id, verifiedAt) — deliberately
-  separate from `planner-2027-v1` so it is never exported, imported, synced, or wiped by
+  separate from `planner-2027-v1` so it is never exported, imported, or wiped by
   "Start blank"
 - Enforcement: 14-day offline grace (`OFFLINE_GRACE_DAYS`), quiet re-check when the last
   check is older than 24h on launch/focus/online (`increment_uses_count=false`), manual
   "Check now", two-tap "Deactivate this device" (keeps planner data)
-- Sign-in moved to email OTP (`signInWithOtp` + `verifyOtp({ type: 'email' })`, 6–10 digits) so
-  it works inside packaged webviews without deep links; magic link stays as a web-only
-  alternate. Requires Supabase Magic Link template to include `{{ .Token }}` and custom
-  SMTP (Resend) for real delivery
 - About & updates: version injected from `package.json` via Vite `define.__APP_VERSION__`;
   `VITE_UPDATE_FEED_URL` points at a small JSON (`docs/update-feed.example.json`);
   platform-matched download link or Gumroad fallback; external links use
@@ -110,20 +104,17 @@ carried over.
   debug-signed (debugApplicationIdSuffix removed so it shares `com.quietledger.planner`
   with future release builds); a release keystore is a pre-sale task
 - Build-time config in CI comes from repo Variables (or Secrets) with the same
-  `VITE_*` names as `.env.local`; jobs emit warnings when licensing or sync vars are
-  missing
+  `VITE_*` names as `.env.local`; jobs emit warnings when licensing vars are missing
 
 ## Not done / next
 
-- Live Supabase sync has not been exercised against a real project yet: it needs keys in
-  `.env.local` and the setup SQL run in Supabase (step-by-step in README and Settings)
-- License flow verified against mocked Gumroad/Supabase responses (Playwright, 92 checks);
-  still needs one real purchase key against a real Gumroad product
+- License flow verified against mocked Gumroad responses (Playwright); still needs one real
+  purchase key against a real Gumroad product
 - Tauri shell has not been compiled yet (no Rust/WebKit toolchain locally, crates.io
   blocked here): first GitHub Actions run or local `npm run tauri dev` must confirm the
-  Rust build, CSP in the packaged webview, native backup save dialog, opener links,
-  OTP flow, and icons. Verify Android SDK 37 / NDK 29 / Gradle 9.9.2 are available to
-  sdkmanager, and the macOS universal target path.
+  Rust build, CSP in the packaged webview, native backup save dialog, opener links, and
+  icons. Verify Android SDK 37 / NDK 29 / Gradle 9.9.2 are available to sdkmanager, and the
+  macOS universal target path.
 - Android release signing: generate a keystore, store base64/alias/password in GitHub
   Secrets, add `keystore.properties` + release signing config to the generated Gradle
   project before selling (first APK is debug-signed)
@@ -131,6 +122,6 @@ carried over.
   public release; push repo to GitHub and add `VITE_*` repo Variables
 - Update feed notes in `latest.json` are a generic sentence for now; optionally feed
   release notes from the tag/commit or edit them
-- Calendar sync is intentionally out of scope
+- Phone + laptop sync is deferred until there is budget for a sending domain/email service; calendar sync is intentionally out of scope
 - Roll-over into future years (renaming "2027", dynamic year) still to do; also Start
   Here PDF (unsigned install warnings) and Gumroad listing copy/screenshots

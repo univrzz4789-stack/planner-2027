@@ -1,8 +1,7 @@
 # Planner 2027
 
-A digital planner and tracker for 2027: a calm, glassy, local-first web app with optional
-private sync between your phone and laptop. Built from scratch with React 19, TypeScript,
-Vite, and Zustand.
+A digital planner and tracker for 2027: a calm, glassy, local-first web app. Built from
+scratch with React 19, TypeScript, Vite, and Zustand.
 
 ## Run it
 
@@ -35,7 +34,7 @@ registers only in production builds.
 - **Trackers** — daily counts (water, focus minutes, steps…) with a stepper and a 7-day trend
 - **Reflect** — three-line evening writing surface plus free journal entries
 - **Insights** — stat cards, 7-day chart with a headline figure, and goal momentum
-- **Settings** — profile, appearance, sync, backup export/import, start blank or restore a sample week
+- **Settings** — profile, appearance, backdrop, backup export/import, start blank or restore a sample week
 
 Design — "The Quiet Ledger":
 
@@ -60,57 +59,6 @@ Design — "The Quiet Ledger":
 Everything lives in `localStorage` under `planner-2027-v1`. No account, network request, or
 external font/CDN is needed for local use. Backup export/import is plain JSON.
 
-## Turn on phone + laptop sync (optional)
-
-Sync is **off in this build** until you connect your own Supabase project. This app has no
-calendar sync of any kind; it only syncs its own planner data between devices.
-
-1. Create a free Supabase project at [supabase.com](https://supabase.com).
-2. In the project folder, create `.env.local` (see `.env.example`):
-
-   ```bash
-   VITE_SUPABASE_URL=https://your-project.supabase.co
-   VITE_SUPABASE_ANON_KEY=your-anon-public-key
-   ```
-
-   Both values are in Supabase → Project Settings → API. The anon public key is safe in a
-   browser app when Row Level Security is on. **Never** put the service-role key here.
-3. In Supabase → SQL Editor → New query, paste the SQL shown in the app under
-   **Settings → Phone + laptop sync → Show setup SQL**, and Run it. It creates
-   `public.planner2027_states` with Row Level Security so each signed-in user can only read
-   and write their own row, and adds the table to the realtime publication.
-4. Under Authentication → URL Configuration, set **Site URL** to your deployed origin and
-   add **Redirect URLs** for `https://your-site/**` plus `http://localhost:5173/**` (dev
-   server) and `http://localhost:4173/**` (preview build) (used by the web magic-link
-   fallback and sign-in redirects).
-5. Under Authentication → Emails, edit **both** templates so each body includes
-   `{{ .Token }}`: **Magic link or OTP** and **Confirm sign up**. New/unconfirmed email
-   addresses get the Confirm sign up template; already-confirmed addresses get Magic link
-   or OTP. The app accepts the numeric one-time code (6–10 digits, depending on your
-   project's OTP length); without `{{ .Token }}` the email only contains a link and the
-   code field has nothing to accept. (Editing templates requires custom SMTP below.)
-6. Under Authentication → SMTP Settings, connect your own sender (Resend's free tier works:
-   host `smtp.resend.com`, port `465`, user `resend`, password = your Resend API key, from
-   a verified domain). Supabase's built-in SMTP is rate-limited for testing only and will
-   not reliably deliver real sign-in codes.
-7. Restart `npm run dev` (or rebuild). In the app: **Settings → Phone + laptop sync →
-   enter your email → Email me a code**, then type the code from the inbox. Use the
-   same email on your other device. On the web (not packaged builds) a "sign-in link
-   instead" fallback is also offered; packaged desktop/mobile builds use the code flow only.
-
-`.env.local` is read when the dev server starts and baked into production builds, so after
-changing it restart `npm run dev` (port 5173) or run `npm run build` before `npm run
-preview` (port 4173).
-
-How syncing behaves:
-
-- Each account stores one private JSON copy of the planner; edits debounce and push,
-  and realtime pushes changes to your other open device.
-- The newest edit wins on every sync. On a **new device**, sign in before editing and the
-  app adopts your synced planner instead of overwriting it with the starter data.
-- Sign out to keep that browser local-only again; local data stays on the device.
-- The seed data is generated relative to today, so the sample week always feels current.
-
 ## License activation & updates (packaged builds)
 
 The web/PWA demo and dev builds never ask for a license. A packaged app (Tauri) asks for a
@@ -129,7 +77,7 @@ How licensing behaves:
 - The key is checked directly against Gumroad's `POST /v2/licenses/verify` with
   `increment_uses_count=true` on first activation and `false` on later checks.
 - The key is stored under its own localStorage entry (`planner-license-v1`), separate from
-  planner data — it is never exported in backups and never synced.
+  planner data — it is never exported in backups.
 - A refunded, chargebacked, or disputed purchase deactivates the device. Invalid keys show
   a friendly mismatch message; network/server errors are treated as transient.
 - After activation the app works offline for **14 days**. Once the last successful check
@@ -202,10 +150,9 @@ Before the first release:
 1. Push the repo to GitHub (public, so macOS minutes are free).
 2. In **Settings → Secrets and variables → Actions → Variables** add the build-time
    values (Secrets of the same names also work):
-   `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_GUMROAD_PRODUCT_ID`,
-   `VITE_GUMROAD_PRODUCT_PERMALINK` (optional), `VITE_GUMROAD_PRODUCT_URL`,
-   `VITE_UPDATE_FEED_URL`. The workflow warns in the log if licensing or sync values are
-   missing.
+   `VITE_GUMROAD_PRODUCT_ID`, `VITE_GUMROAD_PRODUCT_PERMALINK` (optional),
+   `VITE_GUMROAD_PRODUCT_URL`, `VITE_UPDATE_FEED_URL`. The workflow warns in the log if
+   licensing values are missing.
 3. Set `VITE_UPDATE_FEED_URL` to
    `https://raw.githubusercontent.com/<owner>/<repo>/update-feed/latest.json` (the branch
    is created by the first tagged release, so the very first build can leave it unset and
@@ -228,7 +175,7 @@ it to your own reverse-DNS identifier **before** the first public release — de
 data (localStorage) is tied to it, and the iOS App Store record will use it too.
 
 iOS is deferred until there is revenue for the $99/year Apple Developer Program; the same
-Gumroad license key and Supabase account will work when an iOS build is added.
+Gumroad license key will work when an iOS build is added.
 
 ## Checks
 
@@ -257,7 +204,6 @@ src/lib/dates.ts           date helpers
 src/lib/backdrop.ts        scene presets, CSS mesh builder, photo resize/sanitizer
 src/lib/dashboard.ts       pure Life Dashboard selectors (pillars, rhythm, heatmap, trackers)
 src/lib/validate.ts        backup import guard
-src/lib/sync.ts            Supabase client, email-code (OTP) + magic link, push/pull, realtime, RLS SQL
 src/lib/license.ts         Gumroad verify store, offline grace, re-check, gate predicate
 src/lib/updates.ts         update feed check, semver compare, platform download picker
 src/lib/platform.ts        isTauri(), OS detection, openExternal()

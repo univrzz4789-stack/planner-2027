@@ -4,7 +4,7 @@
    - same-origin static assets are cache-first and filled in as they are fetched
    Bump VERSION when shipping a new build to drop old caches on activate. */
 
-const VERSION = 'v2';
+const VERSION = 'v3';
 const CACHE = `planner-2027-${VERSION}`;
 
 const CORE = [

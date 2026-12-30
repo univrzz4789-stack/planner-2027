@@ -43,8 +43,6 @@ jobs:
             rust-targets: 'aarch64-apple-darwin,x86_64-apple-darwin'
     runs-on: ${{ matrix.platform }}
     env:
-      VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL || secrets.VITE_SUPABASE_URL }}
-      VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY || secrets.VITE_SUPABASE_ANON_KEY }}
       VITE_GUMROAD_PRODUCT_ID: ${{ vars.VITE_GUMROAD_PRODUCT_ID || secrets.VITE_GUMROAD_PRODUCT_ID }}
       VITE_GUMROAD_PRODUCT_PERMALINK: ${{ vars.VITE_GUMROAD_PRODUCT_PERMALINK || secrets.VITE_GUMROAD_PRODUCT_PERMALINK }}
       VITE_GUMROAD_PRODUCT_URL: ${{ vars.VITE_GUMROAD_PRODUCT_URL || secrets.VITE_GUMROAD_PRODUCT_URL }}
@@ -75,9 +73,6 @@ jobs:
         run: |
           if [ -z "$VITE_GUMROAD_PRODUCT_ID" ] && [ -z "$VITE_GUMROAD_PRODUCT_PERMALINK" ]; then
             echo "::warning title=License gate off::VITE_GUMROAD_PRODUCT_ID is not configured; packaged builds will not ask for a license key."
-          fi
-          if [ -z "$VITE_SUPABASE_URL" ] || [ -z "$VITE_SUPABASE_ANON_KEY" ]; then
-            echo "::warning title=Sync off::VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY are not configured; sync will show as off in this build."
           fi
 
       - name: Build Tauri bundles
@@ -113,8 +108,6 @@ jobs:
     needs: meta
     runs-on: ubuntu-latest
     env:
-      VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL || secrets.VITE_SUPABASE_URL }}
-      VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY || secrets.VITE_SUPABASE_ANON_KEY }}
       VITE_GUMROAD_PRODUCT_ID: ${{ vars.VITE_GUMROAD_PRODUCT_ID || secrets.VITE_GUMROAD_PRODUCT_ID }}
       VITE_GUMROAD_PRODUCT_PERMALINK: ${{ vars.VITE_GUMROAD_PRODUCT_PERMALINK || secrets.VITE_GUMROAD_PRODUCT_PERMALINK }}
       VITE_GUMROAD_PRODUCT_URL: ${{ vars.VITE_GUMROAD_PRODUCT_URL || secrets.VITE_GUMROAD_PRODUCT_URL }}
@@ -162,9 +155,6 @@ jobs:
         run: |
           if [ -z "$VITE_GUMROAD_PRODUCT_ID" ] && [ -z "$VITE_GUMROAD_PRODUCT_PERMALINK" ]; then
             echo "::warning title=License gate off::VITE_GUMROAD_PRODUCT_ID is not configured; packaged builds will not ask for a license key."
-          fi
-          if [ -z "$VITE_SUPABASE_URL" ] || [ -z "$VITE_SUPABASE_ANON_KEY" ]; then
-            echo "::warning title=Sync off::VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY are not configured; sync will show as off in this build."
           fi
 
       # Debug-signed APK: installs on any phone without a keystore secret. See README "Release builds"
@@ -239,7 +229,7 @@ jobs:
             - **Android** — copy `2027-Planner-${{ needs.meta.outputs.version }}-android.apk` to your phone and open it. Allow "Install unknown apps" when asked. This first APK is debug-signed; a release-signed APK will replace it in a future update.
             - **iOS** — coming later; the same license key will unlock it.
 
-            `latest.json` is attached for the in-app update check. Planner data stays on your devices unless you turn on sync.
+            `latest.json` is attached for the in-app update check. Planner data stays on your device.
       - name: Publish update feed branch
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

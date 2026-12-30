@@ -13,7 +13,6 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import { usePlannerStore } from '@/store';
-import { useSyncEngine } from '@/lib/sync';
 import { isLicenseGateRequired, useLicenseAutoCheck, useLicenseStore } from '@/lib/license';
 import { todayISO, prettyDate } from '@/lib/dates';
 import { resolveSceneCss } from '@/lib/backdrop';
@@ -62,7 +61,7 @@ const PAGE_META: Record<PageId, { title: string; sub: string }> = {
   trackers: { title: 'Trackers', sub: 'Daily counts against a target you choose.' },
   reflect: { title: 'Reflect', sub: 'Three lines to close the day, plus free journaling.' },
   insights: { title: 'Insights', sub: 'What the last seven days add up to.' },
-  settings: { title: 'Settings', sub: 'Profile, appearance, phone + laptop sync, and your data.' },
+  settings: { title: 'Settings', sub: 'Profile, appearance, backdrop, and your data.' },
 };
 
 const PAGE_IDS: PageId[] = NAV.map((item) => item.id);
@@ -75,13 +74,11 @@ function pageFromHash(): PageId {
 
 export default function App() {
   const data = usePlannerStore((state) => state.data);
-  const sync = usePlannerStore((state) => state.sync);
   const mutate = usePlannerStore((state) => state.mutate);
   const licenseStatus = useLicenseStore((state) => state.status);
   const [page, setPageState] = useState<PageId>(() => pageFromHash());
   const mobileNavRef = useRef<HTMLElement | null>(null);
 
-  useSyncEngine();
   useLicenseAutoCheck();
 
   const setPage = useCallback((next: PageId) => {
@@ -216,19 +213,6 @@ export default function App() {
               <span className="profile-sub" style={{ display: 'block' }}>Edit profile</span>
             </span>
           </button>
-
-          <p className="sync-line">
-            <span className={`sync-dot ${sync.status === 'synced' ? 'ok' : ''}`} aria-hidden />
-            {!sync.configured
-              ? 'Local only on this device'
-              : sync.status === 'synced'
-                ? `Synced${sync.email ? ` · ${sync.email}` : ''}`
-                : sync.status === 'syncing'
-                  ? 'Syncing…'
-                  : sync.status === 'error'
-                    ? 'Sync needs attention'
-                    : 'Signed out'}
-          </p>
         </div>
       </aside>
 

@@ -43,12 +43,12 @@ export function LicenseCard() {
         </div>
       ) : status === 'active' && activation ? (
         <div className="stack-sm">
-          <div className="sync-overview">
-            <span className="sync-state on">
-              <span className="sync-dot ok" aria-hidden />
+          <div className="license-overview">
+            <span className="license-state on">
+              <span className="license-dot ok" aria-hidden />
               Licensed
             </span>
-            <span className="sync-devices">Lifetime access · Windows, macOS, Android, iOS</span>
+            <span className="license-devices">Lifetime access · Windows, macOS, Android, iOS</span>
           </div>
 
           <dl className="license-meta">

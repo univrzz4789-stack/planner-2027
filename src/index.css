@@ -429,19 +429,6 @@ body::after {
 .profile-name { font-weight: 600; font-size: 14px; line-height: 1.25; }
 .profile-sub { font-size: 12px; color: var(--muted); line-height: 1.35; margin-top: 1px; }
 
-.sync-line {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0;
-  padding: 0 8px 2px;
-  font-size: 12px;
-  color: var(--faint);
-}
-
-.sync-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--faint); flex: 0 0 6px; }
-.sync-dot.ok { background: var(--ink); }
-
 /* ---------- Mobile top bar ---------- */
 
 .mobile-bar, .mobile-nav { display: none; }
@@ -2111,14 +2098,14 @@ body::after {
 /* Uploaded photos get a softer grain so the picture stays legible behind the glass */
 :root[data-bg="image"] body::after { opacity: 0.28; }
 
-.sync-overview {
+.license-overview {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 16px;
   margin-bottom: 14px;
 }
-.sync-state {
+.license-state {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -2133,14 +2120,15 @@ body::after {
   font-weight: 600;
   color: var(--ink);
 }
-.sync-devices {
+.license-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--faint); flex: 0 0 6px; }
+.license-dot.ok { background: var(--ink); }
+.license-devices {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   font-size: 12.5px;
   color: var(--muted);
 }
-.sync-plus { color: var(--faint); margin: 0 2px; }
 
 .data-groups {
   display: grid;
@@ -2239,14 +2227,6 @@ body::after {
 }
 .license-meta dt { font-size: 11.5px; font-weight: 600; color: var(--faint); }
 .license-meta dd { margin: 2px 0 0; font-size: 13.5px; font-weight: 600; overflow-wrap: anywhere; }
-
-.sync-alt { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: 13px; color: var(--muted); }
-.code-input {
-  max-width: 220px;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  font-variant-numeric: tabular-nums;
-}
 
 .about-row {
   display: flex;
@@ -2596,7 +2576,7 @@ body::after {
   .chart-days { gap: 6px; padding: 10px 0 0; font-size: 11px; }
   .history-count { font-size: 11.5px; }
 
-  .sync-overview { gap: 8px 12px; }
+  .license-overview { gap: 8px 12px; }
   .profile-edit { align-items: flex-start; }
 
   .setting-row { gap: 14px; }

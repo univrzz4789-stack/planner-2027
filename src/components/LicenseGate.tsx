@@ -76,8 +76,7 @@ export function LicenseGate() {
             ) : null}
           </div>
           <p className="tiny faint" style={{ margin: 0 }}>
-            Activation sends only your key to Gumroad. Your planner stays on this device unless you
-            turn on sync.
+            Activation sends only your key to Gumroad. Your planner stays on this device.
           </p>
         </div>
       </main>

@@ -9,7 +9,7 @@ const hasStrings = (value: Record<string, unknown>, keys: string[]): boolean =>
   keys.every((key) => isString(value[key]));
 
 /**
- * Strict guard for anything entering the store from outside: backup files and synced rows.
+ * Strict guard for anything entering the store from outside: backup files.
  * Validates the nested shape so a malformed file is rejected instead of crashing a page.
  */
 export function isPlannerShape(value: unknown): value is PlannerData {

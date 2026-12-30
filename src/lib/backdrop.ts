@@ -223,7 +223,7 @@ function cleanPalette(raw: unknown, fallback: ScenePalette): ScenePalette {
   };
 }
 
-/** Fills in defaults for older saved planners, backups, or synced copies missing a backdrop. */
+/** Fills in defaults for older saved planners or backups missing a backdrop. */
 export function ensureBackground(raw: unknown): BackgroundSettings {
   const fallback = defaultBackground();
   if (!raw || typeof raw !== 'object') return fallback;
@@ -248,7 +248,7 @@ export function ensureBackground(raw: unknown): BackgroundSettings {
   };
 }
 
-/** Keeps uploaded photos comfortably inside localStorage and sync payload limits. */
+/** Keeps uploaded photos comfortably inside localStorage limits. */
 const MAX_IMAGE_CHARS = 700_000;
 const MAX_IMAGE_BYTES = 25 * 1024 * 1024;
 

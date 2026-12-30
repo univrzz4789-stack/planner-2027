@@ -100,12 +100,3 @@ export interface PlannerData {
   meta: PlannerMeta;
 }
 
-export type SyncStatus = 'local' | 'signed-out' | 'syncing' | 'synced' | 'error';
-
-export interface SyncState {
-  configured: boolean;
-  status: SyncStatus;
-  email: string;
-  lastSyncedAt: string;
-  error: string;
-}
