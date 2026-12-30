@@ -42,13 +42,16 @@ Sell "pay once, lifetime access, all platforms (Win/macOS/Android+iOS via App St
 - Android SDK package names/versions on sdkmanager (`platforms;android-37`, `build-tools;37.0.0`, `ndk;29.0.13846066`), universal APK path, macOS universal bundle path globs, `tauri android init --ci` in CI.
 - `npx tauri icon` output not visually reviewed in an installed app.
 
+## Supabase (live project, set up via MCP)
+- Org **Builtbyjo**, project **planner-2027** (`flmptdhyzjdyxyxbvxmj`), region `us-west-2`.
+- URL `https://flmptdhyzjdyxyxbvxmj.supabase.co`; publishable key `sb_publishable_p8-D6SFAPOTTRkgfXusWRQ_ota-z_y0` (legacy anon also available). Written to `.env.local` (gitignored) as `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY`.
+- Applied migrations `planner_sync_table` and `optimize_planner_sync_policies`: table `public.planner2027_states` (user_id PK → auth.users cascade, data jsonb, updated_at), RLS enabled with 4 own-row policies using `(select auth.uid())`, grants only to `authenticated` + `service_role` (anon revoked), added to `supabase_realtime`. Security/performance advisors clean.
+- Verified: auth health 200, email provider enabled + signups allowed, anon REST select returns 401 (permission denied), `npm run build` bakes the URL in, preview 4173 Settings shows the email-code form (not "Sync is off"). `src/lib/sync.ts` `SYNC_SQL` updated to match the optimized policies.
+- Supabase MCP configured globally in `/root/.config/opencode/opencode.json` (project-scoped URL `project_ref=flmptdhyzjdyxyxbvxmj`), OAuth done.
+- Still manual in Supabase dashboard: Magic Link email template must include `{{ .Token }}`; Auth → SMTP Settings connect Resend; Auth → URL Configuration Site URL + `http://localhost:4173/**` + `http://localhost:5173/**` (+ deployed `/**`). Then test real sign-in with an email address.
+
 ## What I need from you (real builds / launch)
-1. **Supabase** project → `.env.local` + GitHub repo Variables:
-   - `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`
-   - SQL Editor: run `SYNC_SQL` (from `src/lib/sync.ts` or Settings → Show setup SQL)
-   - Auth → URL Configuration: Site URL + `http://localhost:5173/**` (dev) + `http://localhost:4173/**` (preview) + deployed URL `/**`
-   - Auth → Emails → Magic Link: include `{{ .Token }}` in the body (sends the 6-digit code)
-   - Auth → SMTP Settings: connect Resend (host `smtp.resend.com`, port 465, user `resend`, password = Resend API key, verified from address)
+1. **Supabase**: finish the dashboard-only steps above (Magic Link `{{ .Token }}`, Resend SMTP, URL Configuration); reuse the two values from `.env.local` as GitHub repo Variables too.
 2. **Gumroad**: create product ("2027 Planner", $29) → `VITE_GUMROAD_PRODUCT_ID`, optional `VITE_GUMROAD_PRODUCT_PERMALINK`, `VITE_GUMROAD_PRODUCT_URL`
 3. **GitHub**: change git author, push public repo, add the `VITE_*` repo Variables, set `VITE_UPDATE_FEED_URL` after first release (URL pattern above). Push tag `v0.1.0` → workflow builds → review draft release → Publish.
 4. **Before charging money / Play Store**: create Android release keystore, back it up offline twice, store `ANDROID_KEY_BASE64` / `ANDROID_KEY_ALIAS` / `ANDROID_KEY_PASSWORD` secrets, add `keystore.properties` + release `signingConfig` to the generated `src-tauri/gen/android/app/build.gradle.kts` (Tauri Android signing guide). Same keystore forever.
@@ -64,5 +67,5 @@ Sell "pay once, lifetime access, all platforms (Win/macOS/Android+iOS via App St
 ## Environment notes
 - Preview: `npm run preview -- --host 0.0.0.0 --port 4173` (currently running).
 - QA scripts `/tmp/opencode/qa/` (`phase1.mjs`, `dashboard*.mjs`, etc.); screenshots `/tmp/opencode/shots/`.
-- `dist/` current; no `.env.local` yet; no git remote; no Rust/cargo locally.
+- `dist/` current and built with `.env.local` (Supabase configured); no git remote; no Rust/cargo locally.
 - Preview test build with mock env was `/tmp/opencode/test-dist` (served on 5176 only during tests; stopped).

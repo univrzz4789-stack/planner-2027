@@ -28,16 +28,16 @@ revoke all on public.${TABLE} from anon;
 
 drop policy if exists "own row read" on public.${TABLE};
 create policy "own row read" on public.${TABLE} for select
-  using (auth.uid() = user_id);
+  using ((select auth.uid()) = user_id);
 drop policy if exists "own row insert" on public.${TABLE};
 create policy "own row insert" on public.${TABLE} for insert
-  with check (auth.uid() = user_id);
+  with check ((select auth.uid()) = user_id);
 drop policy if exists "own row update" on public.${TABLE};
 create policy "own row update" on public.${TABLE} for update
-  using (auth.uid() = user_id) with check (auth.uid() = user_id);
+  using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
 drop policy if exists "own row delete" on public.${TABLE};
 create policy "own row delete" on public.${TABLE} for delete
-  using (auth.uid() = user_id);
+  using ((select auth.uid()) = user_id);
 
 do $$
 begin
