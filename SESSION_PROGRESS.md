@@ -3,7 +3,7 @@
 ## Goal
 Sell "pay once, lifetime access, all platforms (Win/macOS/Android+iOS via App Store unlocked by same key), $29, roll-over into future years, public repo". Launch at $0 cost first (unsigned builds).
 
-## STATUS — TRACKERS BENTO GRID + LARGE SAMPLE DATA, PHASE1 QA 161/161, READY TO COMMIT
+## STATUS — REFLECT + TRACKERS BENTO GRIDS, LARGE SAMPLE DATA, PHASE1 QA 161/161, READY TO COMMIT
 
 ### Completed this session
 - Rust compile: `cargo check` and `cargo build` (dev) both pass on Linux with WebKitGTK 2.52.6
@@ -149,6 +149,28 @@ Sell "pay once, lifetime access, all platforms (Win/macOS/Android+iOS via App St
   state, no console errors; `pages-align.mjs` ALL PASS (9 viewports × 9 pages);
   `phase1.mjs` ALL PASS (161); lint/build clean. Rebuilt test-dist and re-shot laptop
   screenshots.
+
+### Reflect bento grid (this session)
+- Rewrote the Reflect page into a mixed-size bento grid using `.reflect-grid` with 12
+  columns × 4 `fr` rows on desktop (fits the flex frame; no page scroll at 1366×768, 1280×720,
+  1440×950): Evening reflection 5×2, Journal 4×2, Past entries 3×4, Last 7 days rhythm 4×2,
+  Reflection streak 2×2, Journal entries 3×1, Reflection days 3×1.
+- Derived all new tile values from existing planner data (no schema changes): reflection
+  streak current + best, journal entries total + count written this month, reflection days
+  in the current year, last-7-days reflected/journaled dots, and a full aria-label summary
+  for the rhythm figure. `Saved` status, labels, archives (`article.entry-row`), delete
+  buttons, empty state, and "N total" text are preserved.
+- Responsive: ≤1180px 6-col grid (reflection 4 + journal 2 / archive 3 + rhythm 3 / three
+  stats), ≤720px 2-col grid (full-width reflection, journal, archive, rhythm; streak and
+  journal count side by side; reflection days full width). Short-desktop 900px/760px tiers
+  compact type, paddings, buttons, dots, and stats so all tiles fit 1366×768 and 1280×720.
+- Replaced old `.reflect-grid` 3-column CSS with `.reflect-tile`, mixed-size tile areas,
+  `.reflect-rhythm`, and stat tile styles; entries stack date over copy in the narrow
+  archive column and scroll inside it at every breakpoint.
+- Verified save reflection, add/delete journal (counts update, long unbroken text does not
+  overflow), empty-state preservation, no console errors; `pages-align.mjs` ALL PASS;
+  `phase1.mjs` 161/161 ALL PASS; lint/build clean; rebuilt test-dist and refreshed laptop
+  screenshots/zip; docs updated.
 
 ### Reminders implementation (already in place)
 - `src/types.ts` — `ReminderRepeat`, `Reminder`, `PlannerData.reminders`.

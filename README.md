@@ -43,8 +43,9 @@ registers only in production builds.
 - **Trackers** — bento grid of daily count tiles (water, focus minutes, steps…): a 2×2
   spotlight tile for the first tracker plus compact tiles with stepper, progress bar, and
   7-day mini chart; add form below
-- **Reflect** — three-line evening writing surface, free journal, and past entries (three
-  columns on desktop, two on tablets, stacked on phones)
+- **Reflect** — bento grid for the evening ritual: a large three-line reflection tile, a
+  journal composer, a tall scrollable past-entries archive, a 7-day evening rhythm chart,
+  and small derived tiles (reflection streak, journal entries this month, reflection days)
 - **Insights** — stat cards, 7-day chart with a headline figure, and goal momentum beside it
 - **Settings** — profile, appearance, backdrop, local reminders, backup export/import, start
   blank or restore the sample data

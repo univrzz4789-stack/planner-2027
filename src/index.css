@@ -1452,25 +1452,58 @@ body::after {
   .tracker-tile.is-featured .stepper-value strong { font-size: 27px; }
 }
 
-/* ---------- Reflect ---------- */
+/* ---------- Reflect: bento ---------- */
 
 .reflect-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr) minmax(0, 0.88fr);
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1.36fr) minmax(0, 1.06fr) minmax(0, 0.84fr) minmax(0, 0.74fr);
   gap: var(--space);
-  align-items: start;
+  align-items: stretch;
 }
 
+.reflect-tile {
+  min-width: 0;
+  min-height: 0;
+  border-radius: 24px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.reflect-tile:hover { box-shadow: var(--shadow), var(--sheen), var(--float-shadow); }
+
+.reflect-card { grid-column: 1 / span 5; grid-row: 1 / span 2; padding: var(--pad); }
+.journal-card { grid-column: 6 / span 4; grid-row: 1 / span 2; padding: var(--pad); }
+.reflect-entries { grid-column: 10 / span 3; grid-row: 1 / span 4; padding: var(--pad); }
+.reflect-week { grid-column: 1 / span 4; grid-row: 3 / span 2; padding: var(--pad); }
+.reflect-streak { grid-column: 5 / span 2; grid-row: 3 / span 2; padding: var(--pad); }
+.reflect-stat { padding: var(--pad); }
+.reflect-stat-entries { grid-column: 7 / span 3; grid-row: 3; }
+.reflect-stat-reflections { grid-column: 7 / span 3; grid-row: 4; }
+
+.reflect-tile-head {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin-bottom: 10px;
+  min-width: 0;
+}
+.reflect-tile-heading { min-width: 0; }
+.reflect-tile .bento-title { font-size: 21px; }
+
 .saved-note {
-  font-size: 12.5px;
+  flex: 0 0 auto;
+  font-size: 12px;
   color: var(--muted);
   white-space: nowrap;
-  padding-top: 4px;
+  padding-top: 2px;
   font-variant-numeric: tabular-nums;
 }
 
 .writing-stack { display: flex; flex-direction: column; gap: 22px; }
-.writing-field { display: flex; flex-direction: column; }
+.writing-field { display: flex; flex-direction: column; min-width: 0; }
 
 .writing-label {
   font-family: var(--serif);
@@ -1521,43 +1554,200 @@ body::after {
 .writing-foot { display: flex; align-items: center; gap: 12px; margin-top: 22px; }
 .writing-stack > .writing-foot { margin-top: 0; }
 
+/* Reflection tile fills its grid cell; the three prompts share what is left */
+.reflect-card .writing-stack {
+  flex: 1 1 auto;
+  min-height: 0;
+  gap: 10px;
+}
+.reflect-card .writing-field { flex: 1 1 0; min-height: 0; }
+.reflect-card .writing-label,
+.journal-card .writing-label { flex: 0 0 auto; font-size: 17px; margin-bottom: 4px; }
+.reflect-card .writing-area {
+  flex: 1 1 auto;
+  min-height: 40px;
+  height: auto;
+  resize: none;
+  padding: 8px 12px;
+  border-radius: 14px;
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+.reflect-card .writing-foot {
+  flex: 0 0 auto;
+  margin-top: 10px;
+}
+.reflect-card .writing-foot .btn { min-height: 38px; padding: 8px 16px; }
+
+/* Journal composer: title stays compact, body writing grows */
+.journal-card .writing-stack {
+  flex: 1 1 auto;
+  min-height: 0;
+  gap: 10px;
+}
+.journal-card .writing-field:first-of-type { flex: 0 0 auto; }
+.journal-card .writing-field:last-of-type { flex: 1 1 auto; min-height: 0; }
+.journal-card .writing-title {
+  padding: 6px 12px 8px;
+  border-radius: 14px;
+  font-size: 23px;
+}
+.journal-card .journal-area {
+  flex: 1 1 auto;
+  min-height: 0;
+  resize: none;
+  padding: 8px 12px;
+  border-radius: 14px;
+  font-size: 14.5px;
+  line-height: 1.55;
+}
+.journal-card .writing-foot {
+  flex: 0 0 auto;
+  margin-top: 10px;
+}
+.journal-card .writing-foot .btn { min-height: 38px; padding: 8px 16px; }
+
+/* Past entries: the archive scrolls inside its tall tile */
+.reflect-entries .reflect-tile-head { margin-bottom: 8px; }
+.reflect-entries-sub { margin: 4px 0 0; font-size: 12px; line-height: 1.4; color: var(--muted); }
+.reflect-entries .entry-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  margin-right: -6px;
+  padding-right: 6px;
+}
+.reflect-entries .empty-state { flex: 1; }
+
 .entry-list { display: flex; flex-direction: column; }
 .entry-row {
   display: grid;
-  grid-template-columns: 140px minmax(0, 1fr);
-  gap: 20px;
-  padding: 20px 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 3px;
+  padding: 12px 0;
   border-bottom: 1px solid var(--line);
 }
 .entry-row:first-child { padding-top: 2px; }
 .entry-row:last-child { border-bottom: 0; padding-bottom: 0; }
 
-.entry-date { font-size: 12.5px; color: var(--faint); padding-top: 5px; font-variant-numeric: tabular-nums; }
-.entry-title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.entry-date { font-size: 12px; color: var(--faint); padding-top: 0; font-variant-numeric: tabular-nums; }
+.entry-body { min-width: 0; }
+.entry-title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; min-width: 0; }
 .entry-title {
+  min-width: 0;
   margin: 0;
   font-family: var(--serif);
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 500;
   line-height: 1.3;
   letter-spacing: -0.01em;
   overflow-wrap: anywhere;
 }
-.entry-title-row .icon-btn { width: 32px; height: 32px; margin: -4px -6px 0 0; opacity: 0.55; }
+.entry-title-row .icon-btn { width: 30px; height: 30px; flex: 0 0 30px; margin: -4px 0 0 0; opacity: 0.55; }
 .entry-title-row .icon-btn:hover { opacity: 1; }
-.entry-text { margin: 8px 0 0; color: var(--muted); font-size: 14.5px; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
+.entry-text { margin: 6px 0 0; color: var(--muted); font-size: 13.5px; line-height: 1.62; white-space: pre-wrap; overflow-wrap: anywhere; }
 
-/* Desktop: Past entries is the third column, so each entry stacks date over copy */
-@media (min-width: 1181px) {
-  .reflect-entries .card-head { margin-bottom: 12px; }
-  .reflect-entries .entry-row {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 4px;
-    padding: 14px 0;
-  }
-  .reflect-entries .entry-row:first-child { padding-top: 2px; }
-  .reflect-entries .entry-date { padding-top: 0; }
+/* Last-7-days rhythm tile */
+.reflect-rhythm {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: auto repeat(7, minmax(0, 1fr));
+  align-items: center;
+  align-content: center;
+  column-gap: 6px;
+  row-gap: 9px;
+  padding: 2px 0;
 }
+.rhythm-corner { width: 1px; height: 1px; }
+.rhythm-day {
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+.rhythm-day.today { color: var(--ink); }
+.rhythm-label {
+  padding-right: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.rhythm-dot {
+  justify-self: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  transition: background 200ms var(--ease), border-color 200ms var(--ease);
+}
+.rhythm-dot.on {
+  background: var(--accent);
+  border-color: transparent;
+  box-shadow: var(--lift), var(--sheen);
+}
+.rhythm-dot.journal {
+  width: 18px;
+  height: 18px;
+  border-radius: 6px;
+  background: var(--field-glass);
+}
+.rhythm-dot.journal.on {
+  background: var(--accent);
+  border-color: transparent;
+  box-shadow: var(--sheen);
+  opacity: 0.58;
+}
+.reflect-week-foot {
+  flex: 0 0 auto;
+  margin: 10px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: var(--muted);
+}
+.reflect-week-foot strong { color: var(--ink); font-weight: 600; }
+
+/* Stat tiles: tall streak, two short counters */
+.reflect-streak,
+.reflect-stat { justify-content: space-between; gap: 6px; }
+.reflect-streak-body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.reflect-stat-value {
+  display: block;
+  font-family: var(--serif);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--ink);
+}
+.reflect-streak .reflect-stat-value { font-size: clamp(44px, 3.6vw, 58px); }
+.reflect-stat .reflect-stat-value { font-size: clamp(30px, 2.6vw, 42px); }
+.reflect-streak-unit {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--muted);
+}
+.reflect-stat-note { margin: 0; font-size: 11.5px; line-height: 1.35; color: var(--muted); }
 
 /* ---------- Insights ---------- */
 
@@ -2992,8 +3182,25 @@ body::after {
 
 @media (max-width: 1180px) {
   .settings-top { grid-template-columns: minmax(0, 1fr); }
-  .reflect-grid { grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr); }
-  .reflect-entries { grid-column: 1 / -1; }
+  .reflect-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-rows: none;
+    grid-auto-rows: auto;
+    gap: var(--space);
+    align-items: stretch;
+  }
+  .reflect-card { grid-column: 1 / span 4; grid-row: 1; }
+  .journal-card { grid-column: 5 / span 2; grid-row: 1; }
+  .reflect-entries { grid-column: 1 / span 3; grid-row: 2; }
+  .reflect-week { grid-column: 4 / span 3; grid-row: 2; }
+  .reflect-streak { grid-column: 1 / span 2; grid-row: 3; }
+  .reflect-stat-entries { grid-column: 3 / span 2; grid-row: 3; }
+  .reflect-stat-reflections { grid-column: 5 / span 2; grid-row: 3; }
+  .reflect-card .writing-field { flex: 0 0 auto; }
+  .reflect-card .writing-area { min-height: 64px; }
+  .journal-card .journal-area { min-height: 160px; }
+  .reflect-streak,
+  .reflect-stat { min-height: 128px; }
 }
 
 /* Short laptop screens: tighten the floating sidebar so it fits without scrolling */
@@ -3012,10 +3219,6 @@ body::after {
 @media (max-width: 1080px) {
   .split-grid,
   .insights-split { grid-template-columns: minmax(0, 1fr); }
-}
-
-@media (max-width: 1040px) {
-  .reflect-grid { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 920px) {
@@ -3111,6 +3314,21 @@ body::after {
 }
 
 @media (max-width: 720px) {
+  .reflect-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space);
+  }
+  .reflect-card { grid-column: 1 / -1; grid-row: 1; }
+  .journal-card { grid-column: 1 / -1; grid-row: 2; }
+  .reflect-entries { grid-column: 1 / -1; grid-row: 3; }
+  .reflect-week { grid-column: 1 / -1; grid-row: 4; }
+  .reflect-streak { grid-column: 1; grid-row: 5; }
+  .reflect-stat-entries { grid-column: 2; grid-row: 5; }
+  .reflect-stat-reflections { grid-column: 1 / -1; grid-row: 6; }
+  .reflect-card .writing-area { min-height: 62px; }
+  .journal-card .journal-area { min-height: 150px; }
+  .reflect-rhythm { flex: 0 0 auto; padding: 8px 0; }
+
   .page-head { grid-template-columns: minmax(0, 1fr); gap: 10px; align-items: start; }
   .page-kicker { margin-bottom: 10px; }
   .page-title { font-size: clamp(42px, 12vw, 58px); }
@@ -3195,9 +3413,15 @@ body::after {
   .stepper-value { flex: 1; min-width: 0; }
 
   .reflect-grid { gap: var(--space); }
-  .writing-label { font-size: 19px; }
-  .writing-stack { gap: 20px; }
-  .entry-row { grid-template-columns: minmax(0, 1fr); gap: 5px; padding: 18px 0; }
+  .reflect-tile { border-radius: 22px; }
+  .reflect-card .writing-label,
+  .journal-card .writing-label { font-size: 18px; }
+  .reflect-card .writing-area { min-height: 58px; font-size: 15px; }
+  .journal-card .writing-title { font-size: 22px; }
+  .journal-card .journal-area { min-height: 150px; font-size: 15px; }
+  .reflect-tile .bento-title { font-size: 20px; }
+  .reflect-rhythm { row-gap: 9px; }
+  .entry-row { grid-template-columns: minmax(0, 1fr); gap: 5px; padding: 16px 0; }
   .entry-date { padding-top: 0; font-size: 12px; }
   .entry-title { font-size: 19px; }
   .entry-text { font-size: 14px; margin-top: 6px; }
@@ -3440,6 +3664,34 @@ body::after {
   .tracker-tile .mini-bars { height: 23px; }
   .tracker-tile.is-featured .mini-bars { height: 58px; }
   .tracker-tile.is-featured .progress { height: 4px; }
+
+  .reflect-grid { gap: var(--space); }
+  .reflect-tile { border-radius: 20px; }
+  .reflect-tile-head { margin-bottom: 7px; }
+  .reflect-tile .bento-title { font-size: 19px; }
+  .reflect-card .writing-stack,
+  .journal-card .writing-stack { gap: 8px; }
+  .reflect-card .writing-label,
+  .journal-card .writing-label { font-size: 15.5px; margin-bottom: 3px; }
+  .reflect-card .writing-area,
+  .journal-card .journal-area { padding: 7px 11px; font-size: 13.5px; line-height: 1.45; }
+  .reflect-card .writing-area { min-height: 34px; }
+  .journal-card .writing-title { font-size: 20px; padding: 5px 11px 6px; }
+  .reflect-card .writing-foot,
+  .journal-card .writing-foot { margin-top: 7px; }
+  .reflect-card .writing-foot .btn,
+  .journal-card .writing-foot .btn { min-height: 34px; padding: 6px 14px; font-size: 12.5px; }
+  .reflect-entries .entry-row { padding: 10px 0; }
+  .entry-title { font-size: 17px; }
+  .entry-text { font-size: 12.5px; line-height: 1.55; margin-top: 4px; }
+  .reflect-rhythm { row-gap: 7px; }
+  .rhythm-dot { width: 17px; height: 17px; }
+  .rhythm-dot.journal { width: 15px; height: 15px; border-radius: 5px; }
+  .reflect-week-foot { margin-top: 7px; padding-top: 7px; font-size: 11px; }
+  .reflect-streak .reflect-stat-value { font-size: clamp(38px, 3.2vw, 48px); }
+  .reflect-stat .reflect-stat-value { font-size: 30px; }
+  .reflect-stat-note { font-size: 10.5px; }
+  .reflect-streak-unit { font-size: 11px; }
 }
 
 /* Very short desktop screens (720p laptops): tighten once more so pages still fit */
@@ -3469,6 +3721,32 @@ body::after {
   .tracker-tile-days { font-size: 8px; }
   .tracker-tile-insight { font-size: 10.5px; }
   .tracker-tile-insight strong { font-size: 14px; }
+
+  .reflect-tile { border-radius: 18px; }
+  .reflect-tile-head { margin-bottom: 5px; }
+  .reflect-tile .bento-title { font-size: 18px; }
+  .reflect-card .writing-label,
+  .journal-card .writing-label { font-size: 14.5px; }
+  .reflect-card .writing-area,
+  .journal-card .journal-area { padding: 6px 10px; font-size: 13px; }
+  .reflect-card .writing-stack,
+  .journal-card .writing-stack { gap: 6px; }
+  .journal-card .writing-title { font-size: 18px; padding: 4px 10px 5px; }
+  .reflect-card .writing-foot,
+  .journal-card .writing-foot { margin-top: 6px; }
+  .reflect-card .writing-foot .btn,
+  .journal-card .writing-foot .btn { min-height: 32px; padding: 5px 12px; font-size: 12px; }
+  .reflect-rhythm { row-gap: 5px; }
+  .rhythm-dot { width: 15px; height: 15px; }
+  .rhythm-dot.journal { width: 13px; height: 13px; border-radius: 4px; }
+  .rhythm-day { font-size: 9.5px; }
+  .rhythm-label { font-size: 10px; }
+  .reflect-week-foot { margin-top: 5px; padding-top: 5px; font-size: 10px; }
+  .reflect-streak .reflect-stat-value { font-size: 36px; }
+  .reflect-stat .reflect-stat-value { font-size: 27px; }
+  .reflect-stat-note { font-size: 10px; }
+  .reflect-streak-unit { font-size: 10.5px; }
+  .reflect-tile .bento-kicker { font-size: 9px; }
 }
 
 /* ---------- Large data sets: scroll lists without breaking the frame ---------- */
@@ -3567,7 +3845,7 @@ body::after {
    history scrolls inside its card instead of turning into a wall of text. */
 @media (max-width: 1180px) {
   .reflect-entries .entry-list {
-    max-height: 520px;
+    max-height: 320px;
     overflow-y: auto;
     padding-right: 6px;
   }
@@ -3671,24 +3949,13 @@ body::after {
     padding-right: 6px;
   }
 
-  /* Reflect: the past entries card fills its column and scrolls inside */
+  /* Reflect: bento fills the frame; the entries tile scrolls inside */
+  .main-column-reflect .stack {
+    min-height: 0;
+  }
   .main-column-reflect .reflect-grid {
     flex: 1;
     min-height: 0;
-  }
-  .main-column-reflect .reflect-entries {
-    align-self: stretch;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-  }
-  .main-column-reflect .reflect-entries .entry-list {
-    flex: 1;
-    min-height: 0;
-    overflow-y: auto;
-    margin-right: -6px;
-    padding-right: 6px;
   }
 
   /* Insights: goal momentum scrolls while the chart keeps its partner's height */

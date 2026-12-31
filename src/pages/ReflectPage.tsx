@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
+import { differenceInCalendarDays, format } from 'date-fns';
 import { NotebookPen, Plus, Trash2 } from 'lucide-react';
 import { usePlannerStore } from '@/store';
-import { todayISO, makeId, prettyDate } from '@/lib/dates';
-import { Card, CardHead, Button, EmptyState } from '@/components/ui';
+import { todayISO, isoDaysFromToday, makeId, prettyDate } from '@/lib/dates';
+import { Card, Button, EmptyState } from '@/components/ui';
 
 export function ReflectPage() {
   const data = usePlannerStore((state) => state.data);
@@ -17,6 +18,69 @@ export function ReflectPage() {
 
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
+
+  const last7 = Array.from({ length: 7 }, (_, i) => isoDaysFromToday(i - 6));
+  const reflectionDates = useMemo(() => new Set(data.reflections.map((r) => r.date)), [data.reflections]);
+  const journalByDate = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const entry of data.journal) counts.set(entry.date, (counts.get(entry.date) ?? 0) + 1);
+    return counts;
+  }, [data.journal]);
+
+  const week = useMemo(
+    () =>
+      last7.map((iso) => ({
+        iso,
+        letter: format(new Date(`${iso}T12:00:00`), 'EEEEE'),
+        today: iso === today,
+        reflected: reflectionDates.has(iso),
+        journalCount: journalByDate.get(iso) ?? 0,
+      })),
+    [last7, today, reflectionDates, journalByDate],
+  );
+
+  const streak = useMemo(() => {
+    const dates = [...reflectionDates].sort();
+    let best = 0;
+    let run = 0;
+    let previous = '';
+    for (const date of dates) {
+      if (previous && Date.parse(`${date}T00:00:00Z`) - Date.parse(`${previous}T00:00:00Z`) === 86_400_000) run += 1;
+      else run = 1;
+      if (run > best) best = run;
+      previous = date;
+    }
+    let current = 0;
+    let offset = reflectionDates.has(today) ? 0 : -1;
+    while (current <= reflectionDates.size && reflectionDates.has(isoDaysFromToday(offset))) {
+      current += 1;
+      offset -= 1;
+    }
+    return { current, best };
+  }, [reflectionDates, today]);
+
+  const monthEntries = data.journal.filter((entry) => entry.date.slice(0, 7) === today.slice(0, 7)).length;
+  const daysElapsed =
+    differenceInCalendarDays(new Date(`${today}T12:00:00`), new Date(`${today.slice(0, 4)}-01-01T12:00:00`)) + 1;
+  const reflectionDaysThisYear = data.reflections.filter(
+    (entry) =>
+      entry.date >= `${today.slice(0, 4)}-01-01` &&
+      entry.date <= today &&
+      Boolean(entry.wins.trim() || entry.lessons.trim() || entry.next.trim()),
+  ).length;
+  const weekReflected = week.filter((day) => day.reflected).length;
+  const weekJournaled = week.filter((day) => day.journalCount > 0).length;
+  const rhythmLabel = `Last seven days. ${week
+    .map((day) => {
+      const dayName = format(new Date(`${day.iso}T12:00:00`), 'EEEE');
+      const reflected = day.reflected ? 'reflected' : 'no reflection';
+      const journal =
+        day.journalCount > 0
+          ? `${day.journalCount} journal ${day.journalCount === 1 ? 'entry' : 'entries'}`
+          : 'no journal';
+      return `${dayName}: ${reflected}, ${journal}`;
+    })
+    .join('. ')}.`;
 
   const saveReflection = () => {
     mutate((d) => {
@@ -42,11 +106,11 @@ export function ReflectPage() {
   return (
     <div className="stack">
       <div className="reflect-grid">
-        <Card className="reflect-card">
-          <div className="pane-head">
-            <div>
-              <h2 className="card-title">Evening reflection</h2>
-              <p className="card-sub">{prettyDate(today)} · Three short lines</p>
+        <Card className="reflect-tile reflect-card">
+          <div className="reflect-tile-head">
+            <div className="reflect-tile-heading">
+              <p className="bento-kicker">Tonight · {prettyDate(today)}</p>
+              <h2 className="bento-title">Evening reflection</h2>
             </div>
             {savedAt ? <span className="saved-note" role="status">Saved {savedAt}</span> : null}
           </div>
@@ -69,11 +133,11 @@ export function ReflectPage() {
           </div>
         </Card>
 
-        <Card className="journal-card">
-          <div className="pane-head">
-            <div>
-              <h2 className="card-title">Journal</h2>
-              <p className="card-sub">Free writing, dated automatically.</p>
+        <Card className="reflect-tile journal-card">
+          <div className="reflect-tile-head">
+            <div className="reflect-tile-heading">
+              <p className="bento-kicker">Dated automatically</p>
+              <h2 className="bento-title">Journal</h2>
             </div>
           </div>
           <form
@@ -97,15 +161,18 @@ export function ReflectPage() {
           </form>
         </Card>
 
-        <Card className="reflect-entries">
-          <CardHead
-            title="Past entries"
-            sub={
-              data.journal.length > 3
-                ? `${data.journal.length} entries · scroll the list to browse`
-                : `${data.journal.length} total`
-            }
-          />
+        <Card className="reflect-tile reflect-entries">
+          <div className="reflect-tile-head">
+            <div className="reflect-tile-heading">
+              <p className="bento-kicker">Archive</p>
+              <h2 className="bento-title">Past entries</h2>
+              <p className="reflect-entries-sub">
+                {data.journal.length > 3
+                  ? `${data.journal.length} entries · scroll to browse`
+                  : `${data.journal.length} total`}
+              </p>
+            </div>
+          </div>
           {data.journal.length === 0 ? (
             <EmptyState icon={<NotebookPen size={22} aria-hidden />} title="Nothing written yet" sub="Your first entry takes thirty seconds." />
           ) : (
@@ -131,6 +198,62 @@ export function ReflectPage() {
               ))}
             </div>
           )}
+        </Card>
+
+        <Card className="reflect-tile reflect-week">
+          <div className="reflect-tile-head">
+            <div className="reflect-tile-heading">
+              <p className="bento-kicker">Last 7 days</p>
+              <h2 className="bento-title">Evening rhythm</h2>
+            </div>
+          </div>
+          <div className="reflect-rhythm" role="img" aria-label={rhythmLabel}>
+            <span className="rhythm-corner" aria-hidden />
+            {week.map((day) => (
+              <span key={day.iso} className={`rhythm-day ${day.today ? 'today' : ''}`} aria-hidden>{day.letter}</span>
+            ))}
+            <span className="rhythm-label" aria-hidden>Reflect</span>
+            {week.map((day) => (
+              <span
+                key={day.iso}
+                className={`rhythm-dot ${day.reflected ? 'on' : ''} ${day.today ? 'today' : ''}`}
+                aria-hidden
+              />
+            ))}
+            <span className="rhythm-label" aria-hidden>Journal</span>
+            {week.map((day) => (
+              <span
+                key={day.iso}
+                className={`rhythm-dot journal ${day.journalCount > 0 ? 'on' : ''} ${day.today ? 'today' : ''}`}
+                aria-hidden
+              />
+            ))}
+          </div>
+          <div className="reflect-week-foot">
+            <span><strong className="tabular">{weekReflected}</strong> of 7 reflected</span>
+            <span><strong className="tabular">{weekJournaled}</strong> of 7 journaled</span>
+          </div>
+        </Card>
+
+        <Card className="reflect-tile reflect-streak">
+          <p className="bento-kicker">Streak</p>
+          <div className="reflect-streak-body">
+            <span className="reflect-stat-value tabular">{streak.current}</span>
+            <span className="reflect-streak-unit">{streak.current === 1 ? 'day' : 'days'} in a row</span>
+          </div>
+          <p className="reflect-stat-note">Best run {streak.best} {streak.best === 1 ? 'day' : 'days'}</p>
+        </Card>
+
+        <Card className="reflect-tile reflect-stat reflect-stat-entries">
+          <p className="bento-kicker">Journal entries</p>
+          <span className="reflect-stat-value tabular">{data.journal.length.toLocaleString()}</span>
+          <p className="reflect-stat-note">{monthEntries} written this month</p>
+        </Card>
+
+        <Card className="reflect-tile reflect-stat reflect-stat-reflections">
+          <p className="bento-kicker">Reflection days</p>
+          <span className="reflect-stat-value tabular">{reflectionDaysThisYear.toLocaleString()}</span>
+          <p className="reflect-stat-note">of {daysElapsed} days this year</p>
         </Card>
       </div>
     </div>

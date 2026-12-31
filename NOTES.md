@@ -59,10 +59,8 @@ carried over.
   (24px; 16px on short screens), and every page's content fills the main column so its edges
   line up with the sidebar island. The page header tightens on short desktops
   (`max-height: 900px`) alongside reduced card padding/gaps, keeping Today through Insights
-  on a single screen at 1440×950 and 1366×768. Reflect uses three columns on desktop
-  (reflection / journal / past entries, entries stack date over copy) and two on tablets,
-  with past entries spanning full width; Insights puts the 7-day chart beside Goal momentum
-  and stacks them ≤1080px
+  on a single screen at 1440×950 and 1366×768. Insights puts the 7-day chart beside Goal
+  momentum and stacks them ≤1080px
 - Accessibility: skip link, focus-visible rings, semantic headings, aria labels on icon
   buttons, reduced-motion support, WCAG AA contrast in both themes
 - Sample data is generated deterministically (seeded PRNG) relative to today: 365 days of
@@ -79,8 +77,19 @@ carried over.
   and a sparse layout when ≤4 trackers. All 9 seed trackers fit 1366×768/1280×720 with no
   scroll; more trackers scroll inside the grid. Meta line shows "N trackers" and "X of N on
   target today".
+- Reflect page uses a mixed-size bento grid (12 columns × 4 flexible rows on desktop) built
+  from real planner data only: a 5×2 evening reflection tile with three prompt areas and
+  Save, a 4×2 journal composer with flexing body area, a 3×4 tall Past entries archive that
+  scrolls inside, a 4×2 Last 7 days rhythm tile (Reflect circles + Journal rounded squares,
+  day letters, foot counts), a 2×2 tall Reflection streak tile (current + best run), and two
+  3×1 stat tiles (Journal entries with this-month count, Reflection days of days elapsed
+  this year). On ≤1180px the grid reflows to 6 columns (reflection 4 + journal 2, archive 3
+  + rhythm 3, three stats) and ≤720px to 2 columns (full-width tiles with streak and journal
+  count side by side, reflection days full width). Past entries scrolls inside the tile at
+  every breakpoint (max-height 320px ≤1180px, 420px ≤720px) and stacks date over copy so the
+  narrow archive column stays readable. All 9 pages remain fitted at 1440×950/1366×768.
   Dashboard previews cap habits (4 per cadence), goals (3), and trackers (3) with "+N
-  more" links; Reflect Past entries caps row flow inside the panel on all breakpoints.
+  more" links.
   Settings remains a natural scrolling page.
 - PWA: hand-written service worker precaching the hashed build assets (injected by a tiny
   Vite plugin), runtime cache for the rest, manifest with maskable icon and shortcuts
