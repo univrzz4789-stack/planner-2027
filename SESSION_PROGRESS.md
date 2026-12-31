@@ -219,6 +219,31 @@ Sell "pay once, lifetime access, all platforms (Win/macOS/Android+iOS via App St
   NOTES mentions. `store.ts` now normalizes settings on hydrate/import to strip legacy
   flags from older saves/backups.
 
+### Desktop release prep — step 1 local audit (this session)
+- Desktop-first priority agreed: freeze features and ship desktop v0.1.0 before mobile.
+- Audited all 10 pages at Tauri window sizes `1320×880` (default), `980×660` (minimum),
+  `1366×768`, and `1440×900`: non-Settings pages fit exactly at ≥1181px width; at the
+  980×660 minimum the app uses the compact stacked layout with natural vertical scroll,
+  no horizontal overflow, no clipped controls, cards contained. Fixed a 1px sidebar
+  overflow at 980×660 (`padding-bottom: 5px` in the 921–1180px/short-height tier), now
+  sidebar 610/610.
+- Verified offline/PWA behavior on the production build: `planner-2027-v4` cache active,
+  28 entries, 18/18 built assets precached, offline reload + Calendar/Reflect navigation
+  work, Fraunces/Manrope load locally, no external requests on launch, no console errors.
+  Mocked `__TAURI_INTERNALS__` environment registers zero service workers. `cargo check`
+  and `cargo build` in `src-tauri` pass; `tauri info` confirms WebKitGTK 4.1, Tauri
+  2.13.1, CSP/frontendDist/devUrl config.
+- Added `docs/DESKTOP_RELEASE_CHECKLIST.md` with the local automated results and the
+  blocking real Windows/macOS manual gates (install/uninstall, offline/CSP, real Gumroad
+  license activation/grace/deactivate, real update feed, native save dialog, reminder
+  permission/tray/close-to-tray/quit, artifact/feed verification), plus the release
+  candidate identity table. Added draft `docs/START_HERE.md` covering install (SmartScreen
+  / Gatekeeper), license, tour, backup, desktop reminders/tray, updates, privacy,
+  uninstall, and troubleshooting. README/NOTES updated with pointers.
+- Still blocked externally for step 1 completion: Windows/macOS test machines for the
+  manual gates, real Gumroad product ID/permalink/URL + purchase key, GitHub remote and
+  update-feed URL.
+
 ### Reminders implementation (already in place)
 - `src/types.ts` — `ReminderRepeat`, `Reminder`, `PlannerData.reminders`.
 - `src/lib/reminders.ts` — scheduling core: repeats, month-end clamp, leads 60/30/10/0 + custom 1–720, normalize/validate/draftToReminder, upcomingAlerts, nextAlertForReminder, dueAlerts catch-up (30 min, latest per reminder), labels/summaries.

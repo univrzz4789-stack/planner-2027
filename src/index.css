@@ -3495,7 +3495,7 @@ body::after {
 
 /* Compact-height tablets with the sidebar still visible need the last few pixels */
 @media (min-width: 921px) and (max-width: 1180px) and (max-height: 760px) {
-  .sidebar { padding-top: 10px; padding-bottom: 6px; }
+  .sidebar { padding-top: 10px; padding-bottom: 5px; }
   .brand-row { padding-bottom: 8px; }
   .pref-row { min-height: 34px; }
   .sidebar-bottom { margin-top: 4px; }

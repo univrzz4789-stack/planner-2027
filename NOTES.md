@@ -160,6 +160,25 @@ carried over.
 - Build-time config in CI comes from repo Variables (or Secrets) with the same
   `VITE_*` names as `.env.local`; jobs emit warnings when licensing vars are missing
 
+## Desktop release prep
+
+- Desktop-first release path: no new features before shipping the Windows/macOS desktop
+  v0.1.0; mobile packaging and native mobile reminder scheduling are deferred until after
+  desktop launch.
+- Local desktop audit (2026-12-31): all 10 pages at Tauri default `1320×880` and laptop
+  sizes `1366×768` / `1440×900` fit the viewport exactly for non-Settings pages; window
+  minimum `980×660` uses the compact stacked layout with natural vertical scrolling, no
+  horizontal overflow, no clipped controls, and the sidebar fits exactly. Fixed a 1px
+  sidebar overflow at 980×660 in the compact-height sidebar tier (padding-bottom 5px).
+- Offline/PWA audit: production service worker `planner-2027-v4` precaches 18/18 built
+  assets (28 cache entries), reload + navigation work offline, local Fraunces/Manrope
+  fonts load, no external launch requests. Mocked Tauri environment registers no service
+  worker. `cargo check` + `cargo build` pass in `src-tauri`.
+- Added `docs/DESKTOP_RELEASE_CHECKLIST.md` (local automated gates completed; manual
+  Windows/macOS install/license/update/backup/tray/reminder checks pending real machines
+  and Gumroad values) and `docs/START_HERE.md` (draft end-user install, SmartScreen/
+  Gatekeeper, license, backup, reminders, updates, privacy, uninstall guide).
+
 ## Reminders (local notifications)
 
 - Data: `Reminder` on `PlannerData.reminders`; persist v4 migrates old planners to an empty

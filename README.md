@@ -241,11 +241,18 @@ npm run lint    # oxlint
 npm run build   # production build (runs tsc + vite build)
 ```
 
+Desktop release gates (local automated checks plus the manual Windows/macOS checklist)
+are tracked in [docs/DESKTOP_RELEASE_CHECKLIST.md](docs/DESKTOP_RELEASE_CHECKLIST.md).
+End-user install/activation/reminder instructions are in
+[docs/START_HERE.md](docs/START_HERE.md).
+
 ## Project map
 
 ```
 index.html                 app shell, PWA meta, pre-paint theme script
 public/                    icons, manifest.webmanifest, sw.js (offline cache)
+docs/START_HERE.md         end-user install, license, backup, and reminder guide (release draft)
+docs/DESKTOP_RELEASE_CHECKLIST.md  automated local gates + manual Windows/macOS verification checklist
 docs/update-feed.example.json  example JSON served at VITE_UPDATE_FEED_URL
 scripts/make-update-feed.mjs   generates latest.json for a GitHub release (used by CI)
 .github/workflows/release.yml  tag → Windows/macOS/Android builds → draft release + feed
