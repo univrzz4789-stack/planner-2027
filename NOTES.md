@@ -72,6 +72,13 @@ carried over.
 - Large-data layout: desktop non-Settings pages stay fitted to the viewport with lists
   (Today/Plan tasks + habits, Goals, Trackers, Habits, Past entries, Goal momentum)
   scrolling inside their glass panels, with thin visible scrollbars and list count/hints.
+- Trackers page uses a bento grid instead of ledger rows: 4 columns on desktop with the
+  first tracker as a 2×2 spotlight tile (big serif value, stepper, 7-day bars with target
+  line, "X of Y logged days on target" insight), remaining trackers as compact 1×1 tiles
+  (name, stepper, progress, 7-day bars + day letters); 2 columns ≤1180px, 1 column ≤720px,
+  and a sparse layout when ≤4 trackers. All 9 seed trackers fit 1366×768/1280×720 with no
+  scroll; more trackers scroll inside the grid. Meta line shows "N trackers" and "X of N on
+  target today".
   Dashboard previews cap habits (4 per cadence), goals (3), and trackers (3) with "+N
   more" links; Reflect Past entries caps row flow inside the panel on all breakpoints.
   Settings remains a natural scrolling page.

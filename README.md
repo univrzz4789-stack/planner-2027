@@ -40,7 +40,9 @@ registers only in production builds.
   fits one screen; **Settings → Start blank** clears it, **Restore sample data** brings it
   back
 - **Habits** — a weekly habit card, per-day schedules, streaks over scheduled days only
-- **Trackers** — daily counts (water, focus minutes, steps…) with a stepper and a 7-day trend
+- **Trackers** — bento grid of daily count tiles (water, focus minutes, steps…): a 2×2
+  spotlight tile for the first tracker plus compact tiles with stepper, progress bar, and
+  7-day mini chart; add form below
 - **Reflect** — three-line evening writing surface, free journal, and past entries (three
   columns on desktop, two on tablets, stacked on phones)
 - **Insights** — stat cards, 7-day chart with a headline figure, and goal momentum beside it

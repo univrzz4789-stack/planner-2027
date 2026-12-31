@@ -3,7 +3,7 @@
 ## Goal
 Sell "pay once, lifetime access, all platforms (Win/macOS/Android+iOS via App Store unlocked by same key), $29, roll-over into future years, public repo". Launch at $0 cost first (unsigned builds).
 
-## STATUS — LARGE SAMPLE DATASET + LARGE-DATA LAYOUT DONE, PHASE1 QA 161/161, READY TO COMMIT
+## STATUS — TRACKERS BENTO GRID + LARGE SAMPLE DATA, PHASE1 QA 161/161, READY TO COMMIT
 
 ### Completed this session
 - Rust compile: `cargo check` and `cargo build` (dev) both pass on Linux with WebKitGTK 2.52.6
@@ -132,6 +132,23 @@ Sell "pay once, lifetime access, all platforms (Win/macOS/Android+iOS via App St
   aligned to the shell); phase1 QA **ALL PASS (161)** after rebuilding
   `/tmp/opencode/test-dist` with test Gumroad/update-feed env vars.
 - Screenshots re-shot at 1366×768 and 1440×950 into /root/screenshots (plus zip).
+
+### Trackers bento grid (this session)
+- Rewrote `src/pages/TrackersPage.tsx` from stacked ledger rows into a bento tile grid.
+  Desktop 4 columns: when ≥5 trackers the first is a 2×2 spotlight tile (kicker, serif
+  name, large stepper, progress, taller 7-day bars with target line, insight + today %);
+  the rest are compact tiles with name + delete, stacked stepper value ("5 of 8 glasses"),
+  progress, 7-day bars/day letters. ≤4 trackers use `.is-sparse` fixed-ish rows; tablet
+  2 columns, phone 1 column with 34–38px stepper buttons. Meta line now shows tracker count
+  and "X of N on target today". Grid scrolls inside the frame if more trackers are added
+  (9 seed trackers fill 3 rows exactly and fit 1366×768 / 1280×720 / 1440×950).
+- Replaced `.tracker-row`/`.tracker-main`/`.tracker-week` CSS with `.tracker-bento`/
+  `.tracker-tile` styles (hit/today/empty bar states, target line, featured/compact tiers,
+  short-height compaction) and kept `.stepper` classes/aria labels.
+- Verified stepper/progress/summary updates, add/delete, sparse layout (3 trackers), empty
+  state, no console errors; `pages-align.mjs` ALL PASS (9 viewports × 9 pages);
+  `phase1.mjs` ALL PASS (161); lint/build clean. Rebuilt test-dist and re-shot laptop
+  screenshots.
 
 ### Reminders implementation (already in place)
 - `src/types.ts` — `ReminderRepeat`, `Reminder`, `PlannerData.reminders`.

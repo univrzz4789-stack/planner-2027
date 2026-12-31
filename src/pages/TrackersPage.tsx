@@ -5,6 +5,8 @@ import { usePlannerStore } from '@/store';
 import { todayISO, isoDaysFromToday, makeId } from '@/lib/dates';
 import { Card, Button, EmptyState } from '@/components/ui';
 
+const formatNumber = (value: number) => value.toLocaleString(undefined, { maximumFractionDigits: 1 });
+
 export function TrackersPage() {
   const data = usePlannerStore((state) => state.data);
   const mutate = usePlannerStore((state) => state.mutate);
@@ -14,6 +16,16 @@ export function TrackersPage() {
 
   const today = todayISO();
   const last7 = useMemo(() => Array.from({ length: 7 }, (_, i) => isoDaysFromToday(i - 6)), []);
+  const dayLetters = useMemo(
+    () =>
+      last7.map((iso) => ({
+        iso,
+        letter: format(new Date(`${iso}T12:00:00`), 'EEEEE'),
+      })),
+    [last7],
+  );
+  const onTargetToday = data.trackers.filter((tracker) => (tracker.logs[today] ?? 0) >= tracker.target).length;
+  const showFeatured = data.trackers.length >= 5;
 
   const change = (id: string, delta: number) =>
     mutate((d) => {
@@ -46,64 +58,118 @@ export function TrackersPage() {
           </Card>
         ) : (
           <>
-          {data.trackers.length > 3 ? (
             <div className="list-meta">
               <span>{data.trackers.length} trackers</span>
-              <span>Scroll the list to browse</span>
+              <span>{onTargetToday} of {data.trackers.length} on target today</span>
             </div>
-          ) : null}
-          <div className="tracker-list" tabIndex={0} aria-label="Trackers">
-            {data.trackers.map((tracker) => {
-            const value = tracker.logs[today] ?? 0;
-            const pct = Math.min(100, Math.round((value / tracker.target) * 100));
-            return (
-              <Card key={tracker.id} className="tracker-row">
-                <div className="tracker-main">
-                  <div className="goal-title-row">
-                    <h2 className="card-title">{tracker.name}</h2>
-                    <button
-                      type="button"
-                      className="icon-btn"
-                      aria-label={`Delete ${tracker.name} tracker`}
-                      onClick={() => mutate((d) => { d.trackers = d.trackers.filter((t) => t.id !== tracker.id); })}
-                    >
-                      <Trash2 size={16} aria-hidden />
-                    </button>
-                  </div>
-                  <div className="stepper" role="group" aria-label={`${tracker.name} today`}>
-                    <button type="button" aria-label={`Decrease ${tracker.name}`} onClick={() => change(tracker.id, -1)}>
-                      <Minus size={17} aria-hidden />
-                    </button>
-                    <span className="stepper-value">
-                      <strong className="tabular">{value.toLocaleString()}</strong>{' '}
-                      <span>of {tracker.target.toLocaleString()} {tracker.unit}</span>
-                    </span>
-                    <button type="button" aria-label={`Increase ${tracker.name}`} onClick={() => change(tracker.id, 1)}>
-                      <Plus size={17} aria-hidden />
-                    </button>
-                  </div>
-                  <div className="progress" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={`${tracker.name} today progress`}>
-                    <div className="progress-fill" style={{ width: '100%', transform: `scaleX(${pct / 100})` }} />
-                  </div>
-                </div>
-                <div className="tracker-week" aria-hidden>
-                  <div className="mini-bars">
-                    {last7.map((iso) => {
-                      const v = tracker.logs[iso] ?? 0;
-                      const h = v === 0 ? 7 : Math.max(10, Math.min(100, (v / tracker.target) * 100));
-                      return <div key={iso} className={`mini-bar ${iso === today ? 'today' : ''}`} style={{ height: `${h}%` }} />;
-                    })}
-                  </div>
-                  <div className="tracker-week-foot">
-                    <span>{format(new Date(`${last7[0]}T12:00:00`), 'EEE')}</span>
-                    <span>Last 7 days</span>
-                    <span>Today</span>
-                  </div>
-                </div>
-              </Card>
-            );
-            })}
-          </div>
+            <div className={`tracker-bento ${showFeatured ? '' : 'is-sparse'}`} tabIndex={0} aria-label="Trackers">
+              {data.trackers.map((tracker, index) => {
+                const value = tracker.logs[today] ?? 0;
+                const pct = Math.min(100, Math.round((value / tracker.target) * 100));
+                const featured = showFeatured && index === 0;
+                const unit = tracker.unit ? ` ${tracker.unit}` : '';
+                const week = last7.map((iso) => {
+                  const raw = tracker.logs[iso];
+                  const logged = typeof raw === 'number';
+                  const dayValue = logged ? (raw as number) : 0;
+                  return { iso, logged, value: dayValue, hit: logged && dayValue >= tracker.target };
+                });
+                const hitDays = week.filter((day) => day.hit).length;
+                const loggedDays = week.filter((day) => day.logged).length;
+                const max = Math.max(tracker.target, ...week.map((day) => day.value), 1) * 1.08;
+                const targetBottom = Math.max(0, Math.min(100, (tracker.target / max) * 100));
+                const weekSummary = week
+                  .map((day) => `${format(new Date(`${day.iso}T12:00:00`), 'EEE')} ${day.logged ? formatNumber(day.value) : 'not logged'}`)
+                  .join(', ');
+
+                return (
+                  <Card key={tracker.id} className={`tracker-tile ${featured ? 'is-featured' : ''}`}>
+                    <div className="tracker-tile-head">
+                      <div className="tracker-tile-heading">
+                        {featured ? <p className="bento-kicker">Spotlight · Today</p> : null}
+                        <h2 className="tracker-tile-name" title={tracker.name}>{tracker.name}</h2>
+                      </div>
+                      <button
+                        type="button"
+                        className="icon-btn tracker-tile-delete"
+                        aria-label={`Delete ${tracker.name} tracker`}
+                        onClick={() => mutate((d) => { d.trackers = d.trackers.filter((t) => t.id !== tracker.id); })}
+                      >
+                        <Trash2 size={featured ? 16 : 14} aria-hidden />
+                      </button>
+                    </div>
+
+                    <div className="tracker-tile-main">
+                      <div className="stepper" role="group" aria-label={`${tracker.name} today`}>
+                        <button type="button" aria-label={`Decrease ${tracker.name}`} onClick={() => change(tracker.id, -1)}>
+                          <Minus size={featured ? 17 : 14} aria-hidden />
+                        </button>
+                        <span
+                          className="stepper-value"
+                          aria-label={`${formatNumber(value)} of ${formatNumber(tracker.target)}${unit}`}
+                          title={`${formatNumber(value)} of ${formatNumber(tracker.target)}${unit}`}
+                        >
+                          <strong className="tabular">{formatNumber(value)}</strong>
+                          <span>of {formatNumber(tracker.target)}{unit}</span>
+                        </span>
+                        <button type="button" aria-label={`Increase ${tracker.name}`} onClick={() => change(tracker.id, 1)}>
+                          <Plus size={featured ? 17 : 14} aria-hidden />
+                        </button>
+                      </div>
+                      <div className="progress" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={`${tracker.name} today progress`}>
+                        <div className="progress-fill" style={{ width: '100%', transform: `scaleX(${pct / 100})` }} />
+                      </div>
+                    </div>
+
+                    <div className="tracker-tile-week">
+                      <div
+                        className="tracker-tile-chart"
+                        role="img"
+                        aria-label={`${tracker.name}, last seven days: ${weekSummary}. Daily target ${formatNumber(tracker.target)}${unit}.`}
+                      >
+                        <div className="mini-bars">
+                          {featured ? (
+                            <span className="tracker-target-line" style={{ bottom: `${targetBottom}%` }} aria-hidden />
+                          ) : null}
+                          {week.map((day) => {
+                            const height =
+                              day.logged && day.value > 0
+                                ? Math.max(8, Math.min(100, (day.value / max) * 100))
+                                : 3;
+                            return (
+                              <span
+                                key={day.iso}
+                                className={`mini-bar ${day.logged ? '' : 'empty'} ${day.hit ? 'hit' : ''} ${
+                                  day.iso === today ? 'today' : ''
+                                }`}
+                                style={{ height: `${height}%` }}
+                              />
+                            );
+                          })}
+                        </div>
+                        <div className="tracker-tile-days" aria-hidden>
+                          {dayLetters.map((day) => (
+                            <span key={day.iso} className={day.iso === today ? 'today' : ''}>
+                              {day.letter}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                      {featured ? (
+                        <div className="tracker-tile-insight">
+                          <span>
+                            {loggedDays > 0
+                              ? `${hitDays} of ${loggedDays} logged day${loggedDays === 1 ? '' : 's'} on target`
+                              : 'No days logged yet'}
+                          </span>
+                          <strong className="tabular">{pct}% today</strong>
+                        </div>
+                      ) : null}
+                    </div>
+                  </Card>
+                );
+              })}
+            </div>
           </>
         )}
 
