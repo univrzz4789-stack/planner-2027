@@ -86,7 +86,7 @@ export function PlanPage() {
           {dayTasks.length === 0 ? (
             <EmptyState icon={<CalendarCheck2 size={22} aria-hidden />} title="Nothing planned" sub="Add the first task for this day." />
           ) : (
-            <div className="task-list">
+            <div className="task-list" tabIndex={0} aria-label="Tasks for the selected day">
               {dayTasks.map((task) => (
                 <div key={task.id} className="task-row">
                   <Checkbox checked={task.done} onToggle={() => toggleTask(task.id)} label={`Mark ${task.title} ${task.done ? 'not done' : 'done'}`} />
@@ -125,7 +125,7 @@ export function PlanPage() {
           {dayHabits.length === 0 ? (
             <EmptyState icon={<Check size={22} aria-hidden />} title="No habits scheduled" sub="Pick days in the Habits tab." />
           ) : (
-            <div className="habit-lines">
+            <div className="habit-lines" tabIndex={0} aria-label="Habits scheduled this day">
               {dayHabits.map((habit) => {
                 const logged = Boolean(habit.log[selected]);
                 return (

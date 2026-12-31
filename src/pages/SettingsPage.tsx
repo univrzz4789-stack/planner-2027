@@ -188,7 +188,7 @@ export function SettingsPage() {
           </div>
           <div className="data-group">
             <div className="setting-name">Start over</div>
-            <p className="setting-hint">Clear everything here for a fresh planner, or bring the sample week back.</p>
+            <p className="setting-hint">Clear everything here for a fresh planner, or bring the sample data back.</p>
             <div className="row-wrap">
               <Button
                 variant="ghost"
@@ -206,8 +206,8 @@ export function SettingsPage() {
               >
                 {confirmBlank ? 'Tap again to erase everything here' : 'Start blank'}
               </Button>
-              <Button variant="ghost" onClick={() => { restoreSample(); setDataError(''); setDataNotice('Sample week restored on this device.'); }}>
-                Restore sample week
+              <Button variant="ghost" onClick={() => { restoreSample(); setDataError(''); setDataNotice('Sample data restored on this device.'); }}>
+                Restore sample data
               </Button>
             </div>
           </div>

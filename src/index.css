@@ -3269,3 +3269,238 @@ body::after {
   .main-inner:not(.main-inner-dashboard) .sheet-body { padding: 16px 18px 14px; }
   .main-inner:not(.main-inner-dashboard) .sheet-foot-head { margin-bottom: 10px; }
 }
+
+/* ---------- Large data sets: scroll lists without breaking the frame ---------- */
+
+.goal-list,
+.tracker-list,
+.habit-rows,
+.entry-list,
+.momentum-list,
+.task-list,
+.habit-lines {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+  overscroll-behavior: contain;
+}
+.goal-list,
+.tracker-list,
+.habit-rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space);
+}
+.habit-rows { gap: 0; }
+
+.list-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding: 0 4px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--muted);
+  letter-spacing: 0.01em;
+}
+.list-meta span:first-child {
+  color: var(--text);
+  font-weight: 600;
+}
+.list-meta span:last-child { opacity: 0.78; }
+
+.goal-list::-webkit-scrollbar,
+.tracker-list::-webkit-scrollbar,
+.habit-rows::-webkit-scrollbar,
+.entry-list::-webkit-scrollbar,
+.momentum-list::-webkit-scrollbar,
+.task-list::-webkit-scrollbar,
+.habit-lines::-webkit-scrollbar {
+  width: 8px;
+}
+.goal-list::-webkit-scrollbar-track,
+.tracker-list::-webkit-scrollbar-track,
+.habit-rows::-webkit-scrollbar-track,
+.entry-list::-webkit-scrollbar-track,
+.momentum-list::-webkit-scrollbar-track,
+.task-list::-webkit-scrollbar-track,
+.habit-lines::-webkit-scrollbar-track {
+  background: transparent;
+}
+.goal-list::-webkit-scrollbar-thumb,
+.tracker-list::-webkit-scrollbar-thumb,
+.habit-rows::-webkit-scrollbar-thumb,
+.entry-list::-webkit-scrollbar-thumb,
+.momentum-list::-webkit-scrollbar-thumb,
+.task-list::-webkit-scrollbar-thumb,
+.habit-lines::-webkit-scrollbar-thumb {
+  background: var(--line-strong);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+.goal-list::-webkit-scrollbar-thumb:hover,
+.tracker-list::-webkit-scrollbar-thumb:hover,
+.habit-rows::-webkit-scrollbar-thumb:hover,
+.entry-list::-webkit-scrollbar-thumb:hover,
+.momentum-list::-webkit-scrollbar-thumb:hover,
+.task-list::-webkit-scrollbar-thumb:hover,
+.habit-lines::-webkit-scrollbar-thumb:hover {
+  background: var(--text-faint);
+  background-clip: padding-box;
+}
+
+.goal-list:focus-visible,
+.tracker-list:focus-visible,
+.habit-rows:focus-visible,
+.entry-list:focus-visible,
+.momentum-list:focus-visible,
+.task-list:focus-visible,
+.habit-lines:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 10px;
+}
+
+/* Phones and tablets keep natural page flow for entries, but very long journal
+   history scrolls inside its card instead of turning into a wall of text. */
+@media (max-width: 1180px) {
+  .reflect-entries .entry-list {
+    max-height: 520px;
+    overflow-y: auto;
+    padding-right: 6px;
+  }
+}
+@media (max-width: 720px) {
+  .reflect-entries .entry-list { max-height: 420px; }
+}
+
+@media (min-width: 1181px) {
+  /* Every page except Settings is framed to the floating sidebar, so long lists
+     scroll inside their own card while headers, add forms and charts stay put. */
+  .main-column:not(.main-column-settings) {
+    height: calc(100dvh - var(--side-gap) * 2);
+    min-height: 0;
+  }
+  .main-column:not(.main-column-settings) .page-enter {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .main-column:not(.main-column-settings) .page-enter > .stack {
+    flex: 1;
+    min-height: 0;
+  }
+
+  /* Dashboard bento */
+  .main-column-dashboard .bento-card { min-height: 0; }
+
+  /* Today + Plan */
+  .main-column-today .split-grid,
+  .main-column-plan .split-grid {
+    flex: 1;
+    min-height: 0;
+    align-items: stretch;
+  }
+  .main-column-today .pane,
+  .main-column-plan .pane {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .main-column-today .pane > .empty-state,
+  .main-column-plan .pane > .empty-state { flex: 1; }
+  .main-column-today .pane .add-row,
+  .main-column-plan .pane .add-row { flex: 0 0 auto; }
+  .main-column-today .task-list,
+  .main-column-today .habit-lines,
+  .main-column-plan .task-list,
+  .main-column-plan .habit-lines {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding-right: 6px;
+  }
+
+  /* Goals + Trackers */
+  .main-column-goals .ledger-stack,
+  .main-column-trackers .ledger-stack {
+    flex: 1;
+    min-height: 0;
+  }
+  .main-column-goals .goal-list,
+  .main-column-trackers .tracker-list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+
+  /* Habits */
+  .main-column-habits .habits-sheet {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .main-column-habits .habits-sheet .sheet-body {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .main-column-habits .habit-grid {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .main-column-habits .habit-rows {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    margin-right: -6px;
+    padding-right: 6px;
+  }
+
+  /* Reflect: the past entries card fills its column and scrolls inside */
+  .main-column-reflect .reflect-grid {
+    flex: 1;
+    min-height: 0;
+  }
+  .main-column-reflect .reflect-entries {
+    align-self: stretch;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .main-column-reflect .reflect-entries .entry-list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    margin-right: -6px;
+    padding-right: 6px;
+  }
+
+  /* Insights: goal momentum scrolls while the chart keeps its partner's height */
+  .main-column-insights .insights-split {
+    flex: 1;
+    min-height: 0;
+  }
+  .main-column-insights .momentum-card {
+    min-height: 0;
+    overflow: hidden;
+  }
+  .main-column-insights .momentum-list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    margin-right: -6px;
+    padding-right: 6px;
+    gap: 16px;
+  }
+}

@@ -33,13 +33,19 @@ registers only in production builds.
   **Up next** strip with the next three reminder alerts
 - **Plan** — the week rail; add, complete, and delete tasks on any day; log habits for that day
 - **Goals** — stat cards and goal cards with a "why", a progress slider, and live averages
+- **Sample data** — a fresh planner is seeded with a full realistic year: 365 days of task
+  history (2,000+ tasks), 16 habits, 9 trackers, 15 goals, ~300 journal entries, hundreds of
+  reflections, a week of current tasks, and 21 upcoming days, all generated deterministically
+  relative to today. Long lists scroll inside their panels on desktop so every page still
+  fits one screen; **Settings → Start blank** clears it, **Restore sample data** brings it
+  back
 - **Habits** — a weekly habit card, per-day schedules, streaks over scheduled days only
 - **Trackers** — daily counts (water, focus minutes, steps…) with a stepper and a 7-day trend
 - **Reflect** — three-line evening writing surface, free journal, and past entries (three
   columns on desktop, two on tablets, stacked on phones)
 - **Insights** — stat cards, 7-day chart with a headline figure, and goal momentum beside it
 - **Settings** — profile, appearance, backdrop, local reminders, backup export/import, start
-  blank or restore a sample week
+  blank or restore the sample data
 
 Design — "The Quiet Ledger":
 
@@ -129,7 +135,7 @@ weekdays, weekends, chosen days, monthly on a day — short months use their las
 one time), and one or more heads-up leads (1 hour, 30 min, 10 min, at time, or a custom
 1–720 minutes). Each selected lead sends its own notification. Reminders are stored under
 `planner-2027-v1` with the rest of the planner (persist v4; older planners migrate to an
-empty list). The sample week includes one "Sleep" reminder at 10:00 PM with 1 hour, 30
+empty list). The sample data includes one "Sleep" reminder at 10:00 PM with 1 hour, 30
 minutes, and 10 minutes heads-ups, switched off; the **Today** page shows the next three
 alerts in **Up next**.
 
@@ -241,7 +247,7 @@ src/App.tsx                shell, glass sidebar, hash routing, theme/Focus effec
 src/index.css              Quiet Ledger design system, themes, responsive rules
 src/store.ts               Zustand store persisted to localStorage
 src/types.ts               planner data types
-src/lib/seed.ts            relative-date sample week + blank planner
+src/lib/seed.ts            relative-date sample dataset (year of history, goals, habits, trackers, journal, 21 upcoming days) + blank planner
 src/lib/dates.ts           date helpers
 src/lib/backdrop.ts        scene presets, CSS mesh builder, photo resize/sanitizer
 src/lib/dashboard.ts       pure Life Dashboard selectors (pillars, heatmap, week + year summaries, trackers)

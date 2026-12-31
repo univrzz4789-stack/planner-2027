@@ -47,8 +47,16 @@ export function GoalsPage() {
             <EmptyState icon={<Target size={22} aria-hidden />} title="No goals yet" sub="Add the first goal below. Keep the why next to it." />
           </Card>
         ) : (
-          data.goals.map((goal) => (
-            <Card key={goal.id} className="goal-row">
+          <>
+          {data.goals.length > 4 ? (
+            <div className="list-meta">
+              <span>{data.goals.length} goals</span>
+              <span>Scroll the list to browse</span>
+            </div>
+          ) : null}
+          <div className="goal-list" tabIndex={0} aria-label="Goals">
+            {data.goals.map((goal) => (
+              <Card key={goal.id} className="goal-row">
               <div className="goal-copy">
                 <div className="goal-title-row">
                   <h2 className="card-title">{goal.title}</h2>
@@ -89,7 +97,9 @@ export function GoalsPage() {
                 </div>
               </div>
             </Card>
-          ))
+            ))}
+          </div>
+          </>
         )}
 
         <Card className="sheet-foot">

@@ -98,11 +98,18 @@ export function ReflectPage() {
         </Card>
 
         <Card className="reflect-entries">
-          <CardHead title="Past entries" sub={`${data.journal.length} total`} />
+          <CardHead
+            title="Past entries"
+            sub={
+              data.journal.length > 3
+                ? `${data.journal.length} entries · scroll the list to browse`
+                : `${data.journal.length} total`
+            }
+          />
           {data.journal.length === 0 ? (
             <EmptyState icon={<NotebookPen size={22} aria-hidden />} title="Nothing written yet" sub="Your first entry takes thirty seconds." />
           ) : (
-            <div className="entry-list">
+            <div className="entry-list" tabIndex={0} aria-label="Past journal entries">
               {data.journal.map((entry) => (
                 <article key={entry.id} className="entry-row">
                   <time className="entry-date" dateTime={entry.date}>{prettyDate(entry.date)}</time>

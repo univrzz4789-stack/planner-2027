@@ -3,7 +3,7 @@
 ## Goal
 Sell "pay once, lifetime access, all platforms (Win/macOS/Android+iOS via App Store unlocked by same key), $29, roll-over into future years, public repo". Launch at $0 cost first (unsigned builds).
 
-## STATUS — REMINDERS + LIFE DASHBOARD BENTO REDESIGN DONE, RUST BUILD VERIFIED, QA 161/161, COMMITTED
+## STATUS — LARGE SAMPLE DATASET + LARGE-DATA LAYOUT DONE, PHASE1 QA 161/161, READY TO COMMIT
 
 ### Completed this session
 - Rust compile: `cargo check` and `cargo build` (dev) both pass on Linux with WebKitGTK 2.52.6
@@ -101,6 +101,37 @@ Sell "pay once, lifetime access, all platforms (Win/macOS/Android+iOS via App St
   1024×900, 768×1024, 390×844): equal gutters, flush edges, no horizontal overflow, no card
   overflow, non-Settings pages fit desktop viewport heights. Light + clear glass re-shot for
   Reflect/Insights/Today/Settings (no overflow). Phase1 QA re-run **ALL PASS (161)**.
+
+### Large sample dataset + large-data layout hardening (this session)
+- Rewrote `src/lib/seed.ts` into a large deterministic dataset (PRNG seed `20270101`,
+  dates relative to today): 365 days of history + 21 future days, 16 habits (daily and
+  selected-day cadences, 2,160 check-ins), 9 trackers, 15 goals (13 active / 2 complete),
+  2,121 tasks (1,555 done), 312 journal entries, ~290 reflections, 7 tasks today, and the
+  seeded disabled Sleep reminder. IDs are readable (`sample-task-N`, `sample-habit-N`, …).
+  Stored planner JSON is ~610 KB; `restoreSample()` reloads it.
+- Desktop large-data layout:
+  - `.main-column:not(.main-column-settings)` is viewport-height flex; `.page-enter > .stack`
+    fills it. Today/Plan split panes scroll task and habit lists inside; Goals and Trackers
+    list panels scroll; Habits sheet body scrolls the 16-row grid; Reflect Past entries
+    (312 rows) scrolls inside its card; Insights Goal momentum scrolls inside its card.
+  - Added thin scrollbars, focusable scroll regions with aria labels, and list-meta/count
+    hints ("15 goals · Scroll the list to browse", "312 entries · scroll the list to browse",
+    "All 15 goals · scroll the list to browse", 16 habits hint). Trackers list meta sits
+    under the page head; Goals/Trackers list meta are inside `.ledger-stack`.
+  - Dashboard: bento now fits again by capping habits to 4 per cadence group (sorted by
+    streak then logged count) with "+N more in Habits", goals preview to 3 ("+12 more in
+    Goals"), and trackers preview to 3 with "+6 more" moved into the kicker. Added
+    `main-column-${page}` class in `App.tsx`.
+  - Reflect Past entries also scrolls at ≤1180px (max-height 520px; 420px ≤720px), so
+    tablets/phones stay compact; mobile/tablet page flow otherwise stays natural.
+- Settings wording updated from "Restore sample week" to "Restore sample data" (button,
+  notice, hint) and README/NOTES updated; QA `functional.mjs` label updated too.
+- QA: fixed fake-clock setup race in `/tmp/opencode/qa/phase1.mjs` (install 5s before
+  `FIXED_NOW`, then `pauseAt(FIXED_NOW)`); `pages-align.mjs` passes 9 viewports × 9 pages
+  with the new seed (settings scrolls, all other desktop pages fit exact viewport and stay
+  aligned to the shell); phase1 QA **ALL PASS (161)** after rebuilding
+  `/tmp/opencode/test-dist` with test Gumroad/update-feed env vars.
+- Screenshots re-shot at 1366×768 and 1440×950 into /root/screenshots (plus zip).
 
 ### Reminders implementation (already in place)
 - `src/types.ts` — `ReminderRepeat`, `Reminder`, `PlannerData.reminders`.

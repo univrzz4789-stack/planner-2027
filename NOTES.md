@@ -65,7 +65,16 @@ carried over.
   and stacks them ≤1080px
 - Accessibility: skip link, focus-visible rings, semantic headings, aria labels on icon
   buttons, reduced-motion support, WCAG AA contrast in both themes
-- Sample data is generated relative to today; "Start blank" leaves a genuinely quiet planner
+- Sample data is generated deterministically (seeded PRNG) relative to today: 365 days of
+  history plus 21 upcoming days, 16 habits, 9 trackers, 15 goals, 2,100+ tasks, ~300 journal
+  entries, ~290 reflections, current-day tasks and the disabled Sleep reminder. "Start
+  blank" leaves a genuinely quiet planner; Settings → "Restore sample data" reseeds it.
+- Large-data layout: desktop non-Settings pages stay fitted to the viewport with lists
+  (Today/Plan tasks + habits, Goals, Trackers, Habits, Past entries, Goal momentum)
+  scrolling inside their glass panels, with thin visible scrollbars and list count/hints.
+  Dashboard previews cap habits (4 per cadence), goals (3), and trackers (3) with "+N
+  more" links; Reflect Past entries caps row flow inside the panel on all breakpoints.
+  Settings remains a natural scrolling page.
 - PWA: hand-written service worker precaching the hashed build assets (injected by a tiny
   Vite plugin), runtime cache for the rest, manifest with maskable icon and shortcuts
 - Phone + laptop sync was prototyped with Supabase OTP + one private JSON row per account, then **removed from the app** (2026-12-30) to keep launch at $0 with no email/domain dependency. The Supabase project remains dormant for a possible future re-implementation.

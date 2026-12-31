@@ -79,7 +79,7 @@ export function TodayPage() {
           {todaysTasks.length === 0 ? (
             <EmptyState icon={<CalendarCheck2 size={22} aria-hidden />} title="No tasks today" sub="Add one small thing below." />
           ) : (
-            <div className="task-list">
+            <div className="task-list" tabIndex={0} aria-label="Today’s tasks">
               {todaysTasks.map((task) => (
                 <div key={task.id} className="task-row">
                   <Checkbox checked={task.done} onToggle={() => toggleTask(task.id)} label={`Mark ${task.title} ${task.done ? 'not done' : 'done'}`} />
@@ -127,7 +127,7 @@ export function TodayPage() {
           {todaysHabits.length === 0 ? (
             <EmptyState icon={<Flame size={22} aria-hidden />} title="No habits due today" sub="Add one in Habits." />
           ) : (
-            <div className="habit-lines">
+            <div className="habit-lines" tabIndex={0} aria-label="Today habits">
               {todaysHabits.map((habit) => {
                 const logged = Boolean(habit.log[today]);
                 const streak = habitStreak(habit.log, habit.days, today);

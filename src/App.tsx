@@ -218,7 +218,7 @@ export default function App() {
         </div>
       </aside>
 
-      <main className={`main-column ${page === 'dashboard' ? 'main-column-dashboard' : ''}`} id="main-content" tabIndex={-1}>
+      <main className={`main-column main-column-${page} ${page === 'dashboard' ? 'main-column-dashboard' : ''}`} id="main-content" tabIndex={-1}>
         <div className="mobile-bar">
           <div className="brand-row">
             <span className="brand-mark" aria-hidden>

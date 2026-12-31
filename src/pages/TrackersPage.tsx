@@ -45,7 +45,15 @@ export function TrackersPage() {
             <EmptyState icon={<Activity size={22} aria-hidden />} title="No trackers yet" sub="Add water, focus minutes, steps, or anything you count." />
           </Card>
         ) : (
-          data.trackers.map((tracker) => {
+          <>
+          {data.trackers.length > 3 ? (
+            <div className="list-meta">
+              <span>{data.trackers.length} trackers</span>
+              <span>Scroll the list to browse</span>
+            </div>
+          ) : null}
+          <div className="tracker-list" tabIndex={0} aria-label="Trackers">
+            {data.trackers.map((tracker) => {
             const value = tracker.logs[today] ?? 0;
             const pct = Math.min(100, Math.round((value / tracker.target) * 100));
             return (
@@ -94,7 +102,9 @@ export function TrackersPage() {
                 </div>
               </Card>
             );
-          })
+            })}
+          </div>
+          </>
         )}
 
         <Card className="sheet-foot">

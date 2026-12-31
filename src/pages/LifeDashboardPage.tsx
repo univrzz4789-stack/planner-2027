@@ -126,10 +126,13 @@ export function LifeDashboardPage({ onNavigate }: { onNavigate: (page: DashTarge
   const trackerHits = trackers.reduce((sum, tracker) => sum + tracker.hits, 0);
   const trackerPct = trackerLogged > 0 ? Math.round((trackerHits / trackerLogged) * 100) : null;
 
+  const HABIT_PREVIEW_LIMIT = 4;
   const habitGroups = [
     { key: 'daily', label: 'Every day', rows: habitRows.filter((row) => row.cadence === 'daily') },
     { key: 'selected', label: 'Scheduled days', rows: habitRows.filter((row) => row.cadence === 'selected') },
   ].filter((group) => group.rows.length > 0);
+  const shownHabitCount = habitGroups.reduce((sum, group) => sum + Math.min(group.rows.length, HABIT_PREVIEW_LIMIT), 0);
+  const hiddenHabitCount = Math.max(0, habitRows.length - shownHabitCount);
 
   return (
     <div className="dash-board">
@@ -317,7 +320,7 @@ export function LifeDashboardPage({ onNavigate }: { onNavigate: (page: DashTarge
         <Card className="bento-card bento-routines">
           <BentoHead
             kicker="This week"
-            title="All habits"
+            title={hiddenHabitCount > 0 ? 'Habits' : 'All habits'}
             right={<OpenLink label="Open Habits" onClick={() => onNavigate('habits')} />}
           />
           {habitRows.length === 0 ? (
@@ -338,9 +341,12 @@ export function LifeDashboardPage({ onNavigate }: { onNavigate: (page: DashTarge
                           {groupLogged}/{groupScheduled}
                         </span>
                       </div>
-                      {group.rows.map((row) => (
-                        <HabitRow key={row.id} row={row} />
-                      ))}
+                      {[...group.rows]
+                        .sort((a, b) => b.streak - a.streak || b.logged - a.logged)
+                        .slice(0, HABIT_PREVIEW_LIMIT)
+                        .map((row) => (
+                          <HabitRow key={row.id} row={row} />
+                        ))}
                     </div>
                   );
                 })}
@@ -354,6 +360,12 @@ export function LifeDashboardPage({ onNavigate }: { onNavigate: (page: DashTarge
                 ) : (
                   'No streak yet — one mark starts it.'
                 )}
+                {hiddenHabitCount > 0 ? (
+                  <>
+                    {' · '}
+                    <InlineLink onClick={() => onNavigate('habits')}>+{hiddenHabitCount} more in Habits</InlineLink>
+                  </>
+                ) : null}
               </p>
             </>
           )}
@@ -410,7 +422,7 @@ export function LifeDashboardPage({ onNavigate }: { onNavigate: (page: DashTarge
 
         <Card className="bento-card bento-trackers">
           <BentoHead
-            kicker="Last 7 days"
+            kicker={trackers.length > 3 ? `Last 7 days · +${trackers.length - 3} more in Trackers` : 'Last 7 days'}
             title="Trackers"
             right={
               <>
@@ -433,12 +445,9 @@ export function LifeDashboardPage({ onNavigate }: { onNavigate: (page: DashTarge
             </p>
           ) : (
             <div className="bento-tracker-list">
-              {trackers.slice(0, 4).map((tracker) => (
+              {trackers.slice(0, 3).map((tracker) => (
                 <TrackerRow key={tracker.id} tracker={tracker} today={today} />
               ))}
-              {trackers.length > 4 ? (
-                <p className="bento-more">+{trackers.length - 4} more in Trackers</p>
-              ) : null}
             </div>
           )}
         </Card>

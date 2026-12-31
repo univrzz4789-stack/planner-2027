@@ -89,11 +89,20 @@ export function InsightsPage() {
         </Card>
 
         <Card className="momentum-card">
-          <CardHead title="Goal momentum" sub="Live progress across every goal." />
+          <CardHead
+            title="Goal momentum"
+            sub={
+              data.goals.length > 7
+                ? `All ${data.goals.length} goals · scroll the list to browse.`
+                : data.goals.length > 0
+                  ? `Live progress across all ${data.goals.length} goals.`
+                  : 'Live progress across every goal.'
+            }
+          />
           {data.goals.length === 0 ? (
             <EmptyState icon={<TrendingUp size={22} aria-hidden />} title="No goals yet" sub="Add one in Goals and watch it move here." />
           ) : (
-            <div className="momentum-list">
+            <div className="momentum-list" tabIndex={0} aria-label="Goal momentum">
               {data.goals.map((goal) => (
                 <div key={goal.id} className="momentum-row">
                   <div className="row-between">

@@ -42,7 +42,10 @@ export function HabitsPage() {
           <div className="card-head">
             <div className="grow">
               <h2 className="card-title">This week</h2>
-              <p className="card-sub">Tap a day to log it. Dashed days sit outside the habit’s schedule.</p>
+              <p className="card-sub">
+                {data.habits.length > 6 ? `${data.habits.length} habits · Scroll the list for all. ` : data.habits.length > 0 ? `${data.habits.length} habits · ` : ''}
+                Tap a day to log it. Dashed days sit outside the habit’s schedule.
+              </p>
             </div>
             <span className="card-aside tabular">{weekRange}</span>
           </div>
@@ -61,6 +64,7 @@ export function HabitsPage() {
                 ))}
                 <span className="habit-dow streak-col">Streak</span>
               </div>
+              <div className="habit-rows" tabIndex={0} aria-label="Habit check-ins">
               {data.habits.map((habit) => (
                 <div key={habit.id} className="habit-row">
                   <span className="habit-name">
@@ -96,6 +100,7 @@ export function HabitsPage() {
                   </span>
                 </div>
               ))}
+              </div>
             </div>
           )}
         </div>
