@@ -1087,6 +1087,271 @@ body::after {
 .week-day.has-dot .dot { opacity: 0.8; }
 .week-day.selected .dot { background: var(--pill-ink); }
 
+/* ---------- Calendar ---------- */
+
+.calendar-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.58fr) minmax(330px, 1fr);
+  gap: var(--space);
+  align-items: stretch;
+  min-height: 0;
+}
+
+.calendar-card {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: var(--pad);
+}
+
+.calendar-head {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px 14px;
+  margin-bottom: 10px;
+  min-width: 0;
+}
+.calendar-head-copy { min-width: 0; }
+.calendar-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 3px 10px;
+  margin-top: 2px;
+  min-width: 0;
+}
+.calendar-month {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 25px;
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.018em;
+  white-space: nowrap;
+}
+.calendar-month-meta {
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.calendar-nav {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.calendar-nav .icon-btn { width: 32px; height: 32px; }
+.calendar-today-btn { min-height: 32px; padding: 5px 12px; font-size: 12px; }
+
+.calendar-weekdays {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+  padding: 0 0 5px;
+}
+.calendar-weekday {
+  text-align: center;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--faint);
+  line-height: 1.2;
+}
+
+.calendar-grid {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-rows: repeat(6, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.cal-day {
+  min-width: 0;
+  min-height: 0;
+  padding: 6px 7px 5px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--field-glass);
+  box-shadow: var(--sheen);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  transition: background 180ms var(--ease), border-color 180ms var(--ease), box-shadow 180ms var(--ease), color 180ms var(--ease);
+}
+.cal-day:hover {
+  border-color: var(--edge);
+  background: var(--glass-strong);
+  box-shadow: var(--sheen);
+}
+.cal-day:active { transform: scale(0.985); }
+.cal-day.outside { opacity: 0.42; }
+.cal-day.outside:hover { opacity: 0.68; }
+.cal-day.today { border-color: var(--line-strong); }
+.cal-day.selected,
+.cal-day.selected:hover {
+  background: var(--pill-glass);
+  border-color: transparent;
+  color: var(--pill-ink);
+  box-shadow: var(--lift), var(--pill-sheen);
+  opacity: 1;
+}
+.cal-day-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px;
+  min-width: 0;
+  flex: 0 0 auto;
+}
+.cal-day-num {
+  display: inline-grid;
+  place-items: center;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 3px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0;
+}
+.cal-day.today:not(.selected) .cal-day-num {
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: var(--lift);
+}
+.cal-day-today {
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  opacity: 0.62;
+  white-space: nowrap;
+}
+.cal-day-tasks {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  overflow: hidden;
+}
+.cal-task {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  font-size: 9.5px;
+  line-height: 1.35;
+  color: inherit;
+  opacity: 0.88;
+}
+.cal-task.done { opacity: 0.48; text-decoration: line-through; }
+.cal-task-pip {
+  flex: 0 0 4px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+  opacity: 0.66;
+}
+.cal-task.done .cal-task-pip { background: currentColor; }
+.cal-task-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cal-day-foot {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3px;
+  min-height: 13px;
+  font-size: 8.5px;
+  font-weight: 600;
+  line-height: 1;
+  opacity: 0.68;
+}
+.cal-more { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cal-habits {
+  margin-left: auto;
+  padding: 2px 4px;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  font-size: 8px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  opacity: 0.9;
+}
+.cal-habits.complete { background: var(--accent-soft); }
+
+.calendar-side {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space);
+}
+.calendar-side .pane {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  padding: var(--pad);
+}
+.calendar-day-pane { flex: 1.22 1 0; }
+.calendar-habits-pane { flex: 0.78 1 0; }
+.calendar-side .pane-head {
+  flex: 0 0 auto;
+  margin-bottom: 10px;
+}
+.calendar-side .pane .card-title { font-size: 20px; }
+.calendar-side .pane .card-sub { margin-top: 3px; font-size: 12px; }
+.calendar-side .task-list,
+.calendar-side .habit-lines {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 5px;
+}
+.calendar-side .pane > .empty-state { flex: 1; }
+.calendar-side .task-row { gap: 9px; padding: 9px 2px; }
+.calendar-side .task-title { font-size: 13.5px; padding-top: 2px; }
+.calendar-side .task-time { font-size: 11.5px; padding-top: 3px; }
+.calendar-side .task-delete { width: 26px; height: 26px; margin: -3px -2px -3px 0; }
+.calendar-side .task-delete svg { width: 14px; height: 14px; }
+.calendar-side .habit-line { padding: 8px 2px; gap: 8px; }
+.calendar-side .habit-line:first-child { padding-top: 2px; }
+.calendar-side .habit-line-name { font-size: 13px; overflow-wrap: anywhere; }
+.calendar-side .habit-log { min-height: 30px; min-width: 74px; padding: 4px 11px; font-size: 11.5px; }
+.calendar-side .add-row {
+  flex: 0 0 auto;
+  grid-template-columns: minmax(0, 1fr) 88px auto;
+  gap: 5px;
+  margin-top: 10px;
+  padding-top: 10px;
+}
+.calendar-side .add-row .input { min-height: 36px; padding: 7px 10px; border-radius: 11px; font-size: 13px; }
+.calendar-side .add-submit { min-width: 64px; min-height: 36px; padding: 6px 10px; font-size: 12px; gap: 4px; }
+
 /* ---------- Habit grid ---------- */
 
 .habits-sheet { padding: 0; }
@@ -3182,6 +3447,23 @@ body::after {
 
 @media (max-width: 1180px) {
   .settings-top { grid-template-columns: minmax(0, 1fr); }
+  .calendar-layout { grid-template-columns: minmax(0, 1fr); }
+  .calendar-grid {
+    flex: 0 0 auto;
+    grid-template-rows: repeat(6, minmax(74px, auto));
+  }
+  .calendar-side {
+    display: grid;
+    grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
+    gap: var(--space);
+    align-items: stretch;
+  }
+  .calendar-side .task-list,
+  .calendar-side .habit-lines {
+    max-height: 280px;
+    overflow-y: auto;
+  }
+  .calendar-side .pane > .empty-state { min-height: 120px; }
   .reflect-grid {
     grid-template-columns: repeat(6, minmax(0, 1fr));
     grid-template-rows: none;
@@ -3214,6 +3496,17 @@ body::after {
   .sidebar-bottom { margin-top: 6px; gap: 6px; }
   .profile-row { padding: 5px 8px; }
   .avatar { width: 32px; height: 32px; flex-basis: 32px; }
+}
+
+/* Compact-height tablets with the sidebar still visible need the last few pixels */
+@media (min-width: 921px) and (max-width: 1180px) and (max-height: 760px) {
+  .sidebar { padding-top: 10px; padding-bottom: 6px; }
+  .brand-row { padding-bottom: 8px; }
+  .pref-row { min-height: 34px; }
+  .sidebar-bottom { margin-top: 4px; }
+  .nav-list { gap: 1px; }
+  .nav-item { min-height: 36px; }
+  .sidebar-spacer { min-height: 6px; }
 }
 
 @media (max-width: 1080px) {
@@ -3314,6 +3607,42 @@ body::after {
 }
 
 @media (max-width: 720px) {
+  .calendar-head { flex-wrap: wrap; }
+  .calendar-grid {
+    grid-template-rows: repeat(6, minmax(58px, auto));
+    gap: 4px;
+  }
+  .calendar-weekdays { gap: 4px; }
+  .cal-day { padding: 4px 4px 3px; border-radius: 9px; gap: 2px; }
+  .cal-day-num { min-width: 17px; height: 17px; font-size: 11px; }
+  .cal-day-today { display: none; }
+  .cal-day-tasks {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: 2px;
+  }
+  .cal-task {
+    width: 5px;
+    height: 5px;
+    flex: 0 0 5px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0.55;
+    text-decoration: none;
+    font-size: 0;
+    gap: 0;
+  }
+  .cal-task-pip,
+  .cal-task-text { display: none; }
+  .cal-task.done { opacity: 0.3; }
+  .cal-day-foot { font-size: 7.5px; min-height: 10px; gap: 2px; }
+  .cal-more { font-size: 7.5px; }
+  .cal-habits { padding: 1px 3px; font-size: 7px; }
+  .calendar-side { grid-template-columns: minmax(0, 1fr); }
+  .calendar-side .task-list,
+  .calendar-side .habit-lines { max-height: 320px; }
+
   .reflect-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space);
@@ -3352,6 +3681,8 @@ body::after {
 
 @media (max-width: 600px) {
   .card { padding: 20px; border-radius: 20px; }
+  .calendar-card { padding: 14px 12px 12px; }
+  .calendar-month { font-size: 22px; }
   .license-card { padding: 24px 20px; border-radius: 24px; }
   .license-brand { margin-bottom: 24px; }
   .license-title { font-size: 34px; }
@@ -3692,10 +4023,43 @@ body::after {
   .reflect-stat .reflect-stat-value { font-size: 30px; }
   .reflect-stat-note { font-size: 10.5px; }
   .reflect-streak-unit { font-size: 11px; }
+
+  .calendar-layout { gap: var(--space); }
+  .calendar-card { padding: var(--pad); }
+  .calendar-head { margin-bottom: 7px; }
+  .calendar-month { font-size: 22px; }
+  .calendar-month-meta { font-size: 10.5px; }
+  .calendar-weekdays { padding-bottom: 4px; gap: 4px; }
+  .calendar-weekday { font-size: 9px; }
+  .calendar-grid { gap: 4px; }
+  .cal-day { padding: 5px 6px 4px; border-radius: 10px; gap: 1px; }
+  .cal-day-num { font-size: 11.5px; min-width: 18px; height: 18px; }
+  .cal-day-today { font-size: 7.5px; }
+  .cal-task { font-size: 9px; }
+  .cal-day-foot { font-size: 8px; min-height: 11px; }
+  .cal-habits { font-size: 7.5px; }
+  .calendar-side { gap: var(--space); }
+  .calendar-side .pane-head { margin-bottom: 8px; }
+  .calendar-side .pane .card-title { font-size: 18px; }
+  .calendar-side .task-row { gap: 8px; padding: 5px 2px; }
+  .calendar-side .task-title { font-size: 12.5px; }
+  .calendar-side .habit-line { padding: 6px 2px; }
+  .calendar-side .habit-line-name { font-size: 12.5px; }
+  .calendar-side .habit-log { min-height: 28px; padding: 3px 10px; font-size: 11px; }
+  .calendar-side .add-row { margin-top: 8px; padding-top: 8px; }
+  .calendar-side .add-row .input { min-height: 33px; padding: 5px 9px; font-size: 12px; }
+  .calendar-side .add-submit { min-height: 33px; padding: 5px 8px; font-size: 11.5px; }
 }
 
 /* Very short desktop screens (720p laptops): tighten once more so pages still fit */
 @media (min-width: 1181px) and (max-height: 760px) {
+  .sidebar { padding-top: 11px; padding-bottom: 7px; }
+  .brand-row { padding-bottom: 8px; }
+  .nav-label { padding-top: 8px; padding-bottom: 4px; }
+  .nav-list { gap: 1px; }
+  .nav-item { min-height: 38px; }
+  .pref-row { min-height: 34px; }
+  .sidebar-spacer { min-height: 6px; }
   .bento-grid { gap: 8px; }
   .bento-card { padding: 8px 12px; gap: 6px; }
   .bento-vision { padding: 8px 10px 8px 14px; }
@@ -3747,6 +4111,26 @@ body::after {
   .reflect-stat-note { font-size: 10px; }
   .reflect-streak-unit { font-size: 10.5px; }
   .reflect-tile .bento-kicker { font-size: 9px; }
+
+  .calendar-head { margin-bottom: 5px; }
+  .calendar-nav .icon-btn { width: 29px; height: 29px; }
+  .calendar-today-btn { min-height: 29px; padding: 4px 10px; }
+  .calendar-month { font-size: 20px; }
+  .calendar-weekdays { padding-bottom: 3px; }
+  .calendar-grid { gap: 3px; }
+  .cal-day { padding: 4px 5px 3px; border-radius: 9px; }
+  .cal-day-num { min-width: 16px; height: 16px; font-size: 10.5px; }
+  .cal-task { font-size: 8.5px; }
+  .cal-day-foot { min-height: 10px; font-size: 7.5px; }
+  .cal-habits { font-size: 7px; padding: 1px 3px; }
+  .calendar-side .pane-head { margin-bottom: 6px; }
+  .calendar-side .pane .card-title { font-size: 17px; }
+  .calendar-side .task-row { padding: 3px 2px; }
+  .calendar-side .task-title { font-size: 12px; }
+  .calendar-side .habit-line { padding: 5px 2px; }
+  .calendar-side .habit-line-name { font-size: 12px; }
+  .calendar-side .habit-log { min-height: 26px; padding: 3px 9px; font-size: 10.5px; }
+  .calendar-side .add-row .input { min-height: 31px; }
 }
 
 /* ---------- Large data sets: scroll lists without breaking the frame ---------- */
@@ -3874,6 +4258,13 @@ body::after {
 
   /* Dashboard bento */
   .main-column-dashboard .bento-card { min-height: 0; }
+
+  /* Calendar: month card and day panes fill the frame; lists scroll inside */
+  .main-column-calendar .stack { min-height: 0; }
+  .main-column-calendar .calendar-layout {
+    flex: 1;
+    min-height: 0;
+  }
 
   /* Today + Plan */
   .main-column-today .split-grid,

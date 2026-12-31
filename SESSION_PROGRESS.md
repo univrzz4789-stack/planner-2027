@@ -3,7 +3,7 @@
 ## Goal
 Sell "pay once, lifetime access, all platforms (Win/macOS/Android+iOS via App Store unlocked by same key), $29, roll-over into future years, public repo". Launch at $0 cost first (unsigned builds).
 
-## STATUS — REFLECT + TRACKERS BENTO GRIDS, LARGE SAMPLE DATA, PHASE1 QA 161/161, READY TO COMMIT
+## STATUS — CALENDAR SYNCED WITH PLAN, REFLECT + TRACKERS BENTO GRIDS, LARGE SAMPLE DATA, PHASE1 QA 161/161, READY TO COMMIT
 
 ### Completed this session
 - Rust compile: `cargo check` and `cargo build` (dev) both pass on Linux with WebKitGTK 2.52.6
@@ -171,6 +171,46 @@ Sell "pay once, lifetime access, all platforms (Win/macOS/Android+iOS via App St
   overflow), empty-state preservation, no console errors; `pages-align.mjs` ALL PASS;
   `phase1.mjs` 161/161 ALL PASS; lint/build clean; rebuilt test-dist and refreshed laptop
   screenshots/zip; docs updated.
+
+### Calendar page synced with Plan (this session)
+- Added `src/pages/CalendarPage.tsx` and wired the 10th sidebar section (`#/calendar`) into
+  `App.tsx` (`PageId`, nav entry with `CalendarRange` icon, page meta, render switch).
+- Calendar has no separate data source: it reads `usePlannerStore` `data.tasks` and
+  `data.habits` and writes through `mutate`, using the same add/toggle/delete task and
+  toggle habit semantics as Plan. Changes on either page appear on the other immediately
+  (tasks, times, done state, deletions, habit logs; habit schedules follow `habit.days`).
+- Month card: six-row Monday-first grid (always 42 cells so the frame stays steady), month
+  title + month task/done count, Previous/Next month and Today controls, selected-day
+  highlight, today badge, up to two task previews, `+N` overflow count, and logged/scheduled
+  habit badge; each day is a button with `aria-pressed` and a full date + task/habit count
+  label. Moving months keeps the selected day-of-month (clamped to the month length);
+  clicking an adjacent-month day jumps to that month.
+- Side column: selected-day task pane mirroring Plan (same labels `New task title`,
+  `Optional start time`, `Add`, `Mark …`, `Delete …`, empty state) and habits pane
+  (`Habits this day`, `Log it`/`Logged`, count meta), with internal list scrolling and the
+  add form anchored at the bottom.
+- CSS in `src/index.css`: month card + stacked side panes on desktop (flex ratios, internal
+  scroll, desktop flex-frame rules under `.main-column-calendar`); ≤1180px stacks month
+  above a two-column side area with capped list heights; ≤720px stacks side panes, swaps
+  day task text for dot previews, and compacts cells; short-height tiers tighten cells,
+  rows, buttons, and forms. Added a 921–1180px/short-height sidebar compaction tier so 10
+  nav items fit at 950×700 and all listed tablet heights without sidebar scrolling.
+- QA: `/tmp/opencode/qa/calendar-sync.mjs` covers default today/month/42 cells, add/complete
+  task + log habit in Calendar reflected in Plan (time, done, logged), Plan adds reflected
+  back in Calendar, Plan delete reflected in Calendar, month navigation, Today + Previous
+  month, adjacent-month day jump, future-day add + localStorage persistence after reload,
+  light theme, desktop exact fit (768/768, 1366/1366, sidebar 734/734, no card overflow),
+  mobile 390px sync and no horizontal overflow, no console/page errors. `pages-align.mjs`
+  now includes `calendar` (9 viewports × 10 pages, ALL PASS); `laptop-shots.mjs` now also
+  captures Calendar and refreshed `/root/screenshots` + `planner-laptop-screenshots.zip`
+  (20 PNGs). `npm run lint`, `npm run build` clean; test-dist rebuilt with the three
+  `VITE_*` env vars; `phase1.mjs` 161 ok, ALL PASS. Docs (`README.md`, `NOTES.md`, this
+  file) updated.
+- Note: the dark band seen below 844px in the 390×844 full-page QA screenshot is a capture
+  artifact, not an app issue: the scene (`body::before/::after`) is `position: fixed` and
+  sized to the viewport, so Playwright's full-page capture beyond the first viewport shows
+  the body background (`#090a0c`); in a real browser the fixed scene stays behind content
+  while scrolling. Normal viewport screenshots do not show it.
 
 ### Reminders implementation (already in place)
 - `src/types.ts` — `ReminderRepeat`, `Reminder`, `PlannerData.reminders`.

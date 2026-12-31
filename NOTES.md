@@ -9,7 +9,8 @@ carried over.
 - Floating glass layout adapted from the `glass-sidebar-studio-focus` reference: rounded
   sidebar island inset from the viewport edges, active pill in the sidebar, Clear glass +
   Focus mode toggles, abstract dusk backdrop
-- Local-first data. No account, no server, and **no calendar sync**
+- Local-first data. No account, no server, and **no external calendar sync** (the built-in
+  Calendar page is simply another view of the local Plan data)
 - Installable web app
 
 ## Decisions
@@ -87,10 +88,24 @@ carried over.
   + rhythm 3, three stats) and ≤720px to 2 columns (full-width tiles with streak and journal
   count side by side, reflection days full width). Past entries scrolls inside the tile at
   every breakpoint (max-height 320px ≤1180px, 420px ≤720px) and stacks date over copy so the
-  narrow archive column stays readable. All 9 pages remain fitted at 1440×950/1366×768.
+  narrow archive column stays readable. All 10 pages remain fitted at 1440×950/1366×768.
   Dashboard previews cap habits (4 per cadence), goals (3), and trackers (3) with "+N
   more" links.
   Settings remains a natural scrolling page.
+- Calendar page (`CalendarPage.tsx`, `#/calendar`) is a month view that stays in sync with
+  Plan through the shared `usePlannerStore` (`data.tasks`, `data.habits`, `mutate`) — no
+  duplicated state and no new persisted fields. Plan and Calendar both add, complete, and
+  delete the same tasks and log the same habits, so changes appear on the other page
+  immediately. The month card is a fixed six-row, Monday-first grid with month navigation,
+  a Today shortcut, selected-day highlight, two task previews per day, task counts, and
+  habit completion badges; each day's accessible label reads the full date plus task/habit
+  counts. The side column repeats Plan's selected-day task form and habits panel (shared
+  labels and controls) with internal scrolling for long days. Clicking an adjacent-month
+  day jumps to that month. Desktop uses a month card + two stacked side panes sized by flex
+  ratios to fit the viewport frame; ≤1180px stacks the month above a two-column side area;
+  ≤720px stacks the side panes, compacts day cells to dot previews, and keeps cards inside
+  the screen. Short-height tiers tighten cells, rows, and buttons. Sidebar spacing gained a
+  921–1180px/short-height tier so the 10 nav items fit without scrolling on laptops.
 - PWA: hand-written service worker precaching the hashed build assets (injected by a tiny
   Vite plugin), runtime cache for the rest, manifest with maskable icon and shortcuts
 - Phone + laptop sync was prototyped with Supabase OTP + one private JSON row per account, then **removed from the app** (2026-12-30) to keep launch at $0 with no email/domain dependency. The Supabase project remains dormant for a possible future re-implementation.
@@ -197,6 +212,6 @@ carried over.
   public release; push repo to GitHub and add `VITE_*` repo Variables
 - Update feed notes in `latest.json` are a generic sentence for now; optionally feed
   release notes from the tag/commit or edit them
-- Phone + laptop sync is deferred until there is budget for a sending domain/email service; calendar sync is intentionally out of scope
+- Phone + laptop sync is deferred until there is budget for a sending domain/email service; external calendar sync (Google/Apple) is intentionally out of scope (the in-app Calendar is synced with Plan)
 - Roll-over into future years (renaming "2027", dynamic year) still to do; also Start
   Here PDF (unsigned install warnings) and Gumroad listing copy/screenshots

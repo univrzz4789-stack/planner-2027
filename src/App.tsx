@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import {
   Activity,
   CalendarDays,
+  CalendarRange,
   Layers,
   LayoutDashboard,
   Moon,
@@ -23,6 +24,7 @@ import { LicenseGate } from '@/components/LicenseGate';
 import { LifeDashboardPage } from '@/pages/LifeDashboardPage';
 import { TodayPage } from '@/pages/TodayPage';
 import { PlanPage } from '@/pages/PlanPage';
+import { CalendarPage } from '@/pages/CalendarPage';
 import { GoalsPage } from '@/pages/GoalsPage';
 import { HabitsPage } from '@/pages/HabitsPage';
 import { TrackersPage } from '@/pages/TrackersPage';
@@ -34,6 +36,7 @@ type PageId =
   | 'dashboard'
   | 'today'
   | 'plan'
+  | 'calendar'
   | 'goals'
   | 'habits'
   | 'trackers'
@@ -45,6 +48,7 @@ const NAV: { id: PageId; label: string; icon: typeof Sun }[] = [
   { id: 'dashboard', label: 'Life Dashboard', icon: LayoutDashboard },
   { id: 'today', label: 'Today', icon: Sun },
   { id: 'plan', label: 'Plan', icon: CalendarDays },
+  { id: 'calendar', label: 'Calendar', icon: CalendarRange },
   { id: 'goals', label: 'Goals', icon: Target },
   { id: 'habits', label: 'Habits', icon: Repeat },
   { id: 'trackers', label: 'Trackers', icon: Activity },
@@ -57,6 +61,7 @@ const PAGE_META: Record<PageId, { title: string; sub: string }> = {
   dashboard: { title: 'Life Dashboard', sub: 'A living read on your plans, routines, trackers, and goals.' },
   today: { title: 'Today', sub: 'Tasks, habits, and how the day is going.' },
   plan: { title: 'Plan', sub: 'Pick a day, set its tasks, and see which routines run.' },
+  calendar: { title: 'Calendar', sub: 'A month view of your Plan tasks and routines, always in sync.' },
   goals: { title: 'Goals', sub: 'A few things that matter, with honest progress.' },
   habits: { title: 'Habits', sub: 'Log the days you planned. Streaks count scheduled days only.' },
   trackers: { title: 'Trackers', sub: 'Daily counts against a target you choose.' },
@@ -248,6 +253,7 @@ export default function App() {
             {page === 'dashboard' && <LifeDashboardPage onNavigate={setPage} />}
             {page === 'today' && <TodayPage />}
             {page === 'plan' && <PlanPage />}
+            {page === 'calendar' && <CalendarPage />}
             {page === 'goals' && <GoalsPage />}
             {page === 'habits' && <HabitsPage />}
             {page === 'trackers' && <TrackersPage />}

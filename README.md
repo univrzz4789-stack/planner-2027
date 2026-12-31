@@ -32,6 +32,11 @@ registers only in production builds.
 - **Today** — today's intention, a typographic day score, tasks, habits due today, and an
   **Up next** strip with the next three reminder alerts
 - **Plan** — the week rail; add, complete, and delete tasks on any day; log habits for that day
+- **Calendar** — a month grid synced with Plan: every task and habit comes from the same
+  planner data, so adding, completing, or deleting a task and logging a habit on either page
+  updates the other immediately. Browse months, jump to Today, see task/habit indicators on
+  each day, and manage the selected day's tasks and routines in the side panes; the month
+  and day lists scroll inside their cards on desktop
 - **Goals** — stat cards and goal cards with a "why", a progress slider, and live averages
 - **Sample data** — a fresh planner is seeded with a full realistic year: 365 days of task
   history (2,000+ tasks), 16 habits, 9 trackers, 15 goals, ~300 journal entries, hundreds of
@@ -68,13 +73,14 @@ Design — "The Quiet Ledger":
 - One aligned frame on desktop: every page fills the same centered 1440px shell with equal
   gutters (24px, tightening to 16px on short laptop screens), header top flush with the
   sidebar island. On short desktops the page header and card spacing tighten so Today, Plan,
-  Goals, Habits, Trackers, Reflect, and Insights all fit one screen at 1440×950 and 1366×768;
-  Settings scrolls for its long card list
+  Calendar, Goals, Habits, Trackers, Reflect, and Insights all fit one screen at 1440×950
+  and 1366×768; Settings scrolls for its long card list. The floating sidebar tightens its
+  nav rows on short screens so all 10 sections fit without its own scrollbar
 - Phone layout with a floating glass top bar, a scrollable pill nav, safe-area padding, and a
   compact 3-up stat row
 - Installable PWA (home screen / desktop app icon), works offline after first visit
-- Hash routes (`#/dashboard` by default, plus `#/today`, `#/plan`, …) so refresh, deep
-  links, Back/Forward work
+- Hash routes (`#/dashboard` by default, plus `#/today`, `#/plan`, `#/calendar`, …) so
+  refresh, deep links, Back/Forward work
 
 Everything lives in `localStorage` under `planner-2027-v1`. No account, network request, or
 external font/CDN is needed for local use. Backup export/import is plain JSON.
@@ -272,7 +278,7 @@ src/components/RemindersCard.tsx  Settings reminders list, permission flow, test
 src/components/ReminderEditor.tsx  add/edit reminder form (repeat, leads, message)
 src/components/UpNextCard.tsx     Today "Up next" alert strip
 src-tauri/src/reminders.rs        Rust alert scheduler, tray icon, close-to-tray
-src/pages/                 Life Dashboard, Today, Plan, Goals, Habits, Trackers, Reflect, Insights, Settings
+src/pages/                 Life Dashboard, Today, Plan, Calendar, Goals, Habits, Trackers, Reflect, Insights, Settings
 ```
 
 Offline caching: `vite.config.ts` injects the hashed build assets into `dist/sw.js` after
