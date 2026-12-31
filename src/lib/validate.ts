@@ -24,7 +24,6 @@ export function isPlannerShape(value: unknown): value is PlannerData {
     !isRecord(settings) ||
     (settings.mode !== 'dark' && settings.mode !== 'light') ||
     !isBoolean(settings.clearGlass) ||
-    !isBoolean(settings.focusMode) ||
     (settings.background !== undefined && !isRecord(settings.background))
   ) {
     return false;

@@ -69,7 +69,6 @@ Design — "The Quiet Ledger":
 - Editorial Fraunces (optical sizing) for display figures and titles; Manrope for controls;
   both bundled locally via Fontsource
 - **Clear glass** is the default; switching it off gives a more tinted, stronger-blur frosted look
-- **Focus mode** dims the floating sidebar until you hover or tab into it
 - One aligned frame on desktop: every page fills the same centered 1440px shell with equal
   gutters (24px, tightening to 16px on short laptop screens), header top flush with the
   sidebar island. On short desktops the page header and card spacing tighten so Today, Plan,
@@ -252,7 +251,7 @@ scripts/make-update-feed.mjs   generates latest.json for a GitHub release (used 
 .github/workflows/release.yml  tag → Windows/macOS/Android builds → draft release + feed
 src-tauri/                 Tauri v2 shell: config, capabilities, Rust entry, icons (desktop + mobile)
 src/globals.d.ts           declares the build-time __APP_VERSION__ global
-src/App.tsx                shell, glass sidebar, hash routing, theme/Focus effects, license gate
+src/App.tsx                shell, glass sidebar, hash routing, theme/backdrop effects, license gate
 src/index.css              Quiet Ledger design system, themes, responsive rules
 src/store.ts               Zustand store persisted to localStorage
 src/types.ts               planner data types

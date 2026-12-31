@@ -1,9 +1,15 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import type { PlannerData } from '@/types';
+import type { PlannerData, PlannerSettings } from '@/types';
 import { seedData, blankData } from '@/lib/seed';
 import { ensureBackground } from '@/lib/backdrop';
 import { normalizeReminders } from '@/lib/reminders';
+
+/** Keep only the current settings fields; strips legacy flags from older saves. */
+function normalizeSettings(settings: PlannerSettings): PlannerSettings {
+  const { mode, clearGlass, background } = settings;
+  return { mode, clearGlass, background: ensureBackground(background) };
+}
 
 interface PlannerStore {
   data: PlannerData;
@@ -28,7 +34,7 @@ export const usePlannerStore = create<PlannerStore>()(
         set({
           data: {
             ...data,
-            settings: { ...data.settings, background: ensureBackground(data.settings.background) },
+            settings: normalizeSettings(data.settings),
             reminders: normalizeReminders(data.reminders),
           },
         }),
@@ -45,7 +51,7 @@ export const usePlannerStore = create<PlannerStore>()(
         if (state?.data) {
           if (state.data.settings) {
             if (version < 2) state.data.settings.clearGlass = true;
-            state.data.settings.background = ensureBackground(state.data.settings.background);
+            state.data.settings = normalizeSettings(state.data.settings);
           }
           state.data.reminders = normalizeReminders(state.data.reminders);
         }
@@ -56,7 +62,7 @@ export const usePlannerStore = create<PlannerStore>()(
         const saved = persisted as Partial<PlannerStore> | undefined;
         if (saved?.data) {
           if (saved.data.settings) {
-            saved.data.settings.background = ensureBackground(saved.data.settings.background);
+            saved.data.settings = normalizeSettings(saved.data.settings);
           }
           saved.data.reminders = normalizeReminders(saved.data.reminders);
         }

@@ -237,12 +237,7 @@ body::after {
   overscroll-behavior: contain;
   scrollbar-width: thin;
   scrollbar-color: var(--line-strong) transparent;
-  transition: opacity 400ms var(--ease);
 }
-
-.app-shell[data-focus="on"] .sidebar { opacity: 0.45; }
-.app-shell[data-focus="on"] .sidebar:hover,
-.app-shell[data-focus="on"] .sidebar:focus-within { opacity: 1; }
 
 .main-column {
   min-width: 0;

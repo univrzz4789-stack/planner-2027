@@ -7,8 +7,8 @@ carried over.
 
 - 2027 digital planner and tracker, calm and uncrowded
 - Floating glass layout adapted from the `glass-sidebar-studio-focus` reference: rounded
-  sidebar island inset from the viewport edges, active pill in the sidebar, Clear glass +
-  Focus mode toggles, abstract dusk backdrop
+  sidebar island inset from the viewport edges, active pill in the sidebar, Clear glass
+  toggle, abstract dusk backdrop
 - Local-first data. No account, no server, and **no external calendar sync** (the built-in
   Calendar page is simply another view of the local Plan data)
 - Installable web app

@@ -5,7 +5,6 @@ import {
   CalendarRange,
   Layers,
   LayoutDashboard,
-  Moon,
   NotebookPen,
   Repeat,
   Settings as SettingsIcon,
@@ -161,7 +160,7 @@ export default function App() {
   };
 
   return (
-    <div className="app-shell" data-focus={settings.focusMode ? 'on' : 'off'}>
+    <div className="app-shell">
       <a
         className="skip-link"
         href="#main-content"
@@ -197,15 +196,6 @@ export default function App() {
               label="Clear glass"
               checked={settings.clearGlass}
               onChange={(value) => mutate((d) => { d.settings.clearGlass = value; })}
-            />
-          </div>
-          <div className="pref-row">
-            <Moon size={16} aria-hidden />
-            <span className="grow">Focus mode</span>
-            <Switch
-              label="Focus mode"
-              checked={settings.focusMode}
-              onChange={(value) => mutate((d) => { d.settings.focusMode = value; })}
             />
           </div>
         </div>

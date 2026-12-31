@@ -212,6 +212,13 @@ Sell "pay once, lifetime access, all platforms (Win/macOS/Android+iOS via App St
   the body background (`#090a0c`); in a real browser the fixed scene stays behind content
   while scrolling. Normal viewport screenshots do not show it.
 
+### Focus mode removed (this session)
+- Removed the Focus mode preference row from the sidebar and the Appearance card in
+  Settings, the `data-focus` shell attribute and sidebar dimming CSS, the `focusMode`
+  field from `PlannerSettings`, seed/blank data, and backup shape validation, plus README /
+  NOTES mentions. `store.ts` now normalizes settings on hydrate/import to strip legacy
+  flags from older saves/backups.
+
 ### Reminders implementation (already in place)
 - `src/types.ts` — `ReminderRepeat`, `Reminder`, `PlannerData.reminders`.
 - `src/lib/reminders.ts` — scheduling core: repeats, month-end clamp, leads 60/30/10/0 + custom 1–720, normalize/validate/draftToReminder, upcomingAlerts, nextAlertForReminder, dueAlerts catch-up (30 min, latest per reminder), labels/summaries.

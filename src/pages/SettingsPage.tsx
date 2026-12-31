@@ -124,7 +124,7 @@ export function SettingsPage() {
         </Card>
 
         <Card>
-          <CardHead title="Appearance" sub="Glass, focus, and light. Changes apply instantly." />
+          <CardHead title="Appearance" sub="Glass and light. Changes apply instantly." />
           <div className="setting-list">
             <div className="setting-row">
               <div>
@@ -142,13 +142,6 @@ export function SettingsPage() {
                 <div className="setting-hint">More transparent panels, less blur.</div>
               </div>
               <Switch label="Clear glass" checked={settings.clearGlass} onChange={(value) => mutate((d) => { d.settings.clearGlass = value; })} />
-            </div>
-            <div className="setting-row">
-              <div>
-                <div className="setting-name">Focus mode</div>
-                <div className="setting-hint">Dims the sidebar until you need it.</div>
-              </div>
-              <Switch label="Focus mode" checked={settings.focusMode} onChange={(value) => mutate((d) => { d.settings.focusMode = value; })} />
             </div>
           </div>
         </Card>

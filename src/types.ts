@@ -101,7 +101,6 @@ export interface BackgroundSettings {
 export interface PlannerSettings {
   mode: ThemeMode;
   clearGlass: boolean;
-  focusMode: boolean;
   background: BackgroundSettings;
 }
 

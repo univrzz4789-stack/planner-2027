@@ -510,7 +510,7 @@ export function seedData(): PlannerData {
 
   return {
     profile: { name: 'Alex', tagline: 'Lock in. Win the day.', year: 2027 },
-    settings: { mode: 'dark', clearGlass: true, focusMode: false, background: defaultBackground() },
+    settings: { mode: 'dark', clearGlass: true, background: defaultBackground() },
     tasks,
     goals,
     habits,
@@ -526,7 +526,7 @@ export function blankData(): PlannerData {
   const now = new Date().toISOString();
   return {
     profile: { name: '', tagline: '', year: 2027 },
-    settings: { mode: 'dark', clearGlass: true, focusMode: false, background: defaultBackground() },
+    settings: { mode: 'dark', clearGlass: true, background: defaultBackground() },
     tasks: [],
     goals: [],
     habits: [],
