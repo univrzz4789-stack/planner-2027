@@ -257,6 +257,7 @@ body::after {
 .main-inner {
   flex: 1;
   min-height: 0;
+  width: 100%;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
@@ -493,9 +494,10 @@ body::after {
   transition: transform 300ms var(--ease), box-shadow 300ms var(--ease), border-color 300ms var(--ease);
 }
 
-/* Every card floats: a gentle lift when the pointer crosses it */
+/* Every card floats: shadow and edge lift on hover.
+   No translate here — moving the hovered box up can pull its bottom 3px out from
+   under the pointer and make the card flicker against the cursor. */
 .card:hover {
-  transform: translateY(-3px);
   border-color: var(--edge-strong);
   box-shadow: var(--shadow), var(--sheen), var(--float-shadow);
 }
@@ -1277,7 +1279,7 @@ body::after {
 
 .reflect-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
+  grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr) minmax(0, 0.88fr);
   gap: var(--space);
   align-items: start;
 }
@@ -1368,7 +1370,29 @@ body::after {
 .entry-title-row .icon-btn:hover { opacity: 1; }
 .entry-text { margin: 8px 0 0; color: var(--muted); font-size: 14.5px; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
 
+/* Desktop: Past entries is the third column, so each entry stacks date over copy */
+@media (min-width: 1181px) {
+  .reflect-entries .card-head { margin-bottom: 12px; }
+  .reflect-entries .entry-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+    padding: 14px 0;
+  }
+  .reflect-entries .entry-row:first-child { padding-top: 2px; }
+  .reflect-entries .entry-date { padding-top: 0; }
+}
+
 /* ---------- Insights ---------- */
+
+.insights-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: var(--space);
+  align-items: stretch;
+}
+.insights-split > .card { min-width: 0; }
+.insights-split .chart-card,
+.insights-split .momentum-card { display: flex; flex-direction: column; }
 
 .chart-card { padding-bottom: var(--pad); }
 .chart-intro { margin-bottom: var(--pad); }
@@ -1489,7 +1513,7 @@ body::after {
   flex-direction: column;
   gap: 10px;
 }
-.bento-card:hover { transform: translateY(-2px); }
+.bento-card:hover { box-shadow: var(--shadow), var(--sheen), var(--float-shadow); }
 .bento-card .tabular { font-variant-numeric: tabular-nums; }
 
 /* Card header */
@@ -2791,6 +2815,8 @@ body::after {
 
 @media (max-width: 1180px) {
   .settings-top { grid-template-columns: minmax(0, 1fr); }
+  .reflect-grid { grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr); }
+  .reflect-entries { grid-column: 1 / -1; }
 }
 
 /* Short laptop screens: tighten the floating sidebar so it fits without scrolling */
@@ -2807,7 +2833,8 @@ body::after {
 }
 
 @media (max-width: 1080px) {
-  .split-grid { grid-template-columns: minmax(0, 1fr); }
+  .split-grid,
+  .insights-split { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 1040px) {
@@ -3180,6 +3207,19 @@ body::after {
 @media (min-width: 1181px) and (max-height: 900px) {
   .app-shell { --side-gap: 16px; gap: 16px; padding: 16px; }
   .main-inner { gap: 10px; }
+  .page-head:not(.page-head-dashboard) { gap: 8px 24px; }
+  .page-head:not(.page-head-dashboard) .page-kicker { margin-bottom: 6px; font-size: 12px; }
+  .page-head:not(.page-head-dashboard) .page-title { font-size: 46px; }
+  .page-head:not(.page-head-dashboard) .page-sub { margin-bottom: 1px; font-size: 13.5px; }
+  .main-inner:not(.main-inner-dashboard) { --pad: 16px; --space: 12px; }
+  .main-inner:not(.main-inner-dashboard) .sheet-foot { padding: 18px 20px 20px; }
+  .main-inner:not(.main-inner-dashboard) .sheet-body { padding: 20px 20px 18px; }
+  .main-inner:not(.main-inner-dashboard) .sheet-foot-head { margin-bottom: 12px; }
+  .main-inner:not(.main-inner-dashboard) .writing-stack { gap: 14px; }
+  .main-inner:not(.main-inner-dashboard) .writing-foot { margin-top: 14px; }
+  .main-inner:not(.main-inner-dashboard) .journal-area { min-height: 120px; }
+  .main-inner:not(.main-inner-dashboard) .week-day { min-height: 72px; }
+  .main-inner:not(.main-inner-dashboard) .habit-row { padding: 7px 0; }
   .page-head-dashboard .page-title { font-size: 28px; }
   .bento-grid { gap: 10px; }
   .bento-card { padding: 13px 15px; gap: 7px; border-radius: 20px; }
@@ -3215,4 +3255,17 @@ body::after {
   .bento-tracker-bars { height: 22px; }
   .bento-tracker-days { font-size: 8px; }
   .bento-routines .habit-groups { align-content: center; }
+}
+
+/* Very short desktop screens (720p laptops): tighten once more so pages still fit */
+@media (min-width: 1181px) and (max-height: 760px) {
+  .bento-grid { gap: 8px; }
+  .bento-card { padding: 8px 12px; gap: 6px; }
+  .bento-vision { padding: 8px 10px 8px 14px; }
+  .page-head:not(.page-head-dashboard) .page-title { font-size: 42px; }
+  .page-head:not(.page-head-dashboard) .page-kicker { margin-bottom: 4px; }
+  .main-inner:not(.main-inner-dashboard) { --pad: 14px; --space: 10px; }
+  .main-inner:not(.main-inner-dashboard) .sheet-foot { padding: 14px 18px 16px; }
+  .main-inner:not(.main-inner-dashboard) .sheet-body { padding: 16px 18px 14px; }
+  .main-inner:not(.main-inner-dashboard) .sheet-foot-head { margin-bottom: 10px; }
 }

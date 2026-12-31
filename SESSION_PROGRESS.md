@@ -71,6 +71,37 @@ Sell "pay once, lifetime access, all platforms (Win/macOS/Android+iOS via App St
   1536×864, 1440×900, 1920×1080 (shell centered, x 240..1680), 1024×900, 768×1024, 390×844
   (no horizontal overflow); all 9 pages re-shot at 1440×950.
 
+### Remaining pages alignment — full main column, Reflect 3-col, Insights split
+- `.main-inner` is now `width: 100%` so every page fills the main column instead of
+  shrink-wrapping and centering at its intrinsic width. All 9 pages share the sidebar/shell
+  gutters (24px normal, 16px on short screens), flush top, and equal right edge:
+  1440×950 x=292..1416 y=24; 1366×768 x=276..1350 y=16; 1536×864/1440×900 x=324..1472 /
+  276..1424 at y=16; 1920×1080 centered x=532..1656 (shell max-width 1440).
+- Reflect: moved Past entries into `.reflect-grid` as a third card; desktop ≥1181px uses
+  three columns (1.06fr / 1fr / 0.88fr) with entry rows stacked date-over-copy, ≤1180px keeps
+  two columns with Past entries spanning full width, and ≤720px stacks. Content height drops
+  to 520 (1440×950) / 494 (1366×768), fitting one screen.
+- Insights: wrapped the 7-day chart and Goal momentum cards in `.insights-split`
+  (`minmax(0,1.55fr) minmax(0,1fr)`, stacks ≤1080px); content height 552 / 528, fitting one
+  screen.
+- Short-desktop compaction (`min-width:1181px and max-height:900px`) now also tightens
+  non-dashboard page headers (title 46px, smaller kicker/sub), `--pad: 16px` / `--space: 12px`,
+  sheet padding, writing gaps, journal/textarea min-heights, week-day height, and habit rows.
+  Today/Plan/Goals/Habits/Trackers/Reflect/Insights fit one screen at 1440×950 (636/459/666/
+  602/683/520/552 content px) and 1366×768 (scrollH 768). Added a `max-height:760px` tier
+  (tighter bento card padding/gap, 42px page titles, 14px/10px tokens) so 1280×720 also fits
+  every page including Dashboard (scrollH 720). Settings still scrolls (1824 / 1701 / 1673).
+- Hover-lift fix: removed `translateY` from `.card:hover` / `.bento-card:hover` (shadow and
+  edge still lift). Moving the hovered box up 3px could pull its bottom edge out from under
+  the pointer, causing a hover flicker loop when the cursor sat in that strip; this surfaced
+  in phase1 after the alignment shifted Settings card positions (Playwright "element is not
+  stable"). Buttons keep their own hover translate.
+- Verified with `npm run lint` / `npm run build` clean and new `/tmp/opencode/qa/pages-align.mjs`
+  across 9 viewports × 9 pages (1440×950, 1366×768, 1536×864, 1440×900, 1920×1080, 1280×720,
+  1024×900, 768×1024, 390×844): equal gutters, flush edges, no horizontal overflow, no card
+  overflow, non-Settings pages fit desktop viewport heights. Light + clear glass re-shot for
+  Reflect/Insights/Today/Settings (no overflow). Phase1 QA re-run **ALL PASS (161)**.
+
 ### Reminders implementation (already in place)
 - `src/types.ts` — `ReminderRepeat`, `Reminder`, `PlannerData.reminders`.
 - `src/lib/reminders.ts` — scheduling core: repeats, month-end clamp, leads 60/30/10/0 + custom 1–720, normalize/validate/draftToReminder, upcomingAlerts, nextAlertForReminder, dueAlerts catch-up (30 min, latest per reminder), labels/summaries.

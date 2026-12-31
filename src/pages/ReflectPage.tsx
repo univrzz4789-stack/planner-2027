@@ -96,36 +96,36 @@ export function ReflectPage() {
             </div>
           </form>
         </Card>
-      </div>
 
-      <Card>
-        <CardHead title="Past entries" sub={`${data.journal.length} total`} />
-        {data.journal.length === 0 ? (
-          <EmptyState icon={<NotebookPen size={22} aria-hidden />} title="Nothing written yet" sub="Your first entry takes thirty seconds." />
-        ) : (
-          <div className="entry-list">
-            {data.journal.map((entry) => (
-              <article key={entry.id} className="entry-row">
-                <time className="entry-date" dateTime={entry.date}>{prettyDate(entry.date)}</time>
-                <div className="entry-body">
-                  <div className="entry-title-row">
-                    <h3 className="entry-title">{entry.title}</h3>
-                    <button
-                      type="button"
-                      className="icon-btn danger"
-                      aria-label={`Delete ${entry.title}`}
-                      onClick={() => mutate((d) => { d.journal = d.journal.filter((j) => j.id !== entry.id); })}
-                    >
-                      <Trash2 size={16} aria-hidden />
-                    </button>
+        <Card className="reflect-entries">
+          <CardHead title="Past entries" sub={`${data.journal.length} total`} />
+          {data.journal.length === 0 ? (
+            <EmptyState icon={<NotebookPen size={22} aria-hidden />} title="Nothing written yet" sub="Your first entry takes thirty seconds." />
+          ) : (
+            <div className="entry-list">
+              {data.journal.map((entry) => (
+                <article key={entry.id} className="entry-row">
+                  <time className="entry-date" dateTime={entry.date}>{prettyDate(entry.date)}</time>
+                  <div className="entry-body">
+                    <div className="entry-title-row">
+                      <h3 className="entry-title">{entry.title}</h3>
+                      <button
+                        type="button"
+                        className="icon-btn danger"
+                        aria-label={`Delete ${entry.title}`}
+                        onClick={() => mutate((d) => { d.journal = d.journal.filter((j) => j.id !== entry.id); })}
+                      >
+                        <Trash2 size={16} aria-hidden />
+                      </button>
+                    </div>
+                    {entry.body ? <p className="entry-text">{entry.body}</p> : null}
                   </div>
-                  {entry.body ? <p className="entry-text">{entry.body}</p> : null}
-                </div>
-              </article>
-            ))}
-          </div>
-        )}
-      </Card>
+                </article>
+              ))}
+            </div>
+          )}
+        </Card>
+      </div>
     </div>
   );
 }

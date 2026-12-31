@@ -56,57 +56,59 @@ export function InsightsPage() {
         </Card>
       </div>
 
-      <Card className="chart-card">
-        <div className="chart-intro">
-          <h2 className="chart-kicker">The last seven days</h2>
-          <p className="chart-figure"><span className="tabular">{stats.finishedWeek}</span> tasks finished</p>
-          <p className="card-sub">One column per day. The filled column is today.</p>
-        </div>
-        <div
-          className="history-bars"
-          role="img"
-          aria-label={`Finished tasks in the last seven days: ${stats.counts.map((c, i) => `${format(new Date(`${stats.last7[i]}T12:00:00`), 'EEEE')} ${c}`).join(', ')}`}
-        >
-          {stats.counts.map((count, i) => {
-            const iso = stats.last7[i];
-            const height = count === 0 ? '2px' : `${Math.max(8, Math.round((count / stats.maxCount) * 82))}%`;
-            return (
-              <div key={iso} className={`history-col ${iso === today ? 'today' : ''}`}>
-                <span className="history-count tabular">{count}</span>
-                <div className="history-bar" style={{ height }} />
-              </div>
-            );
-          })}
-        </div>
-        <div className="chart-days" aria-hidden>
-          {stats.last7.map((iso, i) => (
-            <span key={iso} className={iso === today ? 'today' : ''}>
-              {i === 6 ? 'Today' : format(new Date(`${iso}T12:00:00`), 'EEE')}
-            </span>
-          ))}
-        </div>
-      </Card>
-
-      <Card>
-        <CardHead title="Goal momentum" sub="Live progress across every goal." />
-        {data.goals.length === 0 ? (
-          <EmptyState icon={<TrendingUp size={22} aria-hidden />} title="No goals yet" sub="Add one in Goals and watch it move here." />
-        ) : (
-          <div className="momentum-list">
-            {data.goals.map((goal) => (
-              <div key={goal.id} className="momentum-row">
-                <div className="row-between">
-                  <span className="momentum-name">{goal.title}</span>
-                  <strong className="tabular">{goal.progress}%</strong>
+      <div className="insights-split">
+        <Card className="chart-card">
+          <div className="chart-intro">
+            <h2 className="chart-kicker">The last seven days</h2>
+            <p className="chart-figure"><span className="tabular">{stats.finishedWeek}</span> tasks finished</p>
+            <p className="card-sub">One column per day. The filled column is today.</p>
+          </div>
+          <div
+            className="history-bars"
+            role="img"
+            aria-label={`Finished tasks in the last seven days: ${stats.counts.map((c, i) => `${format(new Date(`${stats.last7[i]}T12:00:00`), 'EEEE')} ${c}`).join(', ')}`}
+          >
+            {stats.counts.map((count, i) => {
+              const iso = stats.last7[i];
+              const height = count === 0 ? '2px' : `${Math.max(8, Math.round((count / stats.maxCount) * 82))}%`;
+              return (
+                <div key={iso} className={`history-col ${iso === today ? 'today' : ''}`}>
+                  <span className="history-count tabular">{count}</span>
+                  <div className="history-bar" style={{ height }} />
                 </div>
-                <div className="progress" role="progressbar" aria-valuenow={goal.progress} aria-valuemin={0} aria-valuemax={100} aria-label={`${goal.title} progress`}>
-                  <div className="progress-fill" style={{ width: '100%', transform: `scaleX(${goal.progress / 100})` }} />
-                </div>
-              </div>
+              );
+            })}
+          </div>
+          <div className="chart-days" aria-hidden>
+            {stats.last7.map((iso, i) => (
+              <span key={iso} className={iso === today ? 'today' : ''}>
+                {i === 6 ? 'Today' : format(new Date(`${iso}T12:00:00`), 'EEE')}
+              </span>
             ))}
           </div>
-        )}
-      </Card>
+        </Card>
+
+        <Card className="momentum-card">
+          <CardHead title="Goal momentum" sub="Live progress across every goal." />
+          {data.goals.length === 0 ? (
+            <EmptyState icon={<TrendingUp size={22} aria-hidden />} title="No goals yet" sub="Add one in Goals and watch it move here." />
+          ) : (
+            <div className="momentum-list">
+              {data.goals.map((goal) => (
+                <div key={goal.id} className="momentum-row">
+                  <div className="row-between">
+                    <span className="momentum-name">{goal.title}</span>
+                    <strong className="tabular">{goal.progress}%</strong>
+                  </div>
+                  <div className="progress" role="progressbar" aria-valuenow={goal.progress} aria-valuemin={0} aria-valuemax={100} aria-label={`${goal.title} progress`}>
+                    <div className="progress-fill" style={{ width: '100%', transform: `scaleX(${goal.progress / 100})` }} />
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </Card>
+      </div>
     </div>
   );
 }

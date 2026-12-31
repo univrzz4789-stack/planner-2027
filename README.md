@@ -35,8 +35,9 @@ registers only in production builds.
 - **Goals** — stat cards and goal cards with a "why", a progress slider, and live averages
 - **Habits** — a weekly habit card, per-day schedules, streaks over scheduled days only
 - **Trackers** — daily counts (water, focus minutes, steps…) with a stepper and a 7-day trend
-- **Reflect** — three-line evening writing surface plus free journal entries
-- **Insights** — stat cards, 7-day chart with a headline figure, and goal momentum
+- **Reflect** — three-line evening writing surface, free journal, and past entries (three
+  columns on desktop, two on tablets, stacked on phones)
+- **Insights** — stat cards, 7-day chart with a headline figure, and goal momentum beside it
 - **Settings** — profile, appearance, backdrop, local reminders, backup export/import, start
   blank or restore a sample week
 
@@ -49,11 +50,17 @@ Design — "The Quiet Ledger":
   stored with your planner; nothing is uploaded
 - Floating clear glass everywhere: the sidebar is a rounded island inset from the top,
   bottom, and left edges; every card, pane, stat, ledger row, button, chip, and input is its
-  own translucent glass surface with a specular rim, soft depth shadows, and a hover lift
+  own translucent glass surface with a specular rim, soft depth shadows, and a hover shadow
+  lift
 - Editorial Fraunces (optical sizing) for display figures and titles; Manrope for controls;
   both bundled locally via Fontsource
 - **Clear glass** is the default; switching it off gives a more tinted, stronger-blur frosted look
 - **Focus mode** dims the floating sidebar until you hover or tab into it
+- One aligned frame on desktop: every page fills the same centered 1440px shell with equal
+  gutters (24px, tightening to 16px on short laptop screens), header top flush with the
+  sidebar island. On short desktops the page header and card spacing tighten so Today, Plan,
+  Goals, Habits, Trackers, Reflect, and Insights all fit one screen at 1440×950 and 1366×768;
+  Settings scrolls for its long card list
 - Phone layout with a floating glass top bar, a scrollable pill nav, safe-area padding, and a
   compact 3-up stat row
 - Installable PWA (home screen / desktop app icon), works offline after first visit

@@ -24,7 +24,8 @@ carried over.
 - Visual direction: "The Quiet Ledger", floating clear-glass edition — every card, pane,
   stat cell, ledger row, form footer, button, chip, and input is its own translucent glass
   surface (low-fill tint, specular rim/sheen, soft depth shadows, rounded corners, hover
-  lift). The sidebar floats as a sticky rounded island inset from the top, bottom, and left
+  shadow lift without moving the box under the pointer). The sidebar floats as a sticky
+  rounded island inset from the top, bottom, and left
   edges. Editorial serif figures (typographic day score, stat cards, chart headline),
   direct-labeled charts, glass writing fields, and pill controls; monochrome only
 - Clear glass is the default (`data-glass="clear"`): thinner fill and 12px blur so the scene
@@ -54,6 +55,14 @@ carried over.
   real cadence (Every day / Scheduled days) with 7-day dots and streaks; goal progress bars;
   and 7-day tracker bars against targets. Each chart is an accessible figure with an
   aria-label and labelled empty state
+- Desktop frame: the app shell is centered with max-width 1440px and equal outer gutters
+  (24px; 16px on short screens), and every page's content fills the main column so its edges
+  line up with the sidebar island. The page header tightens on short desktops
+  (`max-height: 900px`) alongside reduced card padding/gaps, keeping Today through Insights
+  on a single screen at 1440×950 and 1366×768. Reflect uses three columns on desktop
+  (reflection / journal / past entries, entries stack date over copy) and two on tablets,
+  with past entries spanning full width; Insights puts the 7-day chart beside Goal momentum
+  and stacks them ≤1080px
 - Accessibility: skip link, focus-visible rings, semantic headings, aria labels on icon
   buttons, reduced-motion support, WCAG AA contrast in both themes
 - Sample data is generated relative to today; "Start blank" leaves a genuinely quiet planner
