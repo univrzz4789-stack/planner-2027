@@ -1,11 +1,11 @@
-/* Planner 2027 service worker.
+/* LifeStudio service worker.
    Offline support for a hashed-asset single-page app without a build plugin:
    - navigations are network-first, falling back to the cached app shell
    - same-origin static assets are cache-first and filled in as they are fetched
    Bump VERSION when shipping a new build to drop old caches on activate. */
 
-const VERSION = 'v4';
-const CACHE = `planner-2027-${VERSION}`;
+const VERSION = 'v5';
+const CACHE = `lifestudio-${VERSION}`;
 
 const CORE = [
   './',
@@ -38,7 +38,7 @@ self.addEventListener('activate', (event) => {
       .then((keys) =>
         Promise.all(
           keys
-            .filter((key) => key.startsWith('planner-2027-') && key !== CACHE)
+            .filter((key) => (key.startsWith('lifestudio-') || key.startsWith('planner-2027-')) && key !== CACHE)
             .map((key) => caches.delete(key)),
         ),
       )

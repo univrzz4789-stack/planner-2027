@@ -1,23 +1,23 @@
-# Gumroad listing draft — 2027 Planner
+# Gumroad listing draft — LifeStudio
 
 > **Draft copy.** Confirm support wording and add the live Gumroad product URL/ID before
 > publishing. Pricing follows the existing plan: **$29 one-time, lifetime access**.
 
 ## Product name
 
-2027 Planner — a calm, local-first digital planner and tracker (Windows + macOS)
+LifeStudio — a calm, local-first desktop planner and tracker (Windows + macOS)
 
 ## Short description (Gumroad tagline)
 
-A quiet, offline 2027 planner for your desktop: daily plan, calendar, goals, habits,
-trackers, reflection, reminders, and insights in one calm glass workspace. Pay once, own
-it for life.
+A quiet, offline desktop planner: daily plan, calendar, goals, habits, trackers,
+reflection, reminders, and insights in one calm glass workspace. Pay once, own it for
+life.
 
 ## Long description
 
 **Plan the year without handing your life to another account.**
 
-2027 Planner is a desktop planner and tracker built around one idea: your plans should
+LifeStudio is a desktop planner and tracker built around one idea: your plans should
 stay yours. No sign-in, no cloud sync, no calendar access, and no subscription. Install
 it, and everything lives on your computer.
 
@@ -106,20 +106,20 @@ Deactivating a device keeps your planner data.
 
 ## Screenshot order
 
-Use the refreshed desktop captures in `/root/screenshots/` (also packaged in
-`/root/screenshots/planner-laptop-screenshots.zip`). The 1440×950 set is best for the
-listing gallery; the 1366×768 set can be used for smaller previews.
+Use the refreshed LifeStudio desktop captures in `/root/screenshots/` (also packaged in
+`/root/screenshots/lifestudio-screenshots.zip`). The 1440×950 set is best for the
+listing gallery.
 
-1. `planner-1440x950/dashboard.png` — "A calm one-screen read on your year"
-2. `planner-1440x950/today.png` — "Today's plan, habits, and reminders"
-3. `planner-1440x950/calendar.png` — "A month calendar synced with your daily plan"
-4. `planner-1440x950/plan.png` — "Pick a day and shape it"
-5. `planner-1440x950/goals.png` — "The few things that matter"
-6. `planner-1440x950/habits.png` — "Routines and streaks that count scheduled days"
-7. `planner-1440x950/trackers.png` — "Daily counts against your own targets"
-8. `planner-1440x950/reflect.png` — "A quiet end to the day"
-9. `planner-1440x950/insights.png` — "What the last seven days add up to"
-10. `planner-1440x950/settings.png` — "Appearance, reminders, backups, and license"
+1. `lifestudio-1440x950/dashboard.png` — "A calm one-screen read on your year"
+2. `lifestudio-1440x950/today.png` — "Today's plan, habits, and reminders"
+3. `lifestudio-1440x950/calendar.png` — "A month calendar synced with your daily plan"
+4. `lifestudio-1440x950/plan.png` — "Pick a day and shape it"
+5. `lifestudio-1440x950/goals.png` — "The few things that matter"
+6. `lifestudio-1440x950/habits.png` — "Routines and streaks that count scheduled days"
+7. `lifestudio-1440x950/trackers.png` — "Daily counts against your own targets"
+8. `lifestudio-1440x950/reflect.png` — "A quiet end to the day"
+9. `lifestudio-1440x950/insights.png` — "What the last seven days add up to"
+10. `lifestudio-1440x950/settings.png` — "Appearance, reminders, backups, and license"
 
 ## Publishing checklist (fill in before going live)
 

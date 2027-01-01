@@ -118,11 +118,11 @@ export async function sendTestReminderNotification(): Promise<{ ok: boolean; mes
       ok: false,
       message:
         permission === 'denied'
-          ? 'Notifications are blocked for 2027 Planner. Allow them in your system or browser settings, then try again.'
+          ? 'Notifications are blocked for LifeStudio. Allow them in your system or browser settings, then try again.'
           : 'Notification permission was not granted.',
     };
   }
-  const title = '2027 Planner';
+  const title = 'LifeStudio';
   const body = 'Test reminder — notifications are working.';
   try {
     if (capability === 'desktop') {
@@ -130,10 +130,10 @@ export async function sendTestReminderNotification(): Promise<{ ok: boolean; mes
       sendNotification({ title, body });
       return {
         ok: true,
-        message: 'Test sent. If you do not see it, check your system notification settings for 2027 Planner.',
+        message: 'Test sent. If you do not see it, check your system notification settings for LifeStudio.',
       };
     }
-    const shown = await showWebNotification(title, { body, tag: 'planner-reminder-test' });
+    const shown = await showWebNotification(title, { body, tag: 'lifestudio-reminder-test' });
     if (!shown) {
       return { ok: false, message: 'Could not show a notification in this browser.' };
     }
@@ -151,7 +151,7 @@ export function showWebReminderNotification(alert: ReminderAlert): void {
   if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
   void showWebNotification(
     alert.title,
-    { body: alert.body, tag: `planner-reminder-${alert.reminderId}` },
+    { body: alert.body, tag: `lifestudio-reminder-${alert.reminderId}` },
     () => window.focus(),
   );
 }

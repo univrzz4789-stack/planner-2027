@@ -129,11 +129,11 @@ export default function App() {
     const scene = resolveSceneCss(background, settings.mode);
     root.dataset.bg = scene.isImage ? 'image' : background.kind === 'custom' ? 'custom' : 'preset';
     root.style.setProperty('--mesh', scene.mesh);
-    document.title = `${data.profile.year || 2027} Digital Planner`;
+    document.title = 'LifeStudio';
     document
       .querySelector('meta[name="theme-color"]')
       ?.setAttribute('content', settings.mode === 'light' ? '#e6e8eb' : '#090a0c');
-  }, [settings.mode, settings.clearGlass, background, data.profile.year]);
+  }, [settings.mode, settings.clearGlass, background]);
 
   // Packaged apps unlock with a Gumroad key; the web demo and dev builds skip this screen.
   if (gateRequired && licenseStatus !== 'active') {
@@ -179,7 +179,7 @@ export default function App() {
             <LogoMark />
           </span>
           <div>
-            <div className="brand-name">2027 Planner</div>
+            <div className="brand-name">LifeStudio</div>
             <div className="brand-sub">Digital planner and tracker</div>
           </div>
         </div>
@@ -222,7 +222,7 @@ export default function App() {
               <LogoMark />
             </span>
             <div>
-              <div className="brand-name">2027 Planner</div>
+              <div className="brand-name">LifeStudio</div>
               <div className="brand-sub">Digital planner and tracker</div>
             </div>
           </div>

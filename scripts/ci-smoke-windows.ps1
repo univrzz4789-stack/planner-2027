@@ -8,8 +8,8 @@ param(
 $ErrorActionPreference = 'Stop'
 $repoRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 $assetsDir = Join-Path $repoRoot 'release-assets'
-$nsis = Join-Path $assetsDir "2027-Planner-$Version-windows-x64-setup.exe"
-$msi = Join-Path $assetsDir "2027-Planner-$Version-windows-x64.msi"
+$nsis = Join-Path $assetsDir "LifeStudio-$Version-windows-x64-setup.exe"
+$msi = Join-Path $assetsDir "LifeStudio-$Version-windows-x64.msi"
 
 function Assert-File([string]$Path, [string]$Label) {
   if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) {
@@ -24,7 +24,7 @@ function Get-UninstallEntries {
     'HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*'
   )
   return @(Get-ItemProperty -Path $keys -ErrorAction SilentlyContinue | Where-Object {
-    $_.DisplayName -and ($_.DisplayName -like '2027 Planner*')
+    $_.DisplayName -and ($_.DisplayName -like 'LifeStudio*')
   })
 }
 
@@ -47,12 +47,12 @@ function Find-InstalledApp {
   }
 
   $roots = @(
-    (Join-Path $env:LOCALAPPDATA '2027 Planner'),
-    (Join-Path $env:LOCALAPPDATA 'Programs\2027 Planner'),
-    (Join-Path $env:ProgramFiles '2027 Planner')
+    (Join-Path $env:LOCALAPPDATA 'LifeStudio'),
+    (Join-Path $env:LOCALAPPDATA 'Programs\LifeStudio'),
+    (Join-Path $env:ProgramFiles 'LifeStudio')
   )
   if (${env:ProgramFiles(x86)}) {
-    $roots += (Join-Path ${env:ProgramFiles(x86)} '2027 Planner')
+    $roots += (Join-Path ${env:ProgramFiles(x86)} 'LifeStudio')
   }
   foreach ($root in $roots) {
     if (Test-Path -LiteralPath $root -PathType Container) {
@@ -77,7 +77,7 @@ function Wait-InstalledApp([int]$Seconds = 30) {
     if ($app) { return $app }
     Start-Sleep -Milliseconds 500
   } while ((Get-Date) -lt $deadline)
-  throw '2027 Planner was not found after installation.'
+  throw 'LifeStudio was not found after installation.'
 }
 
 function Wait-NotInstalled([int]$Seconds = 30) {
@@ -86,7 +86,7 @@ function Wait-NotInstalled([int]$Seconds = 30) {
     if (-not (Find-InstalledApp)) { return }
     Start-Sleep -Milliseconds 500
   } while ((Get-Date) -lt $deadline)
-  throw '2027 Planner is still present after uninstall.'
+  throw 'LifeStudio is still present after uninstall.'
 }
 
 function Stop-AppProcesses([string]$ExePath) {

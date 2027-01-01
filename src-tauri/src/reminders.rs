@@ -101,14 +101,14 @@ pub fn show_main_window<R: Runtime>(app: &AppHandle<R>) {
 
 #[cfg(desktop)]
 fn build_tray<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<()> {
-    let open_item = MenuItem::with_id(app, "open", "Open 2027 Planner", true, None::<&str>)?;
+    let open_item = MenuItem::with_id(app, "open", "Open LifeStudio", true, None::<&str>)?;
     let quit_item = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;
     let menu = Menu::with_items(app, &[&open_item, &quit_item])?;
 
-    let mut builder = TrayIconBuilder::with_id("planner-tray")
+    let mut builder = TrayIconBuilder::with_id("lifestudio-tray")
         .menu(&menu)
         .show_menu_on_left_click(false)
-        .tooltip("2027 Planner")
+        .tooltip("LifeStudio")
         .on_menu_event(|app, event| match event.id().as_ref() {
             "open" => show_main_window(app),
             "quit" => app.exit(0),

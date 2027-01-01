@@ -1,9 +1,50 @@
-# Planner 2027 — session progress
+# LifeStudio — session progress
 
 ## Goal
 Sell "pay once, lifetime access, all platforms (Win/macOS/Android+iOS via App Store unlocked by same key), $29, roll-over into future years, public repo". Launch at $0 cost first (unsigned builds).
 
-## STATUS — PUBLIC REPO PUSHED; FIRST GITHUB ACTIONS WINDOWS/MACOS BUILD + SMOKE TESTS PASSED; WAITING ON GUMROAD VALUES + PHYSICAL TESTER (2027-01-01)
+## STATUS — LIFESTUDIO REBRAND COMPLETE LOCALLY; GUMROAD DRAFT REBRANDED; RE-TAGGING v0.1.0 FOR FRESH CI ARTIFACTS (2027-01-01)
+
+### LifeStudio rebrand (2027-01-01, latest work)
+- Renamed the product from 2027 Planner to **LifeStudio** everywhere: app brand/logo
+  (`src/assets/life-studio-mark.png` from the supplied `LifeStudio_Logo.zip`), document title,
+  license gate/settings/about copy, reminders copy, backup filename
+  (`lifestudio-backup-YYYY-MM-DD.json`), storage keys (`lifestudio-v1`,
+  `lifestudio-license-v1`), notification tags (`lifestudio-reminder-*`), service worker
+  cache (`lifestudio-v5`, plus cleanup of old `planner-2027-*` caches).
+- Config/identity: npm package `lifestudio`, Tauri productName/window title `LifeStudio`,
+  bundle id `com.lifestudio.app`, Cargo package `lifestudio` / lib `lifestudio_lib`, tray id
+  `lifestudio-tray`, release assets `LifeStudio-<version>-windows-x64-setup.exe`,
+  `LifeStudio-<version>-windows-x64.msi`, `LifeStudio-<version>-macos-universal.dmg`.
+- Icons regenerated from the supplied logo: `public/` favicon.svg/ico/32, apple-touch,
+  icon-192/512, maskable-512; `src-tauri/icons` desktop `.icns`/`.ico`/Windows tiles and
+  Android/iOS icon sets via `npx tauri icon`.
+- Docs/config updated to LifeStudio: `README.md`, `NOTES.md`, `docs/START_HERE.md`,
+  `docs/GUMROAD_LISTING.md`, `docs/DESKTOP_RELEASE_CHECKLIST.md`, `docs/update-feed.example.json`,
+  `.env.example`, `index.html`, `public/manifest.webmanifest`, `public/sw.js`,
+  `vite.config.ts`, `.github/workflows/release.yml`, `scripts/make-update-feed.mjs`,
+  `scripts/ci-smoke-macos.sh`, `scripts/ci-smoke-windows.ps1`.
+- Seed-data year `2027` and the design language name "The Quiet Ledger" intentionally kept.
+- QA scripts updated for the new brand/keys: `phase1.mjs` (161/161 ALL PASS),
+  `calendar-sync.mjs` (ALL PASS), `pages-align.mjs` (ALL PASS), `desktop-audit.mjs`
+  (ALL PASS), `pwa.mjs` (12/12 ALL PASS after refreshing stale manifest/theme/default-page
+  expectations). `npm run lint`, `npm run build`, and `cargo check` clean; `Cargo.lock` now
+  resolves `lifestudio` 0.1.0.
+- GitHub: deleted old-brand draft release `506649513` and tag `v0.1.0`; renamed public repo
+  to https://github.com/univrzz4789-stack/lifestudio (old URLs redirect); updated local
+  remote; updated repo Actions Variables to LifeStudio Gumroad values
+  (`VITE_GUMROAD_PRODUCT_ID=o5ODooMqubZOQuKcTHTiZA==`,
+  `VITE_GUMROAD_PRODUCT_PERMALINK=lifestudio`,
+  `VITE_GUMROAD_PRODUCT_URL=https://builtbyjo.gumroad.com/l/lifestudio`).
+- Gumroad draft product (builtbyjo_ account) rebranded via API: ID
+  `o5ODooMqubZOQuKcTHTiZA==`, name `LifeStudio`, permalink `lifestudio`, URL
+  https://builtbyjo.gumroad.com/l/lifestudio, $29, unpublished, category
+  `self-improvement/productivity`, description/summary/tags updated, rich-content page
+  `Start here` updated and `licenseKey` block preserved; still no files/covers/thumbnail.
+- Pending after this snapshot: commit/push rebrand, re-tag `v0.1.0` and wait for tagged
+  CI, verify new draft release assets/hashes, capture LifeStudio screenshots, generate Start
+  Here PDF, attach files/cover/thumbnail to Gumroad, publish product and release.
+
 
 ### Completed this session
 - Rust compile: `cargo check` and `cargo build` (dev) both pass on Linux with WebKitGTK 2.52.6
@@ -325,14 +366,14 @@ Sell "pay once, lifetime access, all platforms (Win/macOS/Android+iOS via App St
   macOS machines against the draft-release artifacts (SmartScreen/Gatekeeper,
   notification permission/toasts, tray/close-to-tray/Quit, native save dialog, packaged
   CSP, real Gumroad activation, update feed).
-- Gumroad product ID/permalink/URL still missing (real values), so Actions Variables are
-  empty; tagged release builds deliberately fail without them, and draft-release /
-  `update-feed` jobs are still unrun.
+- Pre-rebrand Gumroad values were missing during the old manual run; LifeStudio Gumroad
+  draft values are now configured in repo Actions Variables, but the new tagged build,
+  draft release, `update-feed` publication, and real-key activation remain unrun/unverified.
 - Android/iOS packaging + native reminder scheduling intentionally deferred until after
   desktop launch (Tauri Android scaffold/icons kept; release keystore still needed later).
 - Phone↔laptop sync, external calendar sync, dynamic year rollover, Start Here PDF, and
   more page redesigns remain deferred.
-- No tag `v0.1.0` yet.
+- Old tag `v0.1.0` was deleted with the old-brand release; the LifeStudio tag has not been re-created yet.
 
 ## Relevant files (changed this session)
 - Reminders feature files listed above, plus `NOTES.md`, `README.md`, `SESSION_PROGRESS.md`, `src-tauri/Cargo.lock` (new, committed).

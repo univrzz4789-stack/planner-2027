@@ -101,12 +101,12 @@ jobs:
             msi=$(find src-tauri/target/release/bundle/msi -maxdepth 1 -name '*.msi' | head -n 1)
             [ -n "$nsis" ] || { echo "No NSIS installer produced" >&2; exit 1; }
             [ -n "$msi" ] || { echo "No MSI installer produced" >&2; exit 1; }
-            cp "$nsis" "release-assets/2027-Planner-${VERSION}-windows-x64-setup.exe"
-            cp "$msi" "release-assets/2027-Planner-${VERSION}-windows-x64.msi"
+            cp "$nsis" "release-assets/LifeStudio-${VERSION}-windows-x64-setup.exe"
+            cp "$msi" "release-assets/LifeStudio-${VERSION}-windows-x64.msi"
           else
             dmg=$(find src-tauri/target/universal-apple-darwin/release/bundle/dmg -maxdepth 1 -name '*.dmg' | head -n 1)
             [ -n "$dmg" ] || { echo "No DMG produced" >&2; exit 1; }
-            cp "$dmg" "release-assets/2027-Planner-${VERSION}-macos-universal.dmg"
+            cp "$dmg" "release-assets/LifeStudio-${VERSION}-macos-universal.dmg"
           fi
           ls -lh release-assets
 
@@ -151,7 +151,7 @@ jobs:
           node scripts/make-update-feed.mjs \
             --version "${{ needs.meta.outputs.version }}" \
             --repo "${{ github.repository }}" \
-            --notes "A new version of 2027 Planner is available. Open Settings → About & updates for the download link." \
+            --notes "A new version of LifeStudio is available. Open Settings → About & updates for the download link." \
             --gumroad "$GUMROAD_URL" \
             --out release-assets/latest.json
 
@@ -165,21 +165,21 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ needs.meta.outputs.version }}
-          name: 2027 Planner v${{ needs.meta.outputs.version }}
+          name: LifeStudio v${{ needs.meta.outputs.version }}
           draft: true
           prerelease: false
           fail_on_unmatched_files: true
           files: release-assets/*
           body: |
-            ## 2027 Planner v${{ needs.meta.outputs.version }}
+            ## LifeStudio v${{ needs.meta.outputs.version }}
 
             The desktop planner for Windows and macOS. One purchase, one license key — enter
             it on first launch. The app works offline and keeps your planner data on your
             computer.
 
             ### Install
-            - **Windows 10 / 11 (64-bit)** — run `2027-Planner-${{ needs.meta.outputs.version }}-windows-x64-setup.exe` (or the `.msi`). These builds are unsigned, so SmartScreen may warn once: **More info → Run anyway**.
-            - **macOS 11+ (Apple Silicon and Intel)** — open `2027-Planner-${{ needs.meta.outputs.version }}-macos-universal.dmg` and drag the app to Applications. First launch: right-click the app → **Open** (or System Settings → Privacy & Security → Open Anyway).
+            - **Windows 10 / 11 (64-bit)** — run `LifeStudio-${{ needs.meta.outputs.version }}-windows-x64-setup.exe` (or the `.msi`). These builds are unsigned, so SmartScreen may warn once: **More info → Run anyway**.
+            - **macOS 11+ (Apple Silicon and Intel)** — open `LifeStudio-${{ needs.meta.outputs.version }}-macos-universal.dmg` and drag the app to Applications. First launch: right-click the app → **Open** (or System Settings → Privacy & Security → Open Anyway).
 
             Verify your downloads against `SHA256SUMS.txt`. Android and iOS apps are planned
             for a later release; the same license key will unlock them.
@@ -218,7 +218,7 @@ jobs:
           node scripts/make-update-feed.mjs \
             --version "${{ needs.meta.outputs.version }}" \
             --repo "${{ github.repository }}" \
-            --notes "A new version of 2027 Planner is available. Open Settings → About & updates for the download link." \
+            --notes "A new version of LifeStudio is available. Open Settings → About & updates for the download link." \
             --gumroad "$GUMROAD_URL" \
             --out /tmp/update-feed/latest.json
           cat /tmp/update-feed/latest.json

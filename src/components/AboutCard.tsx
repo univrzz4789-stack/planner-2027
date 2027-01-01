@@ -32,8 +32,8 @@ export function AboutCard() {
 
       <div className="about-row">
         <div>
-          <div className="setting-name">2027 Planner</div>
-          <div className="setting-hint">Version {APP_VERSION} · Windows, macOS, Android, and iOS</div>
+          <div className="setting-name">LifeStudio</div>
+          <div className="setting-hint">Version {APP_VERSION} · Windows and macOS</div>
         </div>
         <Button
           variant="ghost"

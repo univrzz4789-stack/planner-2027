@@ -42,7 +42,7 @@ export const usePlannerStore = create<PlannerStore>()(
       restoreSample: () => set({ data: seedData() }),
     }),
     {
-      name: 'planner-2027-v1',
+      name: 'lifestudio-v1',
       // v2: default glass switched to clear. v3: customizable backdrop settings.
       // v4: local reminders (old planners get an empty list, never sample reminders).
       version: 4,

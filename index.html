@@ -3,10 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>2027 Digital Planner</title>
+    <title>LifeStudio — Digital planner and tracker</title>
     <meta
       name="description"
-      content="A calm, local-first 2027 digital planner and tracker: a live Life Dashboard, daily tasks, goals, habits, trackers, reflection, and insights."
+      content="A calm, local-first desktop planner and tracker: a live Life Dashboard, daily tasks, goals, habits, trackers, reflection, and insights."
     />
     <meta name="theme-color" content="#090a0c" />
     <meta name="color-scheme" content="dark light" />
@@ -16,7 +16,7 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-title" content="2027 Planner" />
+    <meta name="apple-mobile-web-app-title" content="LifeStudio" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <script>
@@ -26,7 +26,7 @@
         var mode = 'dark';
         var glass = 'clear';
         try {
-          var saved = JSON.parse(localStorage.getItem('planner-2027-v1') || 'null');
+          var saved = JSON.parse(localStorage.getItem('lifestudio-v1') || 'null');
           var settings = saved && saved.state && saved.state.data && saved.state.data.settings;
           if (settings && settings.mode === 'light') mode = 'light';
           // Saved planners from before v2 are migrated to clear glass on load.
@@ -45,7 +45,7 @@
     <div id="root"></div>
     <noscript>
       <div style="max-width: 34rem; margin: 18vh auto; padding: 0 24px; font-family: system-ui, sans-serif; color: #f2f2f0; background: #0b0b0b; line-height: 1.6">
-        <h1 style="font-size: 1.5rem">2027 Planner needs JavaScript</h1>
+        <h1 style="font-size: 1.5rem">LifeStudio needs JavaScript</h1>
         <p>This planner runs entirely in your browser so your data can stay on your device. Enable JavaScript and reload to open it.</p>
       </div>
     </noscript>

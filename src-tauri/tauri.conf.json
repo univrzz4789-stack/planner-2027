@@ -1,8 +1,8 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
-  "productName": "2027 Planner",
+  "productName": "LifeStudio",
   "version": "../package.json",
-  "identifier": "com.quietledger.planner",
+  "identifier": "com.lifestudio.app",
   "build": {
     "frontendDist": "../dist",
     "devUrl": "http://localhost:5173",
@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "2027 Planner",
+        "title": "LifeStudio",
         "width": 1320,
         "height": 880,
         "minWidth": 980,
@@ -30,9 +30,9 @@
     "active": true,
     "targets": "all",
     "category": "Productivity",
-    "shortDescription": "A calm, local-first 2027 digital planner and tracker.",
-    "longDescription": "2027 Planner is a local-first digital planner and tracker: a life dashboard, daily plan, goals, habits, trackers, reflection, and insights in a calm floating-glass interface. Works fully offline, with no calendar access.",
-    "copyright": "© 2026 The Quiet Ledger",
+    "shortDescription": "A calm, local-first desktop planner and tracker.",
+    "longDescription": "LifeStudio is a local-first desktop planner and tracker: a life dashboard, daily plan, goals, habits, trackers, reflection, and insights in a calm floating-glass interface. Works fully offline, with no calendar access.",
+    "copyright": "© 2026 LifeStudio",
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",

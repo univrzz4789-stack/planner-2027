@@ -25,7 +25,7 @@ export function SettingsPage() {
 
   const exportData = async () => {
     const payload = JSON.stringify(data, null, 2);
-    const filename = `planner-2027-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    const filename = `lifestudio-backup-${new Date().toISOString().slice(0, 10)}.json`;
     setDataError('');
     if (isTauri()) {
       // Packaged webviews do not reliably trigger <a download>; use the native save dialog.
@@ -62,7 +62,7 @@ export function SettingsPage() {
     try {
       const text = await file.text();
       const parsed = JSON.parse(text) as unknown;
-      if (!isPlannerShape(parsed)) throw new Error('That file does not look like a Planner 2027 backup.');
+      if (!isPlannerShape(parsed)) throw new Error('That file does not look like a LifeStudio backup.');
       usePlannerStore.getState().replaceData({
         ...parsed,
         meta: { ...parsed.meta, updatedAt: new Date().toISOString() },

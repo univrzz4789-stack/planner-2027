@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "2027 Planner — Digital planner and tracker",
-  "short_name": "2027 Planner",
-  "description": "A calm, local-first 2027 planner: a live Life Dashboard, daily tasks, goals, habits, trackers, reflection, and insights.",
+  "name": "LifeStudio — Digital planner and tracker",
+  "short_name": "LifeStudio",
+  "description": "A calm, local-first desktop planner: a live Life Dashboard, daily tasks, goals, habits, trackers, reflection, and insights.",
   "start_url": "./#/dashboard",
   "scope": "./",
   "display": "standalone",

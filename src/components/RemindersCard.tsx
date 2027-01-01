@@ -32,7 +32,7 @@ interface Notice {
 
 function permissionProblem(status: ReminderPermission): string {
   if (status === 'denied') {
-    return 'Notifications are blocked for 2027 Planner. Allow them in your system or browser settings, then turn this reminder on again.';
+    return 'Notifications are blocked for LifeStudio. Allow them in your system or browser settings, then turn this reminder on again.';
   }
   if (status === 'unsupported') return 'Notifications are not available in this build on this platform.';
   return 'Notification permission was not granted, so the reminder stays off.';
@@ -84,7 +84,7 @@ export function RemindersCard() {
       ? ''
       : permission === 'granted'
         ? capability === 'desktop'
-          ? 'System notifications are available for 2027 Planner.'
+          ? 'System notifications are available for LifeStudio.'
           : 'Notifications are allowed for this site.'
         : permission === 'denied'
           ? 'Notifications are blocked. Allow them in your system or browser settings to receive reminders.'

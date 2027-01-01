@@ -16,7 +16,7 @@ export const OFFLINE_GRACE_DAYS = 14;
 const RECHECK_AFTER_MS = 24 * 60 * 60 * 1000;
 const GRACE_MS = OFFLINE_GRACE_DAYS * 24 * 60 * 60 * 1000;
 const REQUEST_TIMEOUT_MS = 12000;
-const STORAGE_KEY = 'planner-license-v1';
+const STORAGE_KEY = 'lifestudio-license-v1';
 const VERIFY_ENDPOINT = 'https://api.gumroad.com/v2/licenses/verify';
 const GUMROAD_LIBRARY_URL = 'https://gumroad.com/library';
 

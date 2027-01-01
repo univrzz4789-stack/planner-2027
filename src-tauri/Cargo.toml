@@ -1,8 +1,8 @@
 [package]
-name = "planner-2027"
+name = "lifestudio"
 version = "0.1.0"
-description = "A calm, local-first 2027 digital planner and tracker."
-authors = ["The Quiet Ledger"]
+description = "A calm, local-first desktop planner and tracker."
+authors = ["LifeStudio"]
 license = ""
 repository = ""
 edition = "2024"
@@ -11,7 +11,7 @@ rust-version = "1.92"
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 [lib]
-name = "planner_2027_lib"
+name = "lifestudio_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]

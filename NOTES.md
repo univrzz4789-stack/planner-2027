@@ -1,11 +1,11 @@
-# 2027 Digital Planner — build notes
+# LifeStudio — build notes
 
 Fresh start, built from scratch. No old LockInArc code, assets, branding, or credentials were
 carried over.
 
 ## Brief
 
-- 2027 digital planner and tracker, calm and uncrowded
+- Calm, local-first digital planner and tracker
 - Floating glass layout adapted from the `glass-sidebar-studio-focus` reference: rounded
   sidebar island inset from the viewport edges, active pill in the sidebar, Clear glass
   toggle, abstract dusk backdrop
@@ -15,7 +15,7 @@ carried over.
 
 ## Decisions
 
-- React 19 + TypeScript + Vite, Zustand persistence under `planner-2027-v1`
+- React 19 + TypeScript + Vite, Zustand persistence under `lifestudio-v1`
 - Hash routing (`#/dashboard` default, then `#/today` …) instead of a router dependency;
   keeps refresh/back/forward working
 - Theme: monochrome, dark default with light option (graphite + chalk, then ink + paper)
@@ -119,8 +119,8 @@ carried over.
   (CORS confirmed, form-encoded; product ID preferred, permalink fallback). 12s timeout;
   refunded / chargebacked / disputed purchases deactivate; 4xx = key mismatch; 429/5xx/network
   = transient
-- Stored under `planner-license-v1` (key, email, purchase id, verifiedAt) — deliberately
-  separate from `planner-2027-v1` so it is never exported, imported, or wiped by
+- Stored under `lifestudio-license-v1` (key, email, purchase id, verifiedAt) — deliberately
+  separate from `lifestudio-v1` so it is never exported, imported, or wiped by
   "Start blank"
 - Enforcement: 14-day offline grace (`OFFLINE_GRACE_DAYS`), quiet re-check when the last
   check is older than 24h on launch/focus/online (`increment_uses_count=false`), manual
@@ -134,19 +134,19 @@ carried over.
 
 ## Phase 2 — Tauri v2 shell + CI
 
-- `src-tauri/`: `tauri.conf.json` (productName `2027 Planner`, version read from
-  `../package.json`, identifier `com.quietledger.planner`, 1320×880 window with 980×660
+- `src-tauri/`: `tauri.conf.json` (productName `LifeStudio`, version read from
+  `../package.json`, identifier `com.lifestudio.app`, 1320×880 window with 980×660
   minimum, CSP allowing self + inline styles + data/blob images + https/wss connections,
   bundle metadata, macOS minimum system version `11.0`, Windows WebView2
-  `embedBootstrapper` + per-user NSIS, Android minSdk 24), Cargo package `planner-2027`
-  (lib `planner_2027_lib`), `capabilities/default.json` with `core:default`,
+  `embedBootstrapper` + per-user NSIS, Android minSdk 24), Cargo package `lifestudio`
+  (lib `lifestudio_lib`), `capabilities/default.json` with `core:default`,
   `opener:default`, `dialog:default`, `fs:allow-write-text-file`, `notification:default`
 - Rust plugins: `tauri-plugin-single-instance` (desktop targets; registered first, second
   launch focuses the existing window), `tauri-plugin-opener`, `tauri-plugin-dialog`,
   `tauri-plugin-fs`, `tauri-plugin-notification`, and the template's debug-only
   `tauri-plugin-log`
 - Reminder runtime is paused (native queue cleared) while the license gate locks the app
-- Icons generated from `public/favicon.svg` with `npx tauri icon` — desktop `.ico`,
+- Icons generated from the supplied LifeStudio logo with `npx tauri icon` — desktop `.ico`,
   `.icns`, PNG tiles plus Android mipmaps and iOS AppIcon set
 - Backup export in packaged apps uses the native save dialog
   (`@tauri-apps/plugin-dialog` `save` + `@tauri-apps/plugin-fs` `writeTextFile`), with the
@@ -180,7 +180,7 @@ carried over.
   minimum `980×660` uses the compact stacked layout with natural vertical scrolling, no
   horizontal overflow, no clipped controls, and the sidebar fits exactly. Fixed a 1px
   sidebar overflow at 980×660 in the compact-height sidebar tier (padding-bottom 5px).
-- Offline/PWA audit: production service worker `planner-2027-v4` precaches 18/18 built
+- Offline/PWA audit: production service worker `lifestudio-v5` precaches the built
   assets (28 cache entries), reload + navigation work offline, local Fraunces/Manrope
   fonts load, no external launch requests. Mocked Tauri environment registers no service
   worker. `cargo check` + `cargo build` pass in `src-tauri`.
@@ -252,11 +252,11 @@ carried over.
 - Android/iOS packaging and native reminder scheduling are deferred until after desktop
   launch; Android release signing (release keystore in GitHub Secrets + Gradle signing
   config) is required before shipping mobile builds.
-- Change `com.quietledger.planner` to the final reverse-DNS identifier before first
-  public release if desired; push repo to GitHub and add Gumroad repo Variables
+- Bundle identifier is `com.lifestudio.app`; keep it stable after release. Repo is pushed
+  to GitHub with Gumroad repo Variables configured
   (`VITE_GUMROAD_PRODUCT_ID`/`VITE_GUMROAD_PRODUCT_PERMALINK`, `VITE_GUMROAD_PRODUCT_URL`).
 - Update feed notes in `latest.json` are a generic sentence for now; optionally feed
   release notes from the tag/commit or edit them.
 - Phone + laptop sync is deferred until there is budget for a sending domain/email service; external calendar sync (Google/Apple) is intentionally out of scope (the in-app Calendar is synced with Plan).
-- Roll-over into future years (renaming "2027", dynamic year) still to do; also Start
-  Here PDF (unsigned install warnings) and Gumroad listing copy/screenshots.
+- Dynamic year rollover still to do; also Start Here PDF (unsigned install warnings) and
+  Gumroad listing copy/screenshots.

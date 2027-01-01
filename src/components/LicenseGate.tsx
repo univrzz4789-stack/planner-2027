@@ -26,7 +26,7 @@ export function LicenseGate() {
             <LogoMark />
           </span>
           <div>
-            <div className="brand-name">2027 Planner</div>
+            <div className="brand-name">LifeStudio</div>
             <div className="brand-sub">Digital planner and tracker</div>
           </div>
         </div>

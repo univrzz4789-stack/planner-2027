@@ -8,8 +8,8 @@
  *
  * The download URLs assume the desktop release asset names produced by
  * .github/workflows/release.yml:
- *   2027-Planner-<version>-windows-x64-setup.exe
- *   2027-Planner-<version>-macos-universal.dmg
+ *   LifeStudio-<version>-windows-x64-setup.exe
+ *   LifeStudio-<version>-macos-universal.dmg
  *
  * Mobile packaging is deferred until after the desktop launch; add android/ios URLs here
  * when those installers ship again.
@@ -37,7 +37,7 @@ if (!/^[^/\s]+\/[^/\s]+$/.test(repo)) {
 }
 
 const out = arg('out', 'latest.json');
-const notes = arg('notes') || 'A new version of 2027 Planner is available.';
+const notes = arg('notes') || 'A new version of LifeStudio is available.';
 const gumroad = arg('gumroad');
 const base = `https://github.com/${repo}/releases/download/v${version}`;
 
@@ -48,8 +48,8 @@ const feed = {
   notes,
   ...(gumroad ? { gumroad } : {}),
   downloads: {
-    windows: `${base}/2027-Planner-${version}-windows-x64-setup.exe`,
-    macos: `${base}/2027-Planner-${version}-macos-universal.dmg`,
+    windows: `${base}/LifeStudio-${version}-windows-x64-setup.exe`,
+    macos: `${base}/LifeStudio-${version}-macos-universal.dmg`,
   },
 };
 

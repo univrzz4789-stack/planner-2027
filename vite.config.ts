@@ -11,7 +11,7 @@ import { defineConfig, type Plugin } from 'vite'
 function precacheBuildAssets(): Plugin {
   let outDir = ''
   return {
-    name: 'planner-precache-assets',
+    name: 'lifestudio-precache-assets',
     apply: 'build',
     configResolved(config) {
       outDir = resolve(config.root, config.build.outDir)

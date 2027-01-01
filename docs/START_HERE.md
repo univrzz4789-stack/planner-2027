@@ -1,6 +1,6 @@
-# 2027 Planner — Start Here
+# LifeStudio — Start Here
 
-A calm, local-first planner and tracker for 2027. Everything you plan stays on your
+A calm, local-first desktop planner and tracker. Everything you plan stays on your
 computer: no account, no cloud sync, and no calendar access.
 
 > **Draft for the desktop release.** Final support wording and Gumroad links should be
@@ -15,28 +15,28 @@ arrive.
 ### Windows 10 / 11 (64-bit)
 
 1. Download the Windows installer from your Gumroad receipt/library:
-   `2027-Planner-<version>-windows-x64-setup.exe` (or the `.msi` if you prefer).
+   `LifeStudio-<version>-windows-x64-setup.exe` (or the `.msi` if you prefer).
 2. Run the installer. Because the app is not code-signed yet, Windows SmartScreen may
    show **"Windows protected your PC"**. Click **More info → Run anyway**, then finish
    the installer. The installer includes the WebView2 bootstrapper and may need an
    internet connection on a PC that doesn't already have WebView2.
-3. Launch **2027 Planner** from the Start menu.
+3. Launch **LifeStudio** from the Start menu.
 
 The default installer installs for the current Windows user, so it does not need an
 administrator password.
 
 ### macOS 11 Big Sur or later (Apple Silicon and Intel)
 
-1. Download `2027-Planner-<version>-macos-universal.dmg`.
-2. Open the DMG and drag **2027 Planner** into **Applications**.
-3. The first time, right-click **2027 Planner** in Applications and choose **Open**, or
+1. Download `LifeStudio-<version>-macos-universal.dmg`.
+2. Open the DMG and drag **LifeStudio** into **Applications**.
+3. The first time, right-click **LifeStudio** in Applications and choose **Open**, or
    go to **System Settings → Privacy & Security** and click **Open Anyway**. The app is
    not notarized yet, so macOS asks for this confirmation once.
 4. Open the app from Applications (or Spotlight).
 
 ### One copy at a time
 
-If you launch **2027 Planner** again while it is running, the existing window comes back
+If you launch **LifeStudio** again while it is running, the existing window comes back
 to the front instead of starting a second copy. This keeps reminder schedules and your
 planner data in one place.
 
@@ -112,7 +112,7 @@ Reminders are built for the Windows and macOS desktop apps.
 
 If you don't see a notification:
 
-- check that notifications are allowed for **2027 Planner** in your OS settings;
+- check that notifications are allowed for **LifeStudio** in your OS settings;
 - check that Do Not Disturb / Focus / notification summary is not hiding it;
 - make sure the app is still in the system tray (you chose **Quit** from the tray menu
   to stop the app completely);
@@ -142,8 +142,8 @@ old one; your planner data stays in place.
 
 Export a backup first if you might want your planner data later.
 
-- **Windows:** Settings → Apps → Installed apps → **2027 Planner** → Uninstall.
-- **macOS:** quit the app, then move **2027 Planner** from Applications to the Trash.
+- **Windows:** Settings → Apps → Installed apps → **LifeStudio** → Uninstall.
+- **macOS:** quit the app, then move **LifeStudio** from Applications to the Trash.
 
 Planner data is stored in the app's local webview storage; uninstalling the app may not
 remove it immediately. Keep your exported backup safe.

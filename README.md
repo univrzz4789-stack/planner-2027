@@ -1,7 +1,8 @@
-# Planner 2027
+# LifeStudio
 
-A digital planner and tracker for 2027: a calm, glassy, local-first web app. Built from
-scratch with React 19, TypeScript, Vite, and Zustand.
+LifeStudio is a calm, glassy, local-first desktop planner and tracker for Windows and macOS,
+also installable as a PWA. Built from scratch with React 19, TypeScript, Vite, and Zustand,
+and packaged with Tauri v2.
 
 ## Run it
 
@@ -81,7 +82,7 @@ Design — "The Quiet Ledger":
 - Hash routes (`#/dashboard` by default, plus `#/today`, `#/plan`, `#/calendar`, …) so
   refresh, deep links, Back/Forward work
 
-Everything lives in `localStorage` under `planner-2027-v1`. No account, network request, or
+Everything lives in `localStorage` under `lifestudio-v1`. No account, network request, or
 external font/CDN is needed for local use. Backup export/import is plain JSON.
 
 ## License activation & updates (packaged builds)
@@ -93,15 +94,15 @@ The web/PWA demo and dev builds never ask for a license. A packaged app (Tauri) 
 ```bash
 VITE_GUMROAD_PRODUCT_ID=your-gumroad-product-id
 VITE_GUMROAD_PRODUCT_PERMALINK=your-gumroad-product-permalink   # optional fallback
-VITE_GUMROAD_PRODUCT_URL=https://yourname.gumroad.com/l/planner-2027  # optional "Buy" link
-VITE_UPDATE_FEED_URL=https://example.com/planner-2027/latest.json     # optional
+VITE_GUMROAD_PRODUCT_URL=https://yourname.gumroad.com/l/lifestudio  # optional "Buy" link
+VITE_UPDATE_FEED_URL=https://example.com/lifestudio/latest.json     # optional
 ```
 
 How licensing behaves:
 
 - The key is checked directly against Gumroad's `POST /v2/licenses/verify` with
   `increment_uses_count=true` on first activation and `false` on later checks.
-- The key is stored under its own localStorage entry (`planner-license-v1`), separate from
+- The key is stored under its own localStorage entry (`lifestudio-license-v1`), separate from
   planner data — it is never exported in backups.
 - A refunded, chargebacked, or disputed purchase deactivates the device. Invalid keys show
   a friendly mismatch message; network/server errors are treated as transient.
@@ -123,8 +124,8 @@ How licensing behaves:
     "notes": "Faster backups and a refreshed planner.",
     "gumroad": "https://gumroad.com/library",
     "downloads": {
-      "windows": "https://…/2027-Planner-0.2.0-windows-x64-setup.exe",
-      "macos": "https://…/2027-Planner-0.2.0-macos-universal.dmg"
+      "windows": "https://…/LifeStudio-0.2.0-windows-x64-setup.exe",
+      "macos": "https://…/LifeStudio-0.2.0-macos-universal.dmg"
     }
   }
   ```
@@ -140,7 +141,7 @@ server). Each reminder has a title, optional message, time, a repeat rule (every
 weekdays, weekends, chosen days, monthly on a day — short months use their last day — or
 one time), and one or more heads-up leads (1 hour, 30 min, 10 min, at time, or a custom
 1–720 minutes). Each selected lead sends its own notification. Reminders are stored under
-`planner-2027-v1` with the rest of the planner (persist v4; older planners migrate to an
+`lifestudio-v1` with the rest of the planner (persist v4; older planners migrate to an
 empty list). The sample data includes one "Sleep" reminder at 10:00 PM with 1 hour, 30
 minutes, and 10 minutes heads-ups, switched off; the **Today** page shows the next three
 alerts in **Up next**.
@@ -165,8 +166,8 @@ permission is denied, the reminder is saved switched off with a clear message.
 
 ## Packaged apps & releases (Tauri v2)
 
-The native shell lives in `src-tauri/` (Tauri v2, identifier `com.quietledger.planner`,
-window title `2027 Planner`, version read from `package.json`). It ships the same Vite
+The native shell lives in `src-tauri/` (Tauri v2, identifier `com.lifestudio.app`,
+window title `LifeStudio`, version read from `package.json`). It ships the same Vite
 build as the PWA, with the service worker disabled. Extra Tauri plugins:
 
 - `single-instance` — launching the app again focuses the existing window instead of
@@ -235,9 +236,9 @@ Before the first release:
    release. Check the assets in **Releases → draft**, then **Publish release**. Publishing
    runs the `update-feed` job and makes the feed live for installed apps.
 
-Bundle identifier: `com.quietledger.planner` is set in `src-tauri/tauri.conf.json`. Change
-it to your own reverse-DNS identifier **before** the first public release — desktop user
-data (localStorage) is tied to it, and the iOS App Store record will use it too.
+Bundle identifier: `com.lifestudio.app` is set in `src-tauri/tauri.conf.json`. Keep it
+stable once released — desktop user data (localStorage) is tied to it, and the iOS App
+Store record will use it too.
 
 ### Deferred mobile packaging
 

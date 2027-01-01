@@ -4,10 +4,10 @@
 set -euo pipefail
 
 VERSION="${1:?Usage: scripts/ci-smoke-macos.sh <version>}"
-DMG="release-assets/2027-Planner-${VERSION}-macos-universal.dmg"
+DMG="release-assets/LifeStudio-${VERSION}-macos-universal.dmg"
 [ -f "$DMG" ] || { echo "Missing DMG: $DMG" >&2; exit 1; }
 
-WORK="$(mktemp -d /tmp/planner-smoke.XXXXXX)"
+WORK="$(mktemp -d /tmp/lifestudio-smoke.XXXXXX)"
 MOUNT="$WORK/mnt"
 MOUNTED=0
 APP_PID=""
@@ -42,7 +42,7 @@ plist_value() {
 }
 
 BUNDLE_ID="$(plist_value CFBundleIdentifier)"
-[ "$BUNDLE_ID" = "com.quietledger.planner" ] || {
+[ "$BUNDLE_ID" = "com.lifestudio.app" ] || {
   echo "Unexpected CFBundleIdentifier: '$BUNDLE_ID'" >&2; exit 1;
 }
 SHORT_VERSION="$(plist_value CFBundleShortVersionString)"
