@@ -1,12 +1,13 @@
 # Desktop release verification checklist
 
 Use this checklist to gate the first Windows/macOS desktop release (`v0.1.0`). Automated
-checks ran on Linux in this workspace; the release workflow also runs real-OS installer
-smoke tests on GitHub-hosted Windows/macOS runners. Physical Windows/macOS GUI checks
-still need a human/tester against the workflow artifacts.
+checks ran on Linux in this workspace; the release workflow's first manual run also passed
+real-OS installer smoke tests on GitHub-hosted Windows/macOS runners (2027-01-01).
+Physical Windows/macOS GUI checks still need a human/tester against the workflow artifacts.
 
 ## Release candidate identity
 
+- Repository: https://github.com/univrzz4789-stack/planner-2027
 - Version: `0.1.0` (`package.json` → also injected into the app and Tauri bundle)
 - Bundle identifier: `com.quietledger.planner`
 - Tauri window: default `1320×880`, minimum `980×660`
@@ -27,13 +28,13 @@ Record for each candidate:
 
 | Field | Value |
 | --- | --- |
-| Commit | |
-| Build date | |
-| Windows SHA-256 (exe / msi) | |
-| macOS SHA-256 (dmg) | |
-| License product configured? | |
-| Update feed URL configured? | |
-| CI workflow run URL | |
+| Commit | `0638212` (first CI-tested `main`; docs added after the run) |
+| Build date | 2027-01-01 |
+| Windows SHA-256 (exe / msi) | exe `11158604ba0ce1e258ea151d7e7edf6ae3ea8419385e43e0ae169da845d8e301`<br>msi `a10e6f98bf409f176fe1fd857a8f5f23f6e2019e0cfd8d47240a81424512c47e` |
+| macOS SHA-256 (dmg) | `e4d3178c7ea3d649741adfc53836c3ab848e19f2de9d60ca5018ca9ea0f4e146` |
+| License product configured? | No — manual run produced ungated test artifacts (Gumroad Variables unset) |
+| Update feed URL configured? | Auto-derived default: `https://raw.githubusercontent.com/univrzz4789-stack/planner-2027/update-feed/latest.json` |
+| CI workflow run URL | https://github.com/univrzz4789-stack/planner-2027/actions/runs/53086963677 |
 
 ## Automated gates — completed locally (Linux)
 
@@ -55,11 +56,12 @@ Run from `/root/lock-in` on 2026-12-31 / 2027-01-01 and passed unless noted:
     compact stacked layout below 1180px and scroll vertically by design.
   - Result: DESKTOP AUDIT ALL PASS. Output:
     `/tmp/opencode/qa/desktop-audit-desktop-features.txt`.
-- `calendar-sync.mjs` — passed on 2026-12-31 (Calendar ↔ Plan task/habit sync, month
-  navigation, persistence, light theme, mobile, no overflow/console errors). On
-  2027-01-01 the script is **date-pinned to December 2026** and fails its first assertion
-  because the app correctly opens the current month (`January 2027`); re-pin the QA script
-  before using it as a January gate. App Calendar/Plan sync code was not changed.
+- `calendar-sync.mjs` — passed on 2026-12-31 and passed again on 2027-01-01 after
+  re-pinning the QA script's clock to `2026-12-31` with Playwright (`page.clock.install`)
+  so the December-2026 seed expectations stay deterministic (Calendar ↔ Plan task/habit
+  sync, month navigation, persistence, light theme, mobile, no overflow/console errors).
+  App Calendar/Plan sync code was not changed. Output:
+  `/tmp/opencode/qa/calendar-sync-jan.txt`.
 - `cargo check` (in `src-tauri`) — clean.
 - Tauri debug build with single-instance plugin — `npx tauri build --debug --no-bundle
   --ci --config '{"build":{"beforeBuildCommand":""}}'` succeeded after running
@@ -94,9 +96,31 @@ Note: local checks verify the web bundle, layout, Rust compilation, and a Linux 
 packaged-shell run. They do not replace running the installers on real Windows/macOS
 systems.
 
-## CI smoke tests — automated on real runners (first run pending)
+## CI smoke tests — passed on GitHub-hosted runners (2027-01-01)
 
-`.github/workflows/release.yml` runs after each desktop build:
+The first manual `workflow_dispatch` run,
+[53086963677](https://github.com/univrzz4789-stack/planner-2027/actions/runs/53086963677),
+completed **success** at commit `0638212`:
+
+- **Desktop (windows)** — success (04:13:55–04:19:38 UTC). Built the NSIS setup and MSI
+  (version resource `0.1.0`), installed both silently to
+  `C:\Users\runneradmin\AppData\Local\2027 Planner`, verified launch and second-instance
+  handoff for each, uninstalled both, and reported `Windows installer smoke test PASS`.
+  Artifact `desktop-windows` (10.7 MB) contains the `.exe`, `.msi`, and
+  `SHA256SUMS-windows.txt`.
+- **Desktop (macos)** — success (04:13:55–04:22:01 UTC). Built the universal DMG (8.3 MB),
+  mounted it, found `2027 Planner.app`, confirmed `Architectures: x86_64 arm64` plus bundle
+  metadata, verified launch and single-instance handoff, and reported
+  `macOS DMG smoke test PASS`. Artifact `desktop-macos` (8.2 MB) contains the `.dmg` and
+  `SHA256SUMS-macos.txt`.
+- Both jobs emitted the expected `License gate off` warning because the Gumroad Actions
+  Variables are unset; these workflow artifacts are **ungated test builds, not for
+  distribution**. `Draft release` and `Publish update feed` were skipped because this was
+  a `workflow_dispatch` run, not a tag push or published release.
+- The uploaded checksum files were verified against the downloaded artifacts (all OK;
+  hashes recorded in the candidate table above).
+
+`.github/workflows/release.yml` runs these checks after each desktop build:
 
 - **Windows** (`scripts/ci-smoke-windows.ps1`) — silently installs the NSIS per-user
   installer and MSI, locates the installed app, launches it, checks it stays running,
@@ -109,9 +133,9 @@ systems.
 
 These cover packaging mechanics, installer/uninstaller behavior, bundle metadata, and
 process-level single-instance handoff. They do **not** click through the GUI or verify
-SmartScreen/Gatekeeper dialogs, notification toasts, tray clicks, or real Gumroad keys.
-They have not run yet because the repo is not pushed to GitHub; mark them passed only after
-the first Actions run.
+SmartScreen/Gatekeeper dialogs, notification permission/toasts, tray clicks, native save
+dialogs, or real Gumroad keys. Tagged publish/update-feed jobs have not run yet because the
+Gumroad build variables and `v0.1.0` tag are still pending.
 
 ## Manual gates — required before publishing a release
 
@@ -208,10 +232,12 @@ dev`, on real Windows and macOS hardware.
 
 ### G. Release pipeline and assets
 
-- [ ] Repo pushed to GitHub; Actions Variables set for Gumroad product ID/permalink and
-      product URL (`VITE_UPDATE_FEED_URL` optional; auto-derived when unset).
-- [ ] Manual `workflow_dispatch` succeeds for Windows and macOS artifacts, including both
-      CI smoke tests.
+- [x] Repo pushed public to GitHub: https://github.com/univrzz4789-stack/planner-2027.
+- [ ] Actions Variables set for Gumroad product ID/permalink and product URL
+      (`VITE_UPDATE_FEED_URL` optional; auto-derived when unset).
+- [x] Manual `workflow_dispatch` succeeds for Windows and macOS artifacts, including both
+      CI smoke tests (run
+      [53086963677](https://github.com/univrzz4789-stack/planner-2027/actions/runs/53086963677)).
 - [ ] Tagged build fails clearly if no Gumroad product ID/permalink is configured (and
       succeeds once configured).
 - [ ] Tagged build creates a draft release with the three installers, `SHA256SUMS.txt`,

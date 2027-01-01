@@ -3,7 +3,7 @@
 ## Goal
 Sell "pay once, lifetime access, all platforms (Win/macOS/Android+iOS via App Store unlocked by same key), $29, roll-over into future years, public repo". Launch at $0 cost first (unsigned builds).
 
-## STATUS — DESKTOP IMPLEMENTATION + CI RELEASE PIPELINE READY FOR FIRST GITHUB RUN / PHYSICAL TESTER; PHASE1 QA 161/161 (2027-01-01)
+## STATUS — PUBLIC REPO PUSHED; FIRST GITHUB ACTIONS WINDOWS/MACOS BUILD + SMOKE TESTS PASSED; WAITING ON GUMROAD VALUES + PHYSICAL TESTER (2027-01-01)
 
 ### Completed this session
 - Rust compile: `cargo check` and `cargo build` (dev) both pass on Linux with WebKitGTK 2.52.6
@@ -285,9 +285,9 @@ Sell "pay once, lifetime access, all platforms (Win/macOS/Android+iOS via App St
   `docs/GUMROAD_LISTING.md` ($29 lifetime listing copy, screenshot order, publishing
   checklist); updated `docs/DESKTOP_RELEASE_CHECKLIST.md`, `README.md`, `NOTES.md`.
 - Verification (2027-01-01): `phase1.mjs` **161 ok, ALL PASS**; `pages-align.mjs` ALL
-  PASS; `desktop-audit.mjs` ALL PASS; `calendar-sync.mjs` is date-pinned to December 2026
-  and fails its first assertion now that the app correctly opens January 2027 (re-pin
-  before re-running); `npm run lint` + `npm run build` clean; `cargo check` clean; Tauri
+  PASS; `desktop-audit.mjs` ALL PASS; `calendar-sync.mjs` ALL PASS after re-pinning its
+  QA clock to `2026-12-31` with Playwright so the December-2026 seed expectations stay
+  deterministic; `npm run lint` + `npm run build` clean; `cargo check` clean; Tauri
   debug build succeeded with single-instance plugin (`--config` skipped the broken
   environment `beforeBuildCommand` spawn); packaged binary launched under Xvfb/WebKitGTK
   2.52.6 with embedded assets and rendered the Life Dashboard (`/tmp/opencode/tauri-wait.png`);
@@ -296,37 +296,57 @@ Sell "pay once, lifetime access, all platforms (Win/macOS/Android+iOS via App St
 - Still unverified: physical Windows/macOS GUI checks (SmartScreen/Gatekeeper dialogs,
   WebView2 bootstrapper on a clean PC, notification permission/toasts, tray clicks,
   close-to-tray/Quit behavior, native save dialog cancel/save, real Gumroad activation,
-  update feed click-through) because no local PC/Mac exists; CI smoke tests have not run
-  yet (repo not pushed to GitHub).
+  update feed click-through) because no local PC/Mac exists.
+
+### GitHub push + first CI run (2027-01-01)
+- Created public repo `univrzz4789-stack/planner-2027` and pushed `main`; rewrote all
+  commit author/committer emails to the GitHub noreply identity before the first push.
+- Manual `workflow_dispatch` run
+  [53086963677](https://github.com/univrzz4789-stack/planner-2027/actions/runs/53086963677)
+  at commit `0638212` completed **success** at 04:22 UTC:
+  - **Desktop (windows)** success: built NSIS setup (4.7 MB) + MSI (6.0 MB), silently
+    installed both under `C:\Users\runneradmin\AppData\Local\2027 Planner`, verified
+    launch and single-instance handoff (version resource `0.1.0`), uninstalled both, and
+    reported `Windows installer smoke test PASS`.
+  - **Desktop (macos)** success: built universal DMG (7.9 MB), found `2027 Planner.app`,
+    confirmed `Architectures: x86_64 arm64` plus bundle metadata, verified launch and
+    single-instance handoff, and reported `macOS DMG smoke test PASS`.
+  - Artifacts `desktop-windows` (exe, msi, `SHA256SUMS-windows.txt`) and
+    `desktop-macos` (dmg, `SHA256SUMS-macos.txt`) uploaded; downloaded and checksum-verified
+    locally.
+  - Both jobs emitted the expected `License gate off` warning because Gumroad Actions
+    Variables are not configured; these are **ungated test artifacts, not for
+    distribution**. `Draft release` and `Publish update feed` skipped (not a tag/release).
+  - Non-blocking CI notice: actions/checkout@v4, setup-node@v4, upload-artifact@v4
+    targeted Node 20 and were forced onto Node 24; consider bumping action majors later.
 
 ### Blocked / pending verification
 - Real Windows/macOS GUI runtime still unverified: needs a tester with real Windows and
-  macOS machines against the CI artifacts (SmartScreen/Gatekeeper, notification
-  permission/toasts, tray/close-to-tray/Quit, native save dialog, packaged CSP, real
-  Gumroad activation, update feed).
-- CI workflow (build + smoke tests + draft release + update-feed) has not run yet: repo
-  not pushed to GitHub, no Actions Variables, no remote/credentials.
-- Gumroad product ID/permalink/URL still missing (real values).
+  macOS machines against the draft-release artifacts (SmartScreen/Gatekeeper,
+  notification permission/toasts, tray/close-to-tray/Quit, native save dialog, packaged
+  CSP, real Gumroad activation, update feed).
+- Gumroad product ID/permalink/URL still missing (real values), so Actions Variables are
+  empty; tagged release builds deliberately fail without them, and draft-release /
+  `update-feed` jobs are still unrun.
 - Android/iOS packaging + native reminder scheduling intentionally deferred until after
   desktop launch (Tauri Android scaffold/icons kept; release keystore still needed later).
 - Phone↔laptop sync, external calendar sync, dynamic year rollover, Start Here PDF, and
   more page redesigns remain deferred.
-- No tag `v0.1.0`; git author `The Quiet Ledger <noreply@thequietledger.local>` should
-  change before pushing.
+- No tag `v0.1.0` yet.
 
 ## Relevant files (changed this session)
 - Reminders feature files listed above, plus `NOTES.md`, `README.md`, `SESSION_PROGRESS.md`, `src-tauri/Cargo.lock` (new, committed).
 - `/tmp/opencode/qa/phase1.mjs` — extended QA (not in repo); `/tmp/opencode/qa/debug-reminders.mjs` — scratch debug (not needed).
 
 ## Next moves (in order)
-1. Real values: Gumroad product ID / permalink / URL → `.env.local` / repo Variables.
-2. Push public repo (fix git author first) + Variables → run manual `workflow_dispatch` to validate Windows/macOS build + CI smoke tests → tag `v0.1.0` → verify draft release → publish release to run `update-feed`.
-3. Get a Windows/macOS tester to complete the manual gates in `docs/DESKTOP_RELEASE_CHECKLIST.md` (SmartScreen/Gatekeeper, WebView2, notifications/tray, native save dialog, real Gumroad activation).
-4. After desktop launch: refresh date-pinned `calendar-sync.mjs`; then mobile packaging/native reminders, year rollover, Start Here PDF, Gumroad listing links/screenshots.
+1. Real values: Gumroad product ID / permalink / URL → repo Actions Variables (or `.env.local` for local builds); do not invent them.
+2. Tag `v0.1.0` → verify tagged build + draft release assets (`SHA256SUMS.txt`, `latest.json`) → publish draft release to run `update-feed` and check the raw GitHub feed.
+3. Get a Windows/macOS tester to complete the manual gates in `docs/DESKTOP_RELEASE_CHECKLIST.md` against the draft-release installers (SmartScreen/Gatekeeper, WebView2, notifications/tray, native save dialog, real Gumroad activation).
+4. After desktop launch: mobile packaging/native reminders, year rollover, Start Here PDF, Gumroad listing links/screenshots. Consider bumping deprecated Node-20 GitHub Action majors in `release.yml`.
 
 ## Environment notes
-- Preview: `npm run preview -- --host 0.0.0.0 --port 4173 --bypass-lock` (running).
-- Test build server: `./node_modules/.bin/vite preview --outDir /tmp/opencode/test-dist --port 5176 --host 127.0.0.1 --strictPort --bypass-lock` (running; `npx vite ...` is slow to start — invoke the local binary directly).
+- Preview: `npm run preview -- --host 0.0.0.0 --port 4173 --bypass-lock` (start when running QA; stopped after the 2027-01-01 checks).
+- Test build server: `./node_modules/.bin/vite preview --outDir /tmp/opencode/test-dist --port 5176 --host 127.0.0.1 --strictPort --bypass-lock` (start together with Preview for `phase1.mjs`; stopped after checks; `npx vite ...` is slow to start — invoke the local binary directly).
 - Stale Vite preview lock files live in `node_modules/.vite/lock/*.json`; remove them and kill stale `vite preview` PIDs if Vite refuses with "Found another Vite preview process". `--bypass-lock` avoids the check.
 - QA: `cd /tmp/opencode/qa && node phase1.mjs` (needs both preview servers; ~1–2 min). Screenshots in `/tmp/opencode/shots/` (new: `p1-reminders-web.png`, `p1-reminders-upnext.png`).
 - Playwright clock note: use `page.clock.pauseAt(FIXED_NOW)` after `install` for frozen time; use `runFor(ms)` to fire all intermediate intervals (testing in-tab firing); `fastForward` jumps and fires at most once (triggers the wake-gap collapse path instead).
