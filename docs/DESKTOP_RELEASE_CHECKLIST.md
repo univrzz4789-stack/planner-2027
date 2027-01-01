@@ -1,21 +1,27 @@
 # Desktop release verification checklist
 
-Use this checklist to gate the first Windows/macOS desktop release (`v0.1.0`). The
-automated checks run on Linux in this repo; the manual gates must be completed on real
-Windows and macOS machines against the actual workflow artifacts.
+Use this checklist to gate the first Windows/macOS desktop release (`v0.1.0`). Automated
+checks ran on Linux in this workspace; the release workflow also runs real-OS installer
+smoke tests on GitHub-hosted Windows/macOS runners. Physical Windows/macOS GUI checks
+still need a human/tester against the workflow artifacts.
 
 ## Release candidate identity
 
 - Version: `0.1.0` (`package.json` → also injected into the app and Tauri bundle)
 - Bundle identifier: `com.quietledger.planner`
 - Tauri window: default `1320×880`, minimum `980×660`
+- Desktop bundle settings:
+  - macOS minimum system version `11.0` (universal Apple Silicon + Intel DMG)
+  - Windows NSIS per-user install (`currentUser`), WebView2 `embedBootstrapper`
+  - Single-instance handoff (second launch focuses the existing window)
+  - Reminder delivery paused/queue cleared while the license gate locks the app
 - Builds: unsigned (no code signing / notarization at launch)
 - Workflow: `.github/workflows/release.yml`
 - Artifact names:
   - `2027-Planner-0.1.0-windows-x64-setup.exe`
   - `2027-Planner-0.1.0-windows-x64.msi`
   - `2027-Planner-0.1.0-macos-universal.dmg`
-  - `latest.json` (published to the `update-feed` branch)
+  - `SHA256SUMS.txt` (combined), `latest.json` (published to the `update-feed` branch)
 
 Record for each candidate:
 
@@ -27,15 +33,19 @@ Record for each candidate:
 | macOS SHA-256 (dmg) | |
 | License product configured? | |
 | Update feed URL configured? | |
+| CI workflow run URL | |
 
-## Automated gates — completed locally
+## Automated gates — completed locally (Linux)
 
-All of these were run from `/root/lock-in` on the release candidate commit and passed:
+Run from `/root/lock-in` on 2026-12-31 / 2027-01-01 and passed unless noted:
 
 - `npm run lint` — clean.
 - `npm run build` — TypeScript + Vite production build clean.
+- `phase1.mjs` — **161 checks, ALL PASS** (license/gate/backup/reminders/PWA/cache,
+  including desktop-reminder simulation and license gate). Output:
+  `/tmp/opencode/qa/phase1-desktop-features.txt`.
 - `pages-align.mjs` — 9 viewports × 10 pages: equal gutters, flush shell edges, no
-  horizontal overflow, all non-Settings desktop pages fit the viewport.
+  horizontal overflow, all non-Settings desktop pages fit the viewport. ALL PASS.
 - `desktop-audit.mjs` — 4 window sizes × 10 pages:
   - `1320×880` / `1366×768` / `1440×900`: every non-Settings page fits the viewport
     exactly (`scrollHeight === innerHeight`), Settings scrolls naturally, sidebar fits
@@ -43,41 +53,86 @@ All of these were run from `/root/lock-in` on the release candidate commit and p
   - `980×660` (Tauri minimum): no horizontal overflow, sidebar fits exactly
     (`610/610`), cards stay within the window, no clipped controls. Pages use the
     compact stacked layout below 1180px and scroll vertically by design.
-- `calendar-sync.mjs` — Calendar ↔ Plan task/habit sync, month navigation, persistence,
-  light theme, 390px mobile, no overflow, no console errors.
-- `phase1.mjs` — 161 checks, ALL PASS (license/gate/backup/reminders/PWA/cache).
-- `cargo check` + `cargo build` in `src-tauri` — clean debug build on Linux with
-  WebKitGTK 2.52.6.
-- Offline PWA audit — production preview registers `planner-2027-v4`, precaches all 18
-  built assets (plus shell files, 28 cache entries), serves reload + navigation offline,
-  loads local Fraunces/Manrope faces, and makes no external requests on launch.
+  - Result: DESKTOP AUDIT ALL PASS. Output:
+    `/tmp/opencode/qa/desktop-audit-desktop-features.txt`.
+- `calendar-sync.mjs` — passed on 2026-12-31 (Calendar ↔ Plan task/habit sync, month
+  navigation, persistence, light theme, mobile, no overflow/console errors). On
+  2027-01-01 the script is **date-pinned to December 2026** and fails its first assertion
+  because the app correctly opens the current month (`January 2027`); re-pin the QA script
+  before using it as a January gate. App Calendar/Plan sync code was not changed.
+- `cargo check` (in `src-tauri`) — clean.
+- Tauri debug build with single-instance plugin — `npx tauri build --debug --no-bundle
+  --ci --config '{"build":{"beforeBuildCommand":""}}'` succeeded after running
+  `npm run build` separately. (The CLI's own `beforeBuildCommand` spawn hit an
+  environment-level `Function not implemented (os error 38)`; this does not affect the
+  normal CI command on real runners, which still uses `beforeBuildCommand`.)
+- Packaged shell run under Xvfb (`1440×950`, WebKitGTK 2.52.6) — built debug binary
+  launched with embedded assets (no dev server), created the `1320×880` window, and
+  rendered the Life Dashboard with fonts/icons/glass styling; screenshot at
+  `/tmp/opencode/tauri-wait.png`. Single-instance under a D-Bus session: second launch
+  exited `0` quickly and the first process stayed alive (the callback focuses the existing
+  window). Without a D-Bus session on Linux the plugin logs a warning and launches
+  normally; Windows/macOS use native single-instance mechanisms.
+- `.github/workflows/release.yml` — parsed successfully with YAML parser; jobs/needs/triggers
+  verified (`meta`, `desktop` Windows+macOS matrix, `publish` draft release on tags,
+  `update-feed` on release-published).
+- Script checks — `make-checksums.mjs` (combined `SHA256SUMS.txt`), `make-update-feed.mjs`
+  (desktop-only download URLs, `releasedAt`, Gumroad fallback), `bash -n
+  scripts/ci-smoke-macos.sh`, `node --check` on both scripts.
+- Offline PWA audit (before these changes, still applicable) — production preview registers
+  `planner-2027-v4`, precaches all 18 built assets (28 cache entries), serves reload +
+  navigation offline, loads local Fraunces/Manrope faces, and makes no external requests on
+  launch.
 - Tauri shell check — with mocked `__TAURI_INTERNALS__`, the app loads without
   registering a service worker; packaged builds skip the PWA cache.
 - Asset/CSP audit — fonts, icons, and CSS are local; built HTML/CSS reference no external
   fonts or CDNs; `tauri.conf.json` CSP allows self + inline styles + data/blob images +
   Gumroad/feed HTTPS + Tauri IPC; `capabilities/default.json` grants core, opener,
   dialog, fs write-text-file, and notification.
-- Service worker cache version remains `planner-2027-v4`; injected asset list matches
-  `dist/assets` (18/18).
 
-Note: these checks verify the web bundle, layout, and Rust compilation only. They do not
-replace running the signed-off installers on real Windows/macOS systems.
+Note: local checks verify the web bundle, layout, Rust compilation, and a Linux headless
+packaged-shell run. They do not replace running the installers on real Windows/macOS
+systems.
+
+## CI smoke tests — automated on real runners (first run pending)
+
+`.github/workflows/release.yml` runs after each desktop build:
+
+- **Windows** (`scripts/ci-smoke-windows.ps1`) — silently installs the NSIS per-user
+  installer and MSI, locates the installed app, launches it, checks it stays running,
+  launches a second copy and verifies it hands off and exits while the first stays alive,
+  uninstalls both, and verifies removal.
+- **macOS** (`scripts/ci-smoke-macos.sh`) — mounts the universal DMG, checks bundle
+  identifier `com.quietledger.planner`, version `0.1.0`, minimum system version `11.0`,
+  icon presence, and `lipo` architectures (arm64 + x86_64), launches the app, checks the
+  single-instance handoff, and cleans up.
+
+These cover packaging mechanics, installer/uninstaller behavior, bundle metadata, and
+process-level single-instance handoff. They do **not** click through the GUI or verify
+SmartScreen/Gatekeeper dialogs, notification toasts, tray clicks, or real Gumroad keys.
+They have not run yet because the repo is not pushed to GitHub; mark them passed only after
+the first Actions run.
 
 ## Manual gates — required before publishing a release
 
 Mark each as Pass / Fail with notes. Test the **installed release build**, not `npm run
-dev`.
+dev`, on real Windows and macOS hardware.
 
 ### A. Install, launch, and remove
 
-- [ ] Windows: run `...setup.exe`, complete install, launch from Start menu; confirm
-      app icon, product name **2027 Planner**, and version `0.1.0` in Settings → About &
-      updates.
+- [ ] Windows: run `...setup.exe` as a normal user (no admin prompt expected because NSIS
+      installs per-user), complete install, launch from Start menu; confirm app icon,
+      product name **2027 Planner**, and version `0.1.0` in Settings → About & updates.
 - [ ] Windows: repeat on a clean user profile or with no prior app data (fresh WebView2
-      data) and confirm the sample planner seeds.
+      data) and confirm the sample planner seeds. On a PC without WebView2, confirm the
+      embedded bootstrapper installs it (online) or shows a clear error (offline).
+- [ ] Windows: repeat install/uninstall with the `.msi`; confirm uninstall removes the app.
 - [ ] macOS: open the DMG, drag to Applications, first-launch via right-click → Open (or
-      Privacy & Security → Open Anyway), confirm icon/name/version.
+      Privacy & Security → Open Anyway), confirm icon/name/version and macOS 11+ minimum.
 - [ ] macOS: test on Apple Silicon (and Intel if available) — DMG is universal.
+- [ ] Launch a second copy while the app is running (Windows Start menu / macOS Finder):
+      the existing window comes to the front; no second window, tray/Dock icon, or
+      duplicate reminder schedule appears.
 - [ ] Resize to minimum `980×660`: sidebar fits without scrolling; pages stack and
       scroll naturally; no horizontal scrollbar; every page remains usable.
 - [ ] Resize to default `1320×880`: all non-Settings pages fit one screen; Settings
@@ -101,6 +156,8 @@ dev`.
 - [ ] Invalid key shows a clear mismatch error; empty key submit is disabled.
 - [ ] Real purchase key activates successfully against Gumroad; app opens to the
       planner; settings shows masked key, email, last check, and "Licensed".
+- [ ] While the license gate is locked, create/refresh the app and confirm no reminder
+      notifications fire and the native queue is cleared.
 - [ ] Restart app while online: stays activated; re-check does not increment uses count
       unexpectedly.
 - [ ] Quit, disconnect network, relaunch: remains usable offline inside the 14-day grace
@@ -114,8 +171,9 @@ dev`.
 
 ### D. Updates
 
-- [ ] With `VITE_UPDATE_FEED_URL` pointing to the release feed, Settings → About &
-      updates shows the current version.
+- [ ] With `VITE_UPDATE_FEED_URL` pointing to the release feed (default:
+      `https://raw.githubusercontent.com/<owner>/<repo>/update-feed/latest.json`),
+      Settings → About & updates shows the current version.
 - [ ] **Check for updates** with same/older feed version reports up to date.
 - [ ] With a feed advertising a newer version, notes and a platform-matched download
       link (or Gumroad fallback) appear.
@@ -139,7 +197,7 @@ dev`.
       scheduled" count.
 - [ ] Minimize the window, wait for the alert: OS toast/notification appears.
 - [ ] Close the window with the close button: app hides to system tray; scheduled alert
-      still fires; tray menu can reopen the window.
+      still fires; tray menu **Open 2027 Planner** / left-click reopens the window.
 - [ ] Tray menu **Quit** stops the app; scheduled alert does not fire while quit (relaunch
       catches up per 30-minute rule).
 - [ ] Restart the app: enabled reminders and their schedules persist.
@@ -150,20 +208,28 @@ dev`.
 
 ### G. Release pipeline and assets
 
-- [ ] Repo pushed to GitHub; Actions Variables set for Gumroad product ID/permalink/URL
-      and update feed URL.
-- [ ] Manual `workflow_dispatch` succeeds for Windows and macOS artifacts.
-- [ ] `latest.json` generated and fetchable at the configured `VITE_UPDATE_FEED_URL`.
-- [ ] Installer filenames match the download-link logic in `scripts/make-update-feed.mjs`.
+- [ ] Repo pushed to GitHub; Actions Variables set for Gumroad product ID/permalink and
+      product URL (`VITE_UPDATE_FEED_URL` optional; auto-derived when unset).
+- [ ] Manual `workflow_dispatch` succeeds for Windows and macOS artifacts, including both
+      CI smoke tests.
+- [ ] Tagged build fails clearly if no Gumroad product ID/permalink is configured (and
+      succeeds once configured).
+- [ ] Tagged build creates a draft release with the three installers, `SHA256SUMS.txt`,
+      and `latest.json`.
+- [ ] Publishing the draft release runs `update-feed`, verifies tag matches
+      `package.json`, and publishes `latest.json` to the orphan `update-feed` branch.
+- [ ] `latest.json` is fetchable at the default `VITE_UPDATE_FEED_URL` and installer
+      filenames match the download-link logic in `scripts/make-update-feed.mjs`.
 - [ ] Start Here/install guide published with the product, including unsigned install
       warnings (SmartScreen / Gatekeeper) and tray/reminder behavior.
 - [ ] Gumroad product live at `$29` lifetime with downloads attached and listing copy/
-      screenshots from `/root/screenshots`.
+      screenshots from `/root/screenshots` (`docs/GUMROAD_LISTING.md`).
 
 ## Sign-off
 
 - Tester / date:
 - Windows result:
 - macOS result:
+- CI workflow runs (Windows / macOS / publish+feed):
 - Known issues accepted for launch:
 - Release tag / workflow run:

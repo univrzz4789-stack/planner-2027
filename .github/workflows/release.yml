@@ -5,6 +5,8 @@ on:
     tags:
       - 'v*'
   workflow_dispatch:
+  release:
+    types: [published]
 
 permissions:
   contents: write
@@ -29,6 +31,8 @@ jobs:
   desktop:
     name: Desktop (${{ matrix.name }})
     needs: meta
+    if: github.event_name != 'release'
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
@@ -46,7 +50,7 @@ jobs:
       VITE_GUMROAD_PRODUCT_ID: ${{ vars.VITE_GUMROAD_PRODUCT_ID || secrets.VITE_GUMROAD_PRODUCT_ID }}
       VITE_GUMROAD_PRODUCT_PERMALINK: ${{ vars.VITE_GUMROAD_PRODUCT_PERMALINK || secrets.VITE_GUMROAD_PRODUCT_PERMALINK }}
       VITE_GUMROAD_PRODUCT_URL: ${{ vars.VITE_GUMROAD_PRODUCT_URL || secrets.VITE_GUMROAD_PRODUCT_URL }}
-      VITE_UPDATE_FEED_URL: ${{ vars.VITE_UPDATE_FEED_URL || secrets.VITE_UPDATE_FEED_URL }}
+      VITE_UPDATE_FEED_URL: ${{ vars.VITE_UPDATE_FEED_URL || secrets.VITE_UPDATE_FEED_URL || format('https://raw.githubusercontent.com/{0}/update-feed/latest.json', github.repository) }}
     steps:
       - uses: actions/checkout@v4
 
@@ -68,16 +72,23 @@ jobs:
 
       - run: npm ci
 
-      - name: Check build configuration
+      - run: npm run lint
+
+      - name: Check release configuration
         shell: bash
         run: |
           if [ -z "$VITE_GUMROAD_PRODUCT_ID" ] && [ -z "$VITE_GUMROAD_PRODUCT_PERMALINK" ]; then
-            echo "::warning title=License gate off::VITE_GUMROAD_PRODUCT_ID is not configured; packaged builds will not ask for a license key."
+            if [[ "$GITHUB_EVENT_NAME" == "push" && "$GITHUB_REF" == refs/tags/v* ]]; then
+              echo "::error title=License gate off::Set VITE_GUMROAD_PRODUCT_ID or VITE_GUMROAD_PRODUCT_PERMALINK (repo Variables) before tagging a release."
+              exit 1
+            fi
+            echo "::warning title=License gate off::License variables are not configured; this manual build skips the activation gate. Do not distribute it."
           fi
+          echo "Update feed URL for this build: $VITE_UPDATE_FEED_URL"
 
       - name: Build Tauri bundles
         shell: bash
-        run: npx tauri build ${{ matrix.args }}
+        run: npx tauri build ${{ matrix.args }} --ci
 
       - name: Stage release assets
         shell: bash
@@ -88,13 +99,30 @@ jobs:
           if [ "${{ matrix.name }}" = "windows" ]; then
             nsis=$(find src-tauri/target/release/bundle/nsis -maxdepth 1 -name '*.exe' | head -n 1)
             msi=$(find src-tauri/target/release/bundle/msi -maxdepth 1 -name '*.msi' | head -n 1)
+            [ -n "$nsis" ] || { echo "No NSIS installer produced" >&2; exit 1; }
+            [ -n "$msi" ] || { echo "No MSI installer produced" >&2; exit 1; }
             cp "$nsis" "release-assets/2027-Planner-${VERSION}-windows-x64-setup.exe"
             cp "$msi" "release-assets/2027-Planner-${VERSION}-windows-x64.msi"
           else
             dmg=$(find src-tauri/target/universal-apple-darwin/release/bundle/dmg -maxdepth 1 -name '*.dmg' | head -n 1)
+            [ -n "$dmg" ] || { echo "No DMG produced" >&2; exit 1; }
             cp "$dmg" "release-assets/2027-Planner-${VERSION}-macos-universal.dmg"
           fi
           ls -lh release-assets
+
+      - name: Write checksums
+        shell: bash
+        run: node scripts/make-checksums.mjs release-assets --out "release-assets/SHA256SUMS-${{ matrix.name }}.txt"
+
+      - name: Smoke test Windows installers
+        if: matrix.name == 'windows'
+        shell: pwsh
+        run: ./scripts/ci-smoke-windows.ps1 -Version "${{ needs.meta.outputs.version }}"
+
+      - name: Smoke test macOS DMG
+        if: matrix.name == 'macos'
+        shell: bash
+        run: ./scripts/ci-smoke-macos.sh "${{ needs.meta.outputs.version }}"
 
       - name: Upload workflow artifact
         uses: actions/upload-artifact@v4
@@ -103,92 +131,10 @@ jobs:
           path: release-assets/*
           if-no-files-found: error
 
-  android:
-    name: Android (APK)
-    needs: meta
-    runs-on: ubuntu-latest
-    env:
-      VITE_GUMROAD_PRODUCT_ID: ${{ vars.VITE_GUMROAD_PRODUCT_ID || secrets.VITE_GUMROAD_PRODUCT_ID }}
-      VITE_GUMROAD_PRODUCT_PERMALINK: ${{ vars.VITE_GUMROAD_PRODUCT_PERMALINK || secrets.VITE_GUMROAD_PRODUCT_PERMALINK }}
-      VITE_GUMROAD_PRODUCT_URL: ${{ vars.VITE_GUMROAD_PRODUCT_URL || secrets.VITE_GUMROAD_PRODUCT_URL }}
-      VITE_UPDATE_FEED_URL: ${{ vars.VITE_UPDATE_FEED_URL || secrets.VITE_UPDATE_FEED_URL }}
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 21
-
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install Android SDK packages and NDK
-        run: |
-          set -euo pipefail
-          SDK="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
-          yes | sdkmanager --licenses > /dev/null || true
-          yes | sdkmanager --install "platforms;android-37" "build-tools;37.0.0" "platform-tools" "ndk;29.0.13846066" | tail -n 5
-          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
-          echo "ANDROID_NDK_HOME=$SDK/ndk/29.0.13846066" >> "$GITHUB_ENV"
-          echo "NDK_HOME=$SDK/ndk/29.0.13846066" >> "$GITHUB_ENV"
-
-      - name: Install Rust
-        uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: aarch64-linux-android,armv7-linux-androideabi,i686-linux-android,x86_64-linux-android
-
-      - name: Cache Rust
-        uses: swatinem/rust-cache@v2
-        with:
-          workspaces: './src-tauri -> target'
-          key: android
-
-      - run: npm ci
-
-      - name: Check build configuration
-        run: |
-          if [ -z "$VITE_GUMROAD_PRODUCT_ID" ] && [ -z "$VITE_GUMROAD_PRODUCT_PERMALINK" ]; then
-            echo "::warning title=License gate off::VITE_GUMROAD_PRODUCT_ID is not configured; packaged builds will not ask for a license key."
-          fi
-
-      # Debug-signed APK: installs on any phone without a keystore secret. See README "Release builds"
-      # for switching to a release keystore before charging money or publishing to a store.
-      - name: Init Android project
-        run: npx tauri android init --ci --skip-targets-install
-
-      - name: Build universal APK
-        run: npx tauri android build --debug --apk --ci
-
-      - name: Stage release assets
-        run: |
-          set -euo pipefail
-          VERSION="${{ needs.meta.outputs.version }}"
-          mkdir -p release-assets
-          apk=$(find src-tauri/gen/android/app/build/outputs/apk -name '*.apk' | head -n 1)
-          if [ -z "$apk" ]; then
-            echo "No APK produced" >&2
-            exit 1
-          fi
-          cp "$apk" "release-assets/2027-Planner-${VERSION}-android.apk"
-          ls -lh release-assets
-
-      - name: Upload workflow artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: android
-          path: release-assets/*
-          if-no-files-found: error
-
   publish:
-    name: Draft release + update feed
-    needs: [meta, desktop, android]
-    if: startsWith(github.ref, 'refs/tags/v')
+    name: Draft release
+    needs: [meta, desktop]
+    if: github.event_name != 'release' && startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -205,9 +151,15 @@ jobs:
           node scripts/make-update-feed.mjs \
             --version "${{ needs.meta.outputs.version }}" \
             --repo "${{ github.repository }}" \
-            --notes "Bug fixes and improvements. See GitHub Releases for details." \
+            --notes "A new version of 2027 Planner is available. Open Settings → About & updates for the download link." \
             --gumroad "$GUMROAD_URL" \
             --out release-assets/latest.json
+
+      - name: Write combined checksums
+        run: |
+          set -euo pipefail
+          rm -f release-assets/SHA256SUMS-windows.txt release-assets/SHA256SUMS-macos.txt
+          node scripts/make-checksums.mjs release-assets
 
       - name: Create draft GitHub release
         uses: softprops/action-gh-release@v2
@@ -221,22 +173,61 @@ jobs:
           body: |
             ## 2027 Planner v${{ needs.meta.outputs.version }}
 
-            One purchase, every platform. Enter your Gumroad license key on first launch.
+            The desktop planner for Windows and macOS. One purchase, one license key — enter
+            it on first launch. The app works offline and keeps your planner data on your
+            computer.
 
             ### Install
-            - **Windows** — run `2027-Planner-${{ needs.meta.outputs.version }}-windows-x64-setup.exe` (or the `.msi`). These builds are unsigned, so SmartScreen may warn once: **More info → Run anyway**.
-            - **macOS** — open `2027-Planner-${{ needs.meta.outputs.version }}-macos-universal.dmg` and drag the app to Applications. First launch: right-click the app → **Open** (or System Settings → Privacy & Security → Open Anyway).
-            - **Android** — copy `2027-Planner-${{ needs.meta.outputs.version }}-android.apk` to your phone and open it. Allow "Install unknown apps" when asked. This first APK is debug-signed; a release-signed APK will replace it in a future update.
-            - **iOS** — coming later; the same license key will unlock it.
+            - **Windows 10 / 11 (64-bit)** — run `2027-Planner-${{ needs.meta.outputs.version }}-windows-x64-setup.exe` (or the `.msi`). These builds are unsigned, so SmartScreen may warn once: **More info → Run anyway**.
+            - **macOS 11+ (Apple Silicon and Intel)** — open `2027-Planner-${{ needs.meta.outputs.version }}-macos-universal.dmg` and drag the app to Applications. First launch: right-click the app → **Open** (or System Settings → Privacy & Security → Open Anyway).
 
-            `latest.json` is attached for the in-app update check. Planner data stays on your device.
+            Verify your downloads against `SHA256SUMS.txt`. Android and iOS apps are planned
+            for a later release; the same license key will unlock them.
+
+            The update feed is published to the `update-feed` branch when this release is
+            published. Planner data stays on your device. See `docs/START_HERE.md` for setup,
+            licenses, backups, and desktop reminders.
+
+  update-feed:
+    name: Publish update feed
+    needs: meta
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Verify tag matches package version
+        run: |
+          set -euo pipefail
+          TAG="${{ github.event.release.tag_name }}"
+          VERSION="${{ needs.meta.outputs.version }}"
+          if [ "$TAG" != "v${VERSION}" ]; then
+            echo "::error title=Version mismatch::Release tag $TAG does not match package.json version $VERSION."
+            exit 1
+          fi
+
+      - name: Generate update feed
+        env:
+          GUMROAD_URL: ${{ vars.VITE_GUMROAD_PRODUCT_URL || secrets.VITE_GUMROAD_PRODUCT_URL }}
+        run: |
+          mkdir -p /tmp/update-feed
+          node scripts/make-update-feed.mjs \
+            --version "${{ needs.meta.outputs.version }}" \
+            --repo "${{ github.repository }}" \
+            --notes "A new version of 2027 Planner is available. Open Settings → About & updates for the download link." \
+            --gumroad "$GUMROAD_URL" \
+            --out /tmp/update-feed/latest.json
+          cat /tmp/update-feed/latest.json
+
       - name: Publish update feed branch
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          mkdir -p /tmp/update-feed
-          cp release-assets/latest.json /tmp/update-feed/latest.json
           cd /tmp/update-feed
           git init -q -b update-feed
           git add latest.json

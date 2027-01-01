@@ -6,10 +6,13 @@
  *   node scripts/make-update-feed.mjs --version 0.1.0 --repo owner/repo \
  *     [--notes "What changed"] [--gumroad "https://..."] [--out release-assets/latest.json]
  *
- * The download URLs assume the release asset names produced by .github/workflows/release.yml:
+ * The download URLs assume the desktop release asset names produced by
+ * .github/workflows/release.yml:
  *   2027-Planner-<version>-windows-x64-setup.exe
  *   2027-Planner-<version>-macos-universal.dmg
- *   2027-Planner-<version>-android.apk
+ *
+ * Mobile packaging is deferred until after the desktop launch; add android/ios URLs here
+ * when those installers ship again.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
@@ -47,7 +50,6 @@ const feed = {
   downloads: {
     windows: `${base}/2027-Planner-${version}-windows-x64-setup.exe`,
     macos: `${base}/2027-Planner-${version}-macos-universal.dmg`,
-    android: `${base}/2027-Planner-${version}-android.apk`,
   },
 };
 

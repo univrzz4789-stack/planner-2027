@@ -3,8 +3,12 @@
 A calm, local-first planner and tracker for 2027. Everything you plan stays on your
 computer: no account, no cloud sync, and no calendar access.
 
-> **Draft for the desktop release.** Final download names, support wording, and any
-> Gumroad links should be confirmed before publishing this as the Start Here PDF.
+> **Draft for the desktop release.** Final support wording and Gumroad links should be
+> confirmed before publishing this as the Start Here PDF.
+
+The **v0.1.0 release** ships the Windows and macOS desktop apps. Android and iOS apps
+are planned for later releases, and the same license key will unlock them when they
+arrive.
 
 ## 1. Install
 
@@ -14,10 +18,14 @@ computer: no account, no cloud sync, and no calendar access.
    `2027-Planner-<version>-windows-x64-setup.exe` (or the `.msi` if you prefer).
 2. Run the installer. Because the app is not code-signed yet, Windows SmartScreen may
    show **"Windows protected your PC"**. Click **More info → Run anyway**, then finish
-   the installer.
+   the installer. The installer includes the WebView2 bootstrapper and may need an
+   internet connection on a PC that doesn't already have WebView2.
 3. Launch **2027 Planner** from the Start menu.
 
-### macOS (Apple Silicon and Intel)
+The default installer installs for the current Windows user, so it does not need an
+administrator password.
+
+### macOS 11 Big Sur or later (Apple Silicon and Intel)
 
 1. Download `2027-Planner-<version>-macos-universal.dmg`.
 2. Open the DMG and drag **2027 Planner** into **Applications**.
@@ -25,6 +33,12 @@ computer: no account, no cloud sync, and no calendar access.
    go to **System Settings → Privacy & Security** and click **Open Anyway**. The app is
    not notarized yet, so macOS asks for this confirmation once.
 4. Open the app from Applications (or Spotlight).
+
+### One copy at a time
+
+If you launch **2027 Planner** again while it is running, the existing window comes back
+to the front instead of starting a second copy. This keeps reminder schedules and your
+planner data in one place.
 
 ## 2. Activate your license
 
@@ -37,7 +51,7 @@ If you bought a packaged release that includes licensing, the first launch asks 
    it re-checks quietly when online and allows up to **14 days offline** between checks.
 3. To move to another computer, use **Settings → License → Deactivate this device**
    (click twice to confirm), then activate on the new computer. Deactivating keeps your
-   planner data on the old computer.
+   planner data on the old computer and does not delete your planner.
 
 Your license key is stored separately from your planner data. It is never included in
 backup exports.
@@ -78,6 +92,11 @@ example planner back.
   settings, and reminders. They do **not** include your license key.
 - Export a backup before uninstalling or moving to a new computer.
 
+Your planner lives in the app's local webview storage, which is managed by Windows or
+macOS rather than a folder you edit by hand. Use **Download backup** to keep a portable
+copy; simply copying an app-data folder is not a supported way to move or restore your
+planner.
+
 ## 5. Desktop reminders
 
 Reminders are built for the Windows and macOS desktop apps.
@@ -87,9 +106,9 @@ Reminders are built for the Windows and macOS desktop apps.
    or edit the sample **Sleep** reminder.
 3. Use **Send test** to check that your computer shows notifications for the app, then
    switch the reminder on.
-4. When you close the window, the app stays in the **system tray** so reminders can keep
-   firing. Use the tray icon menu to reopen the window or choose **Quit**. **Quit**
-   stops reminder delivery.
+4. When you close the window, the app stays in the **system tray** (macOS menu bar) so
+   reminders can keep firing. Use the tray icon menu to reopen the window or choose
+   **Quit**. **Quit** stops reminder delivery. On macOS, **⌘Q** also quits the app.
 
 If you don't see a notification:
 
@@ -99,8 +118,9 @@ If you don't see a notification:
   to stop the app completely);
 - use **Send test** in Settings → Reminders to confirm permission and delivery.
 
-The browser/PWA version only fires reminders while its tab stays open. Packaged
-Android/iOS reminder scheduling is not implemented yet.
+The browser/PWA version only fires reminders while its tab stays open. Android and iOS
+apps are planned for later releases; their native reminder scheduling is not part of the
+v0.1.0 desktop release.
 
 ## 6. Updates
 
@@ -115,8 +135,7 @@ old one; your planner data stays in place.
 - The app does not connect to your calendar, contacts, or email.
 - Network requests happen only for:
   - license activation/periodic re-checks (Gumroad);
-  - checking for updates when the app is configured with an update feed and you click
-    **Check for updates**.
+  - checking for updates when you click **Check for updates**.
 - Backdrop photos you add are resized on-device and stored locally in your planner data.
 
 ## 8. Uninstall

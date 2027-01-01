@@ -36,7 +36,7 @@ const NATIVE_REFRESH_EVENT = 'reminders://refresh';
  * - Web: a lightweight in-tab scheduler fires Web Notifications while the tab is open.
  * - Packaged mobile: intentionally idle for now (no Android implementation).
  */
-export function useReminderRuntime(reminders: Reminder[]): void {
+export function useReminderRuntime(reminders: Reminder[], enabled = true): void {
   const remindersRef = useRef(reminders);
   const capability = reminderCapability();
 
@@ -51,7 +51,7 @@ export function useReminderRuntime(reminders: Reminder[]): void {
     let unlisten: (() => void) | undefined;
 
     const push = () => {
-      syncNativeReminders(remindersRef.current)
+      syncNativeReminders(enabled ? remindersRef.current : [])
         .then((count) => {
           if (!disposed) useReminderRuntimeStore.getState().setNativeSynced(count);
         })
@@ -65,6 +65,11 @@ export function useReminderRuntime(reminders: Reminder[]): void {
     };
 
     push();
+    if (!enabled) {
+      return () => {
+        disposed = true;
+      };
+    }
     // The native queue covers 60 days; Rust emits this when it gets within 14 days.
     import('@tauri-apps/api/event')
       .then(({ listen }) => listen(NATIVE_REFRESH_EVENT, () => push()))
@@ -82,10 +87,10 @@ export function useReminderRuntime(reminders: Reminder[]): void {
     };
     // `reminders` drives the push; `capability` is stable per build.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [capability, reminders]);
+  }, [capability, reminders, enabled]);
 
   useEffect(() => {
-    if (capability !== 'web') return;
+    if (capability !== 'web' || !enabled) return;
     let lastTick = Date.now();
     const tick = () => {
       const now = Date.now();
@@ -117,5 +122,5 @@ export function useReminderRuntime(reminders: Reminder[]): void {
       window.removeEventListener('focus', onFocus);
       document.removeEventListener('visibilitychange', onVisibility);
     };
-  }, [capability]);
+  }, [capability, enabled]);
 }

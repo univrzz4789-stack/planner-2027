@@ -81,11 +81,13 @@ export default function App() {
   const data = usePlannerStore((state) => state.data);
   const mutate = usePlannerStore((state) => state.mutate);
   const licenseStatus = useLicenseStore((state) => state.status);
+  const gateRequired = isLicenseGateRequired();
   const [page, setPageState] = useState<PageId>(() => pageFromHash());
   const mobileNavRef = useRef<HTMLElement | null>(null);
 
   useLicenseAutoCheck();
-  useReminderRuntime(data.reminders);
+  // Pause reminder delivery (and clear the native queue) while the license gate locks the app.
+  useReminderRuntime(data.reminders, !gateRequired || licenseStatus === 'active');
 
   const setPage = useCallback((next: PageId) => {
     setPageState(next);
@@ -134,7 +136,7 @@ export default function App() {
   }, [settings.mode, settings.clearGlass, background, data.profile.year]);
 
   // Packaged apps unlock with a Gumroad key; the web demo and dev builds skip this screen.
-  if (isLicenseGateRequired() && licenseStatus !== 'active') {
+  if (gateRequired && licenseStatus !== 'active') {
     return <LicenseGate />;
   }
 

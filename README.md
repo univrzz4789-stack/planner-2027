@@ -123,10 +123,8 @@ How licensing behaves:
     "notes": "Faster backups and a refreshed planner.",
     "gumroad": "https://gumroad.com/library",
     "downloads": {
-      "windows": "https://…/2027Planner-windows.exe",
-      "macos": "https://…/2027Planner-macos.dmg",
-      "android": "https://…/2027Planner-android.apk",
-      "ios": "https://apps.apple.com/app/id…"
+      "windows": "https://…/2027-Planner-0.2.0-windows-x64-setup.exe",
+      "macos": "https://…/2027-Planner-0.2.0-macos-universal.dmg"
     }
   }
   ```
@@ -171,11 +169,18 @@ The native shell lives in `src-tauri/` (Tauri v2, identifier `com.quietledger.pl
 window title `2027 Planner`, version read from `package.json`). It ships the same Vite
 build as the PWA, with the service worker disabled. Extra Tauri plugins:
 
+- `single-instance` — launching the app again focuses the existing window instead of
+  starting a second copy (which would duplicate tray icons and reminder alerts)
 - `opener` — external links (Gumroad, downloads) open in the system browser
 - `dialog` + `fs` — "Download backup" uses a native save dialog in packaged apps; the web
   build keeps the normal `<a download>` path
 - `notification` — native reminder toasts, plus the `tray-icon` feature for close-to-tray
 - `log` — debug logging only in dev builds
+
+Desktop bundle settings: macOS minimum system version `11.0` (Apple Silicon + Intel);
+Windows NSIS installs per user (`currentUser`) and embeds the WebView2 bootstrapper, so a
+PC that already has WebView2 does not need internet during install. Reminder delivery is
+paused (and the native queue cleared) while the license gate locks the app.
 
 Run a packaged build locally (needs Rust, plus the Tauri prerequisites for your OS):
 
@@ -191,44 +196,58 @@ required day to day.
 
 ### GitHub Actions release pipeline
 
-`.github/workflows/release.yml` runs on tags `v*` (and manually via *Run workflow*, which
-builds artifacts without publishing). It has three build jobs:
+`.github/workflows/release.yml` is desktop-first. It runs on tags `v*`, on manual
+*Run workflow* (builds artifacts only), and when a GitHub release is **published** (to
+publish the update feed).
 
-- **Windows** (`windows-latest`) — NSIS `setup.exe` + `.msi`
-- **macOS** (`macos-latest`) — universal `.dmg` (Apple Silicon + Intel)
-- **Android** (`ubuntu-latest`) — universal debug-signed `.apk` (SDK 37, NDK 29, Java 21)
+Build jobs:
 
-and a publish job that creates a **draft GitHub release** with all installers plus
-`latest.json`, and force-pushes `latest.json` to an orphan `update-feed` branch.
+- **Windows** (`windows-latest`) — NSIS `setup.exe` (per-user) + `.msi`; then
+  `scripts/ci-smoke-windows.ps1` silently installs both, launches the app, checks the
+  single-instance handoff, uninstalls, and verifies removal.
+- **macOS** (`macos-latest`) — universal `.dmg` (Apple Silicon + Intel); then
+  `scripts/ci-smoke-macos.sh` mounts the DMG, checks bundle identifier/version/minimum OS/
+  icon and `lipo` architectures, launches the app, checks the single-instance handoff,
+  and cleans up.
+
+Each build job stages renamed assets plus per-platform checksums. On tags, a publish job
+creates a **draft GitHub release** with the desktop installers, `latest.json`, and a
+combined `SHA256SUMS.txt`. Publishing that release triggers the `update-feed` job, which
+force-pushes `latest.json` to an orphan `update-feed` branch. Android/iOS packaging is
+deferred until after the desktop launch; the Android job was removed from this workflow
+(see *Deferred mobile packaging* below).
 
 Before the first release:
 
 1. Push the repo to GitHub (public, so macOS minutes are free).
 2. In **Settings → Secrets and variables → Actions → Variables** add the build-time
    values (Secrets of the same names also work):
-   `VITE_GUMROAD_PRODUCT_ID`, `VITE_GUMROAD_PRODUCT_PERMALINK` (optional),
-   `VITE_GUMROAD_PRODUCT_URL`, `VITE_UPDATE_FEED_URL`. The workflow warns in the log if
-   licensing values are missing.
-3. Set `VITE_UPDATE_FEED_URL` to
-   `https://raw.githubusercontent.com/<owner>/<repo>/update-feed/latest.json` (the branch
-   is created by the first tagged release, so the very first build can leave it unset and
-   add it after the initial release).
+   `VITE_GUMROAD_PRODUCT_ID` (or `VITE_GUMROAD_PRODUCT_PERMALINK`) and
+   `VITE_GUMROAD_PRODUCT_URL`. Tagged builds **fail** if no license product is configured;
+   manual dispatches warn and produce an ungated test build only.
+3. `VITE_UPDATE_FEED_URL` is optional: when unset, builds use
+   `https://raw.githubusercontent.com/<owner>/<repo>/update-feed/latest.json`
+   automatically. Override it with a repo Variable only if you host the feed elsewhere.
+   The branch is created when the first release is published.
 4. Bump `version` in `package.json` (both the Tauri bundle and `__APP_VERSION__` read it),
    commit, then tag and push: `git tag v0.1.0 && git push origin v0.1.0`.
-5. Open **Releases → draft**, check the assets, and **Publish release**. The update feed is
-   written when the workflow finishes, so push the tag only when you are ready to announce.
-
-Android notes: the first APK is debug-signed so it installs with no keystore setup. Before
-selling (or before a Play Store listing) switch to a release keystore: generate a keystore
-with `keytool`, back it up offline twice, store `ANDROID_KEY_BASE64`, `ANDROID_KEY_ALIAS`
-and `ANDROID_KEY_PASSWORD` as GitHub Secrets, and follow the Tauri Android signing guide
-(`keystore.properties` + the release `signingConfig` in
-`src-tauri/gen/android/app/build.gradle.kts`) in the Android job. Keep the same keystore
-forever — Android will not install updates signed with a different key.
+5. Open **Actions** to confirm the Windows/macOS build + smoke tests and the draft
+   release. Check the assets in **Releases → draft**, then **Publish release**. Publishing
+   runs the `update-feed` job and makes the feed live for installed apps.
 
 Bundle identifier: `com.quietledger.planner` is set in `src-tauri/tauri.conf.json`. Change
 it to your own reverse-DNS identifier **before** the first public release — desktop user
 data (localStorage) is tied to it, and the iOS App Store record will use it too.
+
+### Deferred mobile packaging
+
+Android/iOS native reminder scheduling and mobile packaging are deferred until after the
+desktop launch. The Tauri mobile icons and `src-tauri/gen/android` scaffold remain in the
+repo for later. When re-enabling Android builds, use a release keystore: generate one with
+`keytool`, back it up offline twice, store `ANDROID_KEY_BASE64`, `ANDROID_KEY_ALIAS` and
+`ANDROID_KEY_PASSWORD` as GitHub Secrets, and add `keystore.properties` plus the release
+`signingConfig` to the generated Gradle project. Keep the same keystore forever — Android
+will not install updates signed with a different key.
 
 iOS is deferred until there is revenue for the $99/year Apple Developer Program; the same
 Gumroad license key will work when an iOS build is added.
@@ -241,10 +260,12 @@ npm run lint    # oxlint
 npm run build   # production build (runs tsc + vite build)
 ```
 
-Desktop release gates (local automated checks plus the manual Windows/macOS checklist)
-are tracked in [docs/DESKTOP_RELEASE_CHECKLIST.md](docs/DESKTOP_RELEASE_CHECKLIST.md).
-End-user install/activation/reminder instructions are in
-[docs/START_HERE.md](docs/START_HERE.md).
+Desktop release gates (local automated checks, CI smoke tests, and the manual
+Windows/macOS checklist) are tracked in
+[docs/DESKTOP_RELEASE_CHECKLIST.md](docs/DESKTOP_RELEASE_CHECKLIST.md). End-user
+install/activation/reminder instructions are in [docs/START_HERE.md](docs/START_HERE.md),
+and the Gumroad listing draft/screenshot order is in
+[docs/GUMROAD_LISTING.md](docs/GUMROAD_LISTING.md).
 
 ## Project map
 
@@ -252,10 +273,14 @@ End-user install/activation/reminder instructions are in
 index.html                 app shell, PWA meta, pre-paint theme script
 public/                    icons, manifest.webmanifest, sw.js (offline cache)
 docs/START_HERE.md         end-user install, license, backup, and reminder guide (release draft)
-docs/DESKTOP_RELEASE_CHECKLIST.md  automated local gates + manual Windows/macOS verification checklist
+docs/GUMROAD_LISTING.md    Gumroad listing copy, screenshot order, and publishing checklist
+docs/DESKTOP_RELEASE_CHECKLIST.md  local gates + CI smoke tests + manual Windows/macOS checklist
 docs/update-feed.example.json  example JSON served at VITE_UPDATE_FEED_URL
 scripts/make-update-feed.mjs   generates latest.json for a GitHub release (used by CI)
-.github/workflows/release.yml  tag → Windows/macOS/Android builds → draft release + feed
+scripts/make-checksums.mjs     writes SHA256SUMS.txt for staged release assets
+scripts/ci-smoke-windows.ps1   silent install/launch/single-instance/uninstall smoke test
+scripts/ci-smoke-macos.sh      DMG metadata/universal-binary/launch/single-instance smoke test
+.github/workflows/release.yml  tag → Windows/macOS builds + smoke → draft release; publish → feed
 src-tauri/                 Tauri v2 shell: config, capabilities, Rust entry, icons (desktop + mobile)
 src/globals.d.ts           declares the build-time __APP_VERSION__ global
 src/App.tsx                shell, glass sidebar, hash routing, theme/backdrop effects, license gate
@@ -272,7 +297,7 @@ src/lib/updates.ts         update feed check, semver compare, platform download 
 src/lib/platform.ts        isTauri(), OS detection, openExternal()
 src/lib/reminders.ts       reminder schedule rules, validation, next-alert + catch-up selectors
 src/lib/notifications.ts   reminder capability, permission, web/native delivery, native queue
-src/lib/reminderRuntime.ts useReminderRuntime: desktop queue sync + in-tab web scheduler
+src/lib/reminderRuntime.ts useReminderRuntime: desktop queue sync + in-tab web scheduler (paused by license gate)
 src/components/ui.tsx      Card, Button, Switch, Checkbox, DayScore, Avatar, EmptyState
 src/components/BackdropPicker.tsx  Backdrop presets, custom colours, photo upload UI
 src/components/Brand.tsx   LogoMark + wordmark

@@ -3,7 +3,7 @@
 ## Goal
 Sell "pay once, lifetime access, all platforms (Win/macOS/Android+iOS via App Store unlocked by same key), $29, roll-over into future years, public repo". Launch at $0 cost first (unsigned builds).
 
-## STATUS — CALENDAR SYNCED WITH PLAN, REFLECT + TRACKERS BENTO GRIDS, LARGE SAMPLE DATA, PHASE1 QA 161/161, READY TO COMMIT
+## STATUS — DESKTOP IMPLEMENTATION + CI RELEASE PIPELINE READY FOR FIRST GITHUB RUN / PHYSICAL TESTER; PHASE1 QA 161/161 (2027-01-01)
 
 ### Completed this session
 - Rust compile: `cargo check` and `cargo build` (dev) both pass on Linux with WebKitGTK 2.52.6
@@ -259,12 +259,60 @@ Sell "pay once, lifetime access, all platforms (Win/macOS/Android+iOS via App St
 - `src-tauri/src/lib.rs` — notification plugin, desktop reminders configure/setup, macOS Reopen shows window.
 - `src-tauri/src/reminders.rs` — `ReminderScheduler`, `sync_reminders`, 5s tick, catch-up 30 min, wake-gap 90s, tray Open/Quit + left-click, close-to-tray, refresh event ahead of 14d / throttle 6h.
 
+### Desktop implementation without local hardware (2026-12-31 → 2027-01-01)
+- User confirmed no laptop/PC access, but wants desktop first. Implemented the remaining
+  desktop packaging/release work in code and added automated real-OS installer smoke tests
+  on GitHub-hosted Windows/macOS runners.
+- Native shell: added `tauri-plugin-single-instance` (desktop targets; registered first,
+  second launch calls `reminders::show_main_window`); macOS `minimumSystemVersion: "11.0"`;
+  Windows WebView2 `embedBootstrapper` + NSIS `installMode: "currentUser"`; reminder runtime
+  pauses delivery and clears the native queue while the license gate locks the app
+  (`useReminderRuntime(reminders, enabled)`).
+- Release workflow `.github/workflows/release.yml` is now desktop-only for v0.1.0:
+  Windows NSIS+MSI and macOS universal DMG builds, per-platform checksums, real-OS
+  installer smoke tests (`scripts/ci-smoke-windows.ps1`, `scripts/ci-smoke-macos.sh`),
+  draft GitHub release on tags with combined `SHA256SUMS.txt` + `latest.json`, and
+  `update-feed` publication when the release is published (verifies tag matches
+  `package.json`). Android job removed for now (mobile packaging deferred; scaffold/icons
+  kept). Update feed URL auto-defaults to
+  `https://raw.githubusercontent.com/<owner>/<repo>/update-feed/latest.json` when
+  `VITE_UPDATE_FEED_URL` is unset. Tagged builds fail without Gumroad product ID/permalink;
+  manual dispatches warn and build an ungated test artifact.
+- Added `scripts/make-checksums.mjs`; `scripts/make-update-feed.mjs` now emits desktop
+  downloads only; updated `docs/update-feed.example.json`.
+- Docs: rewrote `docs/START_HERE.md` for desktop-only v0.1.0 (macOS 11+, WebView2/per-user
+  install, single-instance, mobile deferred, Cmd+Q, local-storage wording); added
+  `docs/GUMROAD_LISTING.md` ($29 lifetime listing copy, screenshot order, publishing
+  checklist); updated `docs/DESKTOP_RELEASE_CHECKLIST.md`, `README.md`, `NOTES.md`.
+- Verification (2027-01-01): `phase1.mjs` **161 ok, ALL PASS**; `pages-align.mjs` ALL
+  PASS; `desktop-audit.mjs` ALL PASS; `calendar-sync.mjs` is date-pinned to December 2026
+  and fails its first assertion now that the app correctly opens January 2027 (re-pin
+  before re-running); `npm run lint` + `npm run build` clean; `cargo check` clean; Tauri
+  debug build succeeded with single-instance plugin (`--config` skipped the broken
+  environment `beforeBuildCommand` spawn); packaged binary launched under Xvfb/WebKitGTK
+  2.52.6 with embedded assets and rendered the Life Dashboard (`/tmp/opencode/tauri-wait.png`);
+  second launch under a D-Bus session exited 0 while first stayed alive; workflow YAML
+  parsed and script checks passed.
+- Still unverified: physical Windows/macOS GUI checks (SmartScreen/Gatekeeper dialogs,
+  WebView2 bootstrapper on a clean PC, notification permission/toasts, tray clicks,
+  close-to-tray/Quit behavior, native save dialog cancel/save, real Gumroad activation,
+  update feed click-through) because no local PC/Mac exists; CI smoke tests have not run
+  yet (repo not pushed to GitHub).
+
 ### Blocked / pending verification
-- Real OS runtime for reminders still unverified: Windows/macOS notification permission dialogs, tray icon + close-to-tray, native toast delivery, packaged CSP. Needs `npm run tauri dev` on a desktop OS or first CI build.
-- Android/iOS scheduling intentionally not implemented; Settings card explains it.
+- Real Windows/macOS GUI runtime still unverified: needs a tester with real Windows and
+  macOS machines against the CI artifacts (SmartScreen/Gatekeeper, notification
+  permission/toasts, tray/close-to-tray/Quit, native save dialog, packaged CSP, real
+  Gumroad activation, update feed).
+- CI workflow (build + smoke tests + draft release + update-feed) has not run yet: repo
+  not pushed to GitHub, no Actions Variables, no remote/credentials.
 - Gumroad product ID/permalink/URL still missing (real values).
-- No GitHub remote/credentials; git author `The Quiet Ledger <noreply@thequietledger.local>` should change before pushing.
-- No tag `v0.1.0`; CI release workflow not yet run.
+- Android/iOS packaging + native reminder scheduling intentionally deferred until after
+  desktop launch (Tauri Android scaffold/icons kept; release keystore still needed later).
+- Phone↔laptop sync, external calendar sync, dynamic year rollover, Start Here PDF, and
+  more page redesigns remain deferred.
+- No tag `v0.1.0`; git author `The Quiet Ledger <noreply@thequietledger.local>` should
+  change before pushing.
 
 ## Relevant files (changed this session)
 - Reminders feature files listed above, plus `NOTES.md`, `README.md`, `SESSION_PROGRESS.md`, `src-tauri/Cargo.lock` (new, committed).
@@ -272,9 +320,9 @@ Sell "pay once, lifetime access, all platforms (Win/macOS/Android+iOS via App St
 
 ## Next moves (in order)
 1. Real values: Gumroad product ID / permalink / URL → `.env.local` / repo Variables.
-2. Push public repo (fix git author first) + Variables → tag `v0.1.0` → verify Actions builds + draft release + `update-feed` branch.
-3. Verify desktop runtime on Windows/macOS (notifications permission, tray, close-to-tray, installer, CSP) and Android release keystore before charging.
-4. Year rollover (dynamic year / rename "2027"), Start Here PDF (unsigned install warnings), Gumroad copy/screenshots.
+2. Push public repo (fix git author first) + Variables → run manual `workflow_dispatch` to validate Windows/macOS build + CI smoke tests → tag `v0.1.0` → verify draft release → publish release to run `update-feed`.
+3. Get a Windows/macOS tester to complete the manual gates in `docs/DESKTOP_RELEASE_CHECKLIST.md` (SmartScreen/Gatekeeper, WebView2, notifications/tray, native save dialog, real Gumroad activation).
+4. After desktop launch: refresh date-pinned `calendar-sync.mjs`; then mobile packaging/native reminders, year rollover, Start Here PDF, Gumroad listing links/screenshots.
 
 ## Environment notes
 - Preview: `npm run preview -- --host 0.0.0.0 --port 4173 --bypass-lock` (running).

@@ -137,28 +137,38 @@ carried over.
 - `src-tauri/`: `tauri.conf.json` (productName `2027 Planner`, version read from
   `../package.json`, identifier `com.quietledger.planner`, 1320×880 window with 980×660
   minimum, CSP allowing self + inline styles + data/blob images + https/wss connections,
-  bundle metadata, Android minSdk 24), Cargo package `planner-2027` (lib
-  `planner_2027_lib`), `capabilities/default.json` with `core:default`, `opener:default`,
-  `dialog:default`, `fs:allow-write-text-file`
-- Rust plugins: `tauri-plugin-opener`, `tauri-plugin-dialog`, `tauri-plugin-fs`, and the
-  template's debug-only `tauri-plugin-log`
+  bundle metadata, macOS minimum system version `11.0`, Windows WebView2
+  `embedBootstrapper` + per-user NSIS, Android minSdk 24), Cargo package `planner-2027`
+  (lib `planner_2027_lib`), `capabilities/default.json` with `core:default`,
+  `opener:default`, `dialog:default`, `fs:allow-write-text-file`, `notification:default`
+- Rust plugins: `tauri-plugin-single-instance` (desktop targets; registered first, second
+  launch focuses the existing window), `tauri-plugin-opener`, `tauri-plugin-dialog`,
+  `tauri-plugin-fs`, `tauri-plugin-notification`, and the template's debug-only
+  `tauri-plugin-log`
+- Reminder runtime is paused (native queue cleared) while the license gate locks the app
 - Icons generated from `public/favicon.svg` with `npx tauri icon` — desktop `.ico`,
   `.icns`, PNG tiles plus Android mipmaps and iOS AppIcon set
 - Backup export in packaged apps uses the native save dialog
   (`@tauri-apps/plugin-dialog` `save` + `@tauri-apps/plugin-fs` `writeTextFile`), with the
   web `<a download>` flow unchanged. The dialog plugin adds the chosen path to the fs
   scope automatically; only `fs:allow-write-text-file` is granted
-- `.github/workflows/release.yml`: on tag `v*` (or manual dispatch, artifacts only)
-  builds Windows NSIS+MSI, macOS universal DMG, and a universal debug-signed Android APK;
-  the publish job generates `latest.json` (via `scripts/make-update-feed.mjs`), creates a
-  draft GitHub release with renamed assets, and force-pushes `latest.json` to an orphan
-  `update-feed` branch (raw.githubusercontent.com URL for `VITE_UPDATE_FEED_URL`)
-- Android CI targets Tauri CLI 2.13.1's template: compileSdk/targetSdk 37, NDK
-  29.0.13846066, Gradle 9.9.2, Java 21, Rust targets for all four ABIs. First APK is
-  debug-signed (debugApplicationIdSuffix removed so it shares `com.quietledger.planner`
-  with future release builds); a release keystore is a pre-sale task
+- `.github/workflows/release.yml` is desktop-first: on tag `v*` or manual dispatch it
+  builds Windows NSIS+MSI and macOS universal DMG, writes per-platform checksums, and runs
+  real-OS installer smoke tests (`scripts/ci-smoke-windows.ps1` installs both installers
+  silently, launches the app, verifies single-instance handoff, uninstalls and checks
+  removal; `scripts/ci-smoke-macos.sh` mounts the DMG, verifies bundle id/version/minimum
+  OS/icon and arm64+x86_64 arches, launches and checks single-instance). A publish job on
+  tags creates a draft GitHub release with renamed assets, `latest.json`, and combined
+  `SHA256SUMS.txt` (via `scripts/make-checksums.mjs`). Publishing the release triggers the
+  `update-feed` job, which verifies the tag matches `package.json` and force-pushes
+  `latest.json` to an orphan `update-feed` branch. `VITE_UPDATE_FEED_URL` defaults to the
+  raw.githubusercontent feed URL derived from the repo when not set.
+- Tagged builds fail if no Gumroad product ID/permalink is configured; manual dispatches
+  warn and build an ungated test artifact. Android/iOS packaging is deferred, so the
+  Android job was removed from `release.yml` (the Tauri Android scaffold remains for
+  later; a release keystore is still a pre-sale mobile task)
 - Build-time config in CI comes from repo Variables (or Secrets) with the same
-  `VITE_*` names as `.env.local`; jobs emit warnings when licensing vars are missing
+  `VITE_*` names as `.env.local`
 
 ## Desktop release prep
 
@@ -177,7 +187,17 @@ carried over.
 - Added `docs/DESKTOP_RELEASE_CHECKLIST.md` (local automated gates completed; manual
   Windows/macOS install/license/update/backup/tray/reminder checks pending real machines
   and Gumroad values) and `docs/START_HERE.md` (draft end-user install, SmartScreen/
-  Gatekeeper, license, backup, reminders, updates, privacy, uninstall guide).
+  Gatekeeper, license, backup, reminders, updates, privacy, uninstall guide), plus
+  `docs/GUMROAD_LISTING.md` (draft listing copy, screenshot order, publishing checklist).
+- Desktop implementation without local hardware (2026-12-31): added single-instance
+  handoff, macOS 11 minimum, Windows WebView2 embedded bootstrapper + per-user NSIS,
+  license-gated reminder delivery, desktop-only release workflow with CI smoke tests and
+  combined checksums, update feed publication on release-published, and auto-derived
+  update feed URL. Verified locally with lint/build/cargo and a debug Tauri binary run
+  under Xvfb on Linux (see checklist). CI smoke tests run on GitHub-hosted Windows/macOS
+  runners once the repo is pushed; physical-hardware GUI checks (SmartScreen/Gatekeeper
+  dialogs, notification toasts/tray clicks, native save dialog, real Gumroad key) remain
+  unverified because no local Windows/macOS machine is available.
 
 ## Reminders (local notifications)
 
@@ -219,18 +239,24 @@ carried over.
 
 - License flow verified against mocked Gumroad responses (Playwright); still needs one real
   purchase key against a real Gumroad product
-- Rust compiles locally on Linux (`cargo check` + `cargo build` dev with WebKitGTK 2.52);
-  the packaged runtime still needs a real run (first GitHub Actions build or `npm run tauri
-  dev`) to confirm CSP in the packaged webview, native backup save dialog, opener links,
-  icons, and notification/tray behavior on Windows/macOS. Verify Android SDK 37 / NDK 29 /
-  Gradle 9.9.2 are available to sdkmanager, and the macOS universal target path.
-- Android release signing: generate a keystore, store base64/alias/password in GitHub
-  Secrets, add `keystore.properties` + release signing config to the generated Gradle
-  project before selling (first APK is debug-signed)
+- Rust compiles locally on Linux (`cargo check` + `cargo build` dev with WebKitGTK 2.52).
+  Real Windows/macOS GUI behavior still needs a human/tester run on the CI artifacts:
+  SmartScreen/Gatekeeper dialogs, CSP in the packaged webview, native backup save dialog,
+  opener links, icons, notification toasts/tray/close-to-tray, and real Gumroad license
+  activation. The release workflow now includes Windows/macOS installer smoke tests on
+  GitHub-hosted runners (silent install, launch, single-instance, uninstall, DMG metadata/
+  universal arches); those cover packaging mechanics, not GUI interaction.
+- No local laptop/PC is available in this workspace, so physical-hardware checks cannot
+  be completed here; recruit a beta tester with a Windows (and ideally macOS) machine
+  before charging, or clearly label the release as early/beta.
+- Android/iOS packaging and native reminder scheduling are deferred until after desktop
+  launch; Android release signing (release keystore in GitHub Secrets + Gradle signing
+  config) is required before shipping mobile builds.
 - Change `com.quietledger.planner` to the final reverse-DNS identifier before first
-  public release; push repo to GitHub and add `VITE_*` repo Variables
+  public release if desired; push repo to GitHub and add Gumroad repo Variables
+  (`VITE_GUMROAD_PRODUCT_ID`/`VITE_GUMROAD_PRODUCT_PERMALINK`, `VITE_GUMROAD_PRODUCT_URL`).
 - Update feed notes in `latest.json` are a generic sentence for now; optionally feed
-  release notes from the tag/commit or edit them
-- Phone + laptop sync is deferred until there is budget for a sending domain/email service; external calendar sync (Google/Apple) is intentionally out of scope (the in-app Calendar is synced with Plan)
+  release notes from the tag/commit or edit them.
+- Phone + laptop sync is deferred until there is budget for a sending domain/email service; external calendar sync (Google/Apple) is intentionally out of scope (the in-app Calendar is synced with Plan).
 - Roll-over into future years (renaming "2027", dynamic year) still to do; also Start
-  Here PDF (unsigned install warnings) and Gumroad listing copy/screenshots
+  Here PDF (unsigned install warnings) and Gumroad listing copy/screenshots.
