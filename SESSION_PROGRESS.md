@@ -3,7 +3,61 @@
 ## Goal
 Sell "pay once, lifetime access, all platforms (Win/macOS/Android+iOS via App Store unlocked by same key), $29, roll-over into future years, public repo". Launch at $0 cost first (unsigned builds).
 
-## STATUS — LIFESTUDIO v0.1.0 LAUNCHED ON GITHUB + GUMROAD; REAL WINDOWS/macOS GUI & PACKAGED-APP GATES PENDING (2027-01-02)
+## STATUS — LIFESTUDIO v0.1.0 LAUNCHED; CLOUD-VM GUI QA IN PROGRESS (2027-01-02, ~18:12 UTC)
+
+### Cloud-VM GUI QA — in progress on free GitHub Actions hosted runners
+- Two genuine cloud VMs driven by a temporary control server (workflow on temporary branch
+  `cloud-vm-qa2`, commit `4e34bc2`, never merged to `main`; run
+  [53321918479](https://github.com/univrzz4789-stack/lifestudio/actions/runs/53321918479):
+  Windows job `165132422714` runner `GitHub Actions 1000000039` — Windows Server 2025
+  Datacenter, build 26100; macOS job `165132422422` runner `GitHub Actions 1000000040` —
+  macOS 15.8.3 build 24H241; display 1024×768; WebView2 158 preinstalled). This is a cloud
+  VM run, **not physical hardware**. Sessions expire ~21:35 UTC; local resume notes at
+  `/tmp/opencode/cloudvm/RESUME.md` (not committed).
+- **Windows (new VM, MSI install so far):** Edge downloaded the NSIS exe and MSI in the VM
+  with SmartScreen download warnings captured; hashes match the release (exe
+  `bd1093…0122b`, msi `e291d2…8eb2`). MSI installed (per-machine, HKLM), app `0.1.0`; first
+  launch showed the activation gate; empty submit no-op; invalid key rejected; real
+  test-purchase key activated and sample planner seeded. Settings → License showed Licensed
+  with masked key; **Check now** succeeded ("License checked. Everything is in order.");
+  **Check for updates** with the live feed reported "You're on the latest version." A custom
+  photo backdrop was selected through the native Open dialog and applied. Cloud VM had
+  Windows Do Not Disturb ON by default (turned off, recorded as VM default); **Send test**
+  then showed a visible Windows toast. One-time/one-day reminders created, "upcoming alerts
+  scheduled" count updated (1 → 60 after enabling an every-day reminder); minimized window
+  delivered a scheduled toast; closing the window hid it to the tray (process alive, no
+  window) while a scheduled toast still fired; tray overflow menu shows **Open LifeStudio** /
+  **Quit**; left-click on the tray icon reopened the window; a second launch kept a single
+  process (focus behavior to re-verify). Tray **Quit**, NSIS install/uninstall, backup
+  round-trip, offline checks, deactivate/locked-reminder, Gumroad link, uninstall/reinstall
+  persistence were **not yet run** when this note was saved.
+- **macOS (new VM):** Safari downloaded the DMG inside the VM (quarantine xattr present);
+  installed to /Applications; version `0.1.0`, bundle `com.lifestudio.app`, universal
+  `x86_64 arm64`. Gatekeeper block/first-launch bypass was captured on the earlier cloud-VM
+  run (see below). Real test key activated and sample planner seeded; window resized to
+  minimum `980×660` (default window is clipped by the VM's 1024×768 display). Notification
+  permission was Off initially in System Settings → Notifications, then enabled (the VM's
+  `NotificationCenter` LaunchAgent was disabled and had to be bootstrapped too); **Send
+  test** showed the in-app "Test sent…" line and macOS `usernoted` logs show the
+  notification was delivered (`shouldDeliver: true`, `.alert .lockScreen
+  .notificationCenter`, records 4 and 5), but no on-screen banner could be captured in
+  screenshots on the VM. Tray/close-to-tray, second-instance, offline, deactivate/
+  reactivate, Gumroad link, backup round-trip and uninstall/reinstall persistence were
+  **not yet run** on this VM when this note was saved.
+- Earlier cloud-VM run 53281055377 (same free-runner route, expired 15:10 UTC) already
+  verified on macOS: Safari DMG download + quarantine (`080f…952d`), Gatekeeper first-launch
+  flow, version/icon/bundle/min macOS 11/universal checks, invalid key
+  (`FAKE-KEY-TEST-0000`) rejection, real-key activation, Settings Check now + Check for
+  updates, native backup save (JSON verified without license key), valid import + malformed
+  JSON error, custom backdrop, `980×660` resize, OS notification permission Off→enabled,
+  Send test delivered (usernoted logs), scheduled reminder fired; and on Windows: Edge
+  SmartScreen download warnings, MSI install, app version, activation gate, invalid key
+  rejection, real-key activation and sample seed. Both VMs then expired before remaining
+  checks.
+- Still pending after QA: finalize checklist sections A–F with truthful Pass/Not-run notes,
+  delete temporary `cloud-vm-qa*` / `cloud-vm-info-*` branches and workflow, ask owner about
+  Gumroad Support inbox (fallback vs dedicated alias). Tag `v0.1.0`, release `v0.1.0`,
+  `update-feed` branch and `main` code remain untouched.
 
 ### Zero-cost follow-up checks (2027-01-02, latest work)
 - **Missing-Gumroad-variables guard exercised at runtime.** Temporary public throwaway repo

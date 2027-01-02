@@ -235,6 +235,28 @@ carried over.
   `tray-icon` feature on the `tauri` crate; `ReminderScheduler` also lives in Rust so the
   queue survives closing the window to the tray
 
+## Cloud-VM GUI QA in progress (2027-01-02 ~18:12 UTC)
+
+- Temporary GitHub Actions workflow on branch `cloud-vm-qa2` (commit `4e34bc2`, run
+  53321918479) starts two free hosted runners as interactive cloud VMs for the manual
+  Windows/macOS GUI gates. Cloud VMs, not physical hardware; 1024×768 display; jobs expire
+  ~21:35 UTC. No app code, tag, release or feed changed.
+- Windows (Server 2025 Datacenter 26100, WebView2 preinstalled): Edge download of exe/msi
+  with SmartScreen download warnings (hashes match release), MSI install, activation gate,
+  empty/invalid/real test key, sample seed, License Check now success, Check for updates
+  "You're on the latest version", custom photo backdrop, DND default On → off, Send test
+  toast visible, reminders scheduling/count/minimized toast/close-to-tray toast, tray
+  Open/left-click, second launch kept one process. Pending: tray Quit, NSIS install,
+  backup/import round-trip, offline/CSP, deactivate/locked reminders, Gumroad link,
+  uninstall/reinstall.
+- macOS (15.8.3 24H241, universal app): Safari DMG download with quarantine (earlier run
+  captured Gatekeeper flow), install, activation gate, real test key, sample seed, window
+  resized to 980×660; notification permission Off → enabled (VM NotificationCenter agent
+  had to be bootstrapped), Send test delivered per `usernoted` logs (no visible banner
+  captured on VM screenshots). Pending: tray/close-to-tray, second instance, offline,
+  deactivate/reactivate, Gumroad link, backup round-trip, uninstall/reinstall.
+- Local resume notes (not committed): `/tmp/opencode/cloudvm/RESUME.md`.
+
 ## Release status (2027-01-02)
 
 - LifeStudio v0.1.0 is live on GitHub
