@@ -7,7 +7,7 @@ name: Cloud VM GUI QA (temporary)
 on:
   push:
     branches:
-      - cloud-vm-qa
+      - cloud-vm-qa2
 
 permissions:
   contents: write
@@ -16,11 +16,11 @@ jobs:
   windows:
     name: Windows cloud VM
     runs-on: windows-latest
-    timeout-minutes: 55
+    timeout-minutes: 360
     steps:
       - name: Start Windows VNC desktop and tunnel
         shell: pwsh
-        timeout-minutes: 15
+        timeout-minutes: 330
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -56,6 +56,26 @@ jobs:
           $cipher = & node -e "const c=require('crypto'),fs=require('fs');const e=c.publicEncrypt({key:fs.readFileSync(process.argv[1]),padding:c.constants.RSA_PKCS1_OAEP_PADDING,oaepHash:'sha256'},Buffer.from(process.env.VNC_PASS));process.stdout.write(e.toString('base64'))" "$env:RUNNER_TEMP\vnc_pub.pem"
           $cipher = "$cipher".Trim()
           if (-not $cipher) { throw 'Failed to encrypt VNC password' }
+
+          $ctlToken = [guid]::NewGuid().ToString('N') + [guid]::NewGuid().ToString('N')
+          Write-Host "::add-mask::$ctlToken"
+          $env:CTL_TOKEN = $ctlToken
+          $env:CTL_PORT = '6090'
+          $ctlCipher = & node -e "const c=require('crypto'),fs=require('fs');const e=c.publicEncrypt({key:fs.readFileSync(process.argv[1]),padding:c.constants.RSA_PKCS1_OAEP_PADDING,oaepHash:'sha256'},Buffer.from(process.env.CTL_TOKEN));process.stdout.write(e.toString('base64'))" "$env:RUNNER_TEMP\vnc_pub.pem"
+          $ctlCipher = "$ctlCipher".Trim()
+          if (-not $ctlCipher) { throw 'Failed to encrypt control token' }
+          $ctlB64 = 'aW1wb3J0IGpzb24KaW1wb3J0IG9zCmltcG9ydCBzdWJwcm9jZXNzCmltcG9ydCB1cmxsaWIucGFyc2UKZnJvbSBodHRwLnNlcnZlciBpbXBvcnQgQmFzZUhUVFBSZXF1ZXN0SGFuZGxlciwgVGhyZWFkaW5nSFRUUFNlcnZlcgoKVE9LRU4gPSBvcy5lbnZpcm9uWydDVExfVE9LRU4nXQpQT1JUID0gaW50KG9zLmVudmlyb24uZ2V0KCdDVExfUE9SVCcsICc2MDkwJykpCgoKY2xhc3MgSChCYXNlSFRUUFJlcXVlc3RIYW5kbGVyKToKICAgIHByb3RvY29sX3ZlcnNpb24gPSAnSFRUUC8xLjEnCgogICAgZGVmIGxvZ19tZXNzYWdlKHNlbGYsICphKToKICAgICAgICBwYXNzCgogICAgZGVmIF9hdXRoKHNlbGYpOgogICAgICAgIHJldHVybiBzZWxmLmhlYWRlcnMuZ2V0KCdYLVRva2VuJykgPT0gVE9LRU4KCiAgICBkZWYgX3NlbmQoc2VsZiwgY29kZSwgYm9keSwgY3R5cGU9J2FwcGxpY2F0aW9uL2pzb24nKToKICAgICAgICBpZiBpc2luc3RhbmNlKGJvZHksIHN0cik6CiAgICAgICAgICAgIGJvZHkgPSBib2R5LmVuY29kZSgndXRmLTgnLCAncmVwbGFjZScpCiAgICAgICAgc2VsZi5zZW5kX3Jlc3BvbnNlKGNvZGUpCiAgICAgICAgc2VsZi5zZW5kX2hlYWRlcignQ29udGVudC1UeXBlJywgY3R5cGUpCiAgICAgICAgc2VsZi5zZW5kX2hlYWRlcignQ29udGVudC1MZW5ndGgnLCBzdHIobGVuKGJvZHkpKSkKICAgICAgICBzZWxmLmVuZF9oZWFkZXJzKCkKICAgICAgICBzZWxmLndmaWxlLndyaXRlKGJvZHkpCgogICAgZGVmIGRvX0dFVChzZWxmKToKICAgICAgICB1ID0gdXJsbGliLnBhcnNlLnVybHBhcnNlKHNlbGYucGF0aCkKICAgICAgICBpZiBub3Qgc2VsZi5fYXV0aCgpOgogICAgICAgICAgICByZXR1cm4gc2VsZi5fc2VuZCg0MDMsIGpzb24uZHVtcHMoeydlcnJvcic6ICdmb3JiaWRkZW4nfSkpCiAgICAgICAgaWYgdS5wYXRoID09ICcvcGluZyc6CiAgICAgICAgICAgIHJldHVybiBzZWxmLl9zZW5kKDIwMCwganNvbi5kdW1wcyh7J29rJzogVHJ1ZX0pKQogICAgICAgIGlmIHUucGF0aCA9PSAnL2ZpbGUnOgogICAgICAgICAgICBxID0gdXJsbGliLnBhcnNlLnBhcnNlX3FzKHUucXVlcnkpCiAgICAgICAgICAgIHAgPSBxLmdldCgncGF0aCcsIFsnJ10pWzBdCiAgICAgICAgICAgIGlmIG5vdCBwIG9yIG5vdCBvcy5wYXRoLmlzZmlsZShwKToKICAgICAgICAgICAgICAgIHJldHVybiBzZWxmLl9zZW5kKDQwNCwganNvbi5kdW1wcyh7J2Vycm9yJzogJ25vdCBmb3VuZCd9KSkKICAgICAgICAgICAgd2l0aCBvcGVuKHAsICdyYicpIGFzIGY6CiAgICAgICAgICAgICAgICBkYXRhID0gZi5yZWFkKCkKICAgICAgICAgICAgcmV0dXJuIHNlbGYuX3NlbmQoMjAwLCBkYXRhLCAnYXBwbGljYXRpb24vb2N0ZXQtc3RyZWFtJykKICAgICAgICByZXR1cm4gc2VsZi5fc2VuZCg0MDQsIGpzb24uZHVtcHMoeydlcnJvcic6ICd1bmtub3duJ30pKQoKICAgIGRlZiBkb19QT1NUKHNlbGYpOgogICAgICAgIGlmIG5vdCBzZWxmLl9hdXRoKCk6CiAgICAgICAgICAgIHJldHVybiBzZWxmLl9zZW5kKDQwMywganNvbi5kdW1wcyh7J2Vycm9yJzogJ2ZvcmJpZGRlbid9KSkKICAgICAgICBuID0gaW50KHNlbGYuaGVhZGVycy5nZXQoJ0NvbnRlbnQtTGVuZ3RoJywgJzAnKSBvciAwKQogICAgICAgIGlmIG4gPiAyMCAqIDEwMjQgKiAxMDI0OgogICAgICAgICAgICByZXR1cm4gc2VsZi5fc2VuZCg0MTMsIGpzb24uZHVtcHMoeydlcnJvcic6ICd0b28gbGFyZ2UnfSkpCiAgICAgICAgYm9keSA9IHNlbGYucmZpbGUucmVhZChuKSBpZiBuIGVsc2UgYicnCiAgICAgICAgdSA9IHVybGxpYi5wYXJzZS51cmxwYXJzZShzZWxmLnBhdGgpCiAgICAgICAgaWYgdS5wYXRoID09ICcvcHV0JzoKICAgICAgICAgICAgcSA9IHVybGxpYi5wYXJzZS5wYXJzZV9xcyh1LnF1ZXJ5KQogICAgICAgICAgICBwID0gcS5nZXQoJ3BhdGgnLCBbJyddKVswXQogICAgICAgICAgICBpZiBub3QgcDoKICAgICAgICAgICAgICAgIHJldHVybiBzZWxmLl9zZW5kKDQwMCwganNvbi5kdW1wcyh7J2Vycm9yJzogJ21pc3NpbmcgcGF0aCd9KSkKICAgICAgICAgICAgb3MubWFrZWRpcnMob3MucGF0aC5kaXJuYW1lKHApLCBleGlzdF9vaz1UcnVlKQogICAgICAgICAgICB3aXRoIG9wZW4ocCwgJ3diJykgYXMgZjoKICAgICAgICAgICAgICAgIGYud3JpdGUoYm9keSkKICAgICAgICAgICAgcmV0dXJuIHNlbGYuX3NlbmQoMjAwLCBqc29uLmR1bXBzKHsnb2snOiBUcnVlLCAnYnl0ZXMnOiBsZW4oYm9keSl9KSkKICAgICAgICBpZiB1LnBhdGggPT0gJy9ydW4nOgogICAgICAgICAgICB0cnk6CiAgICAgICAgICAgICAgICByZXEgPSBqc29uLmxvYWRzKGJvZHkuZGVjb2RlKCd1dGYtOCcpKQogICAgICAgICAgICBleGNlcHQgRXhjZXB0aW9uIGFzIGU6CiAgICAgICAgICAgICAgICByZXR1cm4gc2VsZi5fc2VuZCg0MDAsIGpzb24uZHVtcHMoeydlcnJvcic6IHN0cihlKX0pKQogICAgICAgICAgICBjbWQgPSByZXEuZ2V0KCdjbWQnLCAnJykKICAgICAgICAgICAgdGltZW91dCA9IGZsb2F0KHJlcS5nZXQoJ3RpbWVvdXQnLCAxMjApKQogICAgICAgICAgICBzaGVsbF9tb2RlID0gcmVxLmdldCgnc2hlbGwnKSBvciAnYXV0bycKICAgICAgICAgICAgdHJ5OgogICAgICAgICAgICAgICAgaWYgc2hlbGxfbW9kZSA9PSAncG93ZXJzaGVsbCc6CiAgICAgICAgICAgICAgICAgICAgcCA9IHN1YnByb2Nlc3MucnVuKAogICAgICAgICAgICAgICAgICAgICAgICBbJ3Bvd2Vyc2hlbGwnLCAnLU5vUHJvZmlsZScsICctTm9uSW50ZXJhY3RpdmUnLCAnLUV4ZWN1dGlvblBvbGljeScsICdCeXBhc3MnLCAnLUNvbW1hbmQnLCBjbWRdLAogICAgICAgICAgICAgICAgICAgICAgICBjYXB0dXJlX291dHB1dD1UcnVlLCB0aW1lb3V0PXRpbWVvdXQsIGN3ZD1yZXEuZ2V0KCdjd2QnKSBvciBOb25lKQogICAgICAgICAgICAgICAgZWxzZToKICAgICAgICAgICAgICAgICAgICBwID0gc3VicHJvY2Vzcy5ydW4oY21kLCBzaGVsbD1UcnVlLCBjYXB0dXJlX291dHB1dD1UcnVlLCB0aW1lb3V0PXRpbWVvdXQsCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIGN3ZD1yZXEuZ2V0KCdjd2QnKSBvciBOb25lKQogICAgICAgICAgICAgICAgb3V0ID0gcC5zdGRvdXQuZGVjb2RlKCd1dGYtOCcsICdyZXBsYWNlJykKICAgICAgICAgICAgICAgIGVyciA9IHAuc3RkZXJyLmRlY29kZSgndXRmLTgnLCAncmVwbGFjZScpCiAgICAgICAgICAgICAgICByZXMgPSB7J2NvZGUnOiBwLnJldHVybmNvZGUsICdzdGRvdXQnOiBvdXQsICdzdGRlcnInOiBlcnJ9CiAgICAgICAgICAgIGV4Y2VwdCBzdWJwcm9jZXNzLlRpbWVvdXRFeHBpcmVkIGFzIGU6CiAgICAgICAgICAgICAgICByZXMgPSB7J2NvZGUnOiAtMSwKICAgICAgICAgICAgICAgICAgICAgICAnc3Rkb3V0JzogKGUuc3Rkb3V0IG9yIGInJykuZGVjb2RlKCd1dGYtOCcsICdyZXBsYWNlJyksCiAgICAgICAgICAgICAgICAgICAgICAgJ3N0ZGVycic6IChlLnN0ZGVyciBvciBiJycpLmRlY29kZSgndXRmLTgnLCAncmVwbGFjZScpICsgJ1xuVElNRU9VVCd9CiAgICAgICAgICAgIHJldHVybiBzZWxmLl9zZW5kKDIwMCwganNvbi5kdW1wcyhyZXMpKQogICAgICAgIHJldHVybiBzZWxmLl9zZW5kKDQwNCwganNvbi5kdW1wcyh7J2Vycm9yJzogJ3Vua25vd24nfSkpCgoKaWYgX19uYW1lX18gPT0gJ19fbWFpbl9fJzoKICAgIHNydiA9IFRocmVhZGluZ0hUVFBTZXJ2ZXIoKCcxMjcuMC4wLjEnLCBQT1JUKSwgSCkKICAgIHNydi5zZXJ2ZV9mb3JldmVyKCkK'
+          [IO.File]::WriteAllBytes("$env:RUNNER_TEMP\ctl.py", [Convert]::FromBase64String($ctlB64))
+          Start-Process -FilePath 'python' -ArgumentList @("$env:RUNNER_TEMP\ctl.py") -WindowStyle Hidden -RedirectStandardOutput "$env:RUNNER_TEMP\ctl.out" -RedirectStandardError "$env:RUNNER_TEMP\ctl.err"
+          $ctlOk = $false
+          for ($i = 0; $i -lt 20; $i++) {
+            try {
+              $p = Invoke-RestMethod -Uri 'http://127.0.0.1:6090/ping' -Headers @{'X-Token' = $ctlToken} -TimeoutSec 2
+              if ($p.ok) { $ctlOk = $true; break }
+            } catch {}
+            Start-Sleep -Seconds 1
+          }
+          if (-not $ctlOk) { throw 'Control server did not start' }
 
           # Install TightVNC via Chocolatey if not already present.
           $tvn = 'C:\Program Files\TightVNC\tvnserver.exe'
@@ -152,6 +172,25 @@ jobs:
           $novncUrl = "$tunnelUrl/vnc.html?autoconnect=true&resize=remote"
           Write-Host "TUNNEL_READY $novncUrl"
 
+          Start-Process -FilePath "$env:RUNNER_TEMP\cloudflared.exe" -ArgumentList @('tunnel', '--url', 'http://127.0.0.1:6090', '--no-autoupdate') -WindowStyle Hidden -RedirectStandardOutput "$env:RUNNER_TEMP\cfctl.out" -RedirectStandardError "$env:RUNNER_TEMP\cfctl.err"
+          $ctlUrl = ''
+          for ($i = 0; $i -lt 90; $i++) {
+            $log = ''
+            if (Test-Path "$env:RUNNER_TEMP\cfctl.err") { $log += (Get-Content "$env:RUNNER_TEMP\cfctl.err" -Raw -ErrorAction SilentlyContinue) }
+            if (Test-Path "$env:RUNNER_TEMP\cfctl.out") { $log += (Get-Content "$env:RUNNER_TEMP\cfctl.out" -Raw -ErrorAction SilentlyContinue) }
+            $found = [regex]::Matches($log, 'https://[a-z0-9-]+\.trycloudflare\.com')
+            foreach ($m in $found) {
+              if ($m.Value -notmatch '://api\.') { $ctlUrl = $m.Value }
+            }
+            if ($ctlUrl) { break }
+            Start-Sleep -Seconds 1
+          }
+          if (-not $ctlUrl) {
+            Get-Content "$env:RUNNER_TEMP\cfctl.err" -ErrorAction SilentlyContinue
+            throw 'cloudflared did not produce a control tunnel URL'
+          }
+          Write-Host "CONTROL_READY $ctlUrl"
+
           # Publish connection info on a temporary branch.
           $info = [ordered]@{
             provider = 'GitHub Actions hosted runner'
@@ -164,6 +203,8 @@ jobs:
             url = $novncUrl
             vnc_user = ''
             vnc_pass_cipher = $cipher
+            control_url = $ctlUrl
+            control_token_cipher = $ctlCipher
             created = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')
           }
           $infoDir = "$env:RUNNER_TEMP\info"
@@ -184,7 +225,7 @@ jobs:
           Start-Process 'msedge.exe' 'https://github.com/univrzz4789-stack/lifestudio/releases/tag/v0.1.0' -ErrorAction SilentlyContinue
 
           Write-Host "Windows VNC is ready at $novncUrl"
-          for ($i = 0; $i -lt 95; $i++) {
+          for ($i = 0; $i -lt 630; $i++) {
             Start-Sleep -Seconds 30
             Write-Host "alive $i $(Get-Date -Format o)"
           }
@@ -192,11 +233,11 @@ jobs:
   macos:
     name: macOS cloud VM
     runs-on: macos-15
-    timeout-minutes: 60
+    timeout-minutes: 360
     steps:
       - name: Start macOS VNC desktop and tunnel
         shell: bash
-        timeout-minutes: 15
+        timeout-minutes: 330
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -250,6 +291,20 @@ jobs:
           export VNC_PASS
           CIPHER=$(node -e "const c=require('crypto'),fs=require('fs');const e=c.publicEncrypt({key:fs.readFileSync(process.argv[1]),padding:c.constants.RSA_PKCS1_OAEP_PADDING,oaepHash:'sha256'},Buffer.from(process.env.VNC_PASS));process.stdout.write(e.toString('base64'))" "$RUNNER_TEMP/vnc_pub.pem")
 
+          CTL_TOKEN=$(openssl rand -hex 24)
+          echo "::add-mask::$CTL_TOKEN"
+          export CTL_TOKEN
+          export CTL_PORT=6090
+          CTL_CIPHER=$(node -e "const c=require('crypto'),fs=require('fs');const e=c.publicEncrypt({key:fs.readFileSync(process.argv[1]),padding:c.constants.RSA_PKCS1_OAEP_PADDING,oaepHash:'sha256'},Buffer.from(process.env.CTL_TOKEN));process.stdout.write(e.toString('base64'))" "$RUNNER_TEMP/vnc_pub.pem")
+          echo 'aW1wb3J0IGpzb24KaW1wb3J0IG9zCmltcG9ydCBzdWJwcm9jZXNzCmltcG9ydCB1cmxsaWIucGFyc2UKZnJvbSBodHRwLnNlcnZlciBpbXBvcnQgQmFzZUhUVFBSZXF1ZXN0SGFuZGxlciwgVGhyZWFkaW5nSFRUUFNlcnZlcgoKVE9LRU4gPSBvcy5lbnZpcm9uWydDVExfVE9LRU4nXQpQT1JUID0gaW50KG9zLmVudmlyb24uZ2V0KCdDVExfUE9SVCcsICc2MDkwJykpCgoKY2xhc3MgSChCYXNlSFRUUFJlcXVlc3RIYW5kbGVyKToKICAgIHByb3RvY29sX3ZlcnNpb24gPSAnSFRUUC8xLjEnCgogICAgZGVmIGxvZ19tZXNzYWdlKHNlbGYsICphKToKICAgICAgICBwYXNzCgogICAgZGVmIF9hdXRoKHNlbGYpOgogICAgICAgIHJldHVybiBzZWxmLmhlYWRlcnMuZ2V0KCdYLVRva2VuJykgPT0gVE9LRU4KCiAgICBkZWYgX3NlbmQoc2VsZiwgY29kZSwgYm9keSwgY3R5cGU9J2FwcGxpY2F0aW9uL2pzb24nKToKICAgICAgICBpZiBpc2luc3RhbmNlKGJvZHksIHN0cik6CiAgICAgICAgICAgIGJvZHkgPSBib2R5LmVuY29kZSgndXRmLTgnLCAncmVwbGFjZScpCiAgICAgICAgc2VsZi5zZW5kX3Jlc3BvbnNlKGNvZGUpCiAgICAgICAgc2VsZi5zZW5kX2hlYWRlcignQ29udGVudC1UeXBlJywgY3R5cGUpCiAgICAgICAgc2VsZi5zZW5kX2hlYWRlcignQ29udGVudC1MZW5ndGgnLCBzdHIobGVuKGJvZHkpKSkKICAgICAgICBzZWxmLmVuZF9oZWFkZXJzKCkKICAgICAgICBzZWxmLndmaWxlLndyaXRlKGJvZHkpCgogICAgZGVmIGRvX0dFVChzZWxmKToKICAgICAgICB1ID0gdXJsbGliLnBhcnNlLnVybHBhcnNlKHNlbGYucGF0aCkKICAgICAgICBpZiBub3Qgc2VsZi5fYXV0aCgpOgogICAgICAgICAgICByZXR1cm4gc2VsZi5fc2VuZCg0MDMsIGpzb24uZHVtcHMoeydlcnJvcic6ICdmb3JiaWRkZW4nfSkpCiAgICAgICAgaWYgdS5wYXRoID09ICcvcGluZyc6CiAgICAgICAgICAgIHJldHVybiBzZWxmLl9zZW5kKDIwMCwganNvbi5kdW1wcyh7J29rJzogVHJ1ZX0pKQogICAgICAgIGlmIHUucGF0aCA9PSAnL2ZpbGUnOgogICAgICAgICAgICBxID0gdXJsbGliLnBhcnNlLnBhcnNlX3FzKHUucXVlcnkpCiAgICAgICAgICAgIHAgPSBxLmdldCgncGF0aCcsIFsnJ10pWzBdCiAgICAgICAgICAgIGlmIG5vdCBwIG9yIG5vdCBvcy5wYXRoLmlzZmlsZShwKToKICAgICAgICAgICAgICAgIHJldHVybiBzZWxmLl9zZW5kKDQwNCwganNvbi5kdW1wcyh7J2Vycm9yJzogJ25vdCBmb3VuZCd9KSkKICAgICAgICAgICAgd2l0aCBvcGVuKHAsICdyYicpIGFzIGY6CiAgICAgICAgICAgICAgICBkYXRhID0gZi5yZWFkKCkKICAgICAgICAgICAgcmV0dXJuIHNlbGYuX3NlbmQoMjAwLCBkYXRhLCAnYXBwbGljYXRpb24vb2N0ZXQtc3RyZWFtJykKICAgICAgICByZXR1cm4gc2VsZi5fc2VuZCg0MDQsIGpzb24uZHVtcHMoeydlcnJvcic6ICd1bmtub3duJ30pKQoKICAgIGRlZiBkb19QT1NUKHNlbGYpOgogICAgICAgIGlmIG5vdCBzZWxmLl9hdXRoKCk6CiAgICAgICAgICAgIHJldHVybiBzZWxmLl9zZW5kKDQwMywganNvbi5kdW1wcyh7J2Vycm9yJzogJ2ZvcmJpZGRlbid9KSkKICAgICAgICBuID0gaW50KHNlbGYuaGVhZGVycy5nZXQoJ0NvbnRlbnQtTGVuZ3RoJywgJzAnKSBvciAwKQogICAgICAgIGlmIG4gPiAyMCAqIDEwMjQgKiAxMDI0OgogICAgICAgICAgICByZXR1cm4gc2VsZi5fc2VuZCg0MTMsIGpzb24uZHVtcHMoeydlcnJvcic6ICd0b28gbGFyZ2UnfSkpCiAgICAgICAgYm9keSA9IHNlbGYucmZpbGUucmVhZChuKSBpZiBuIGVsc2UgYicnCiAgICAgICAgdSA9IHVybGxpYi5wYXJzZS51cmxwYXJzZShzZWxmLnBhdGgpCiAgICAgICAgaWYgdS5wYXRoID09ICcvcHV0JzoKICAgICAgICAgICAgcSA9IHVybGxpYi5wYXJzZS5wYXJzZV9xcyh1LnF1ZXJ5KQogICAgICAgICAgICBwID0gcS5nZXQoJ3BhdGgnLCBbJyddKVswXQogICAgICAgICAgICBpZiBub3QgcDoKICAgICAgICAgICAgICAgIHJldHVybiBzZWxmLl9zZW5kKDQwMCwganNvbi5kdW1wcyh7J2Vycm9yJzogJ21pc3NpbmcgcGF0aCd9KSkKICAgICAgICAgICAgb3MubWFrZWRpcnMob3MucGF0aC5kaXJuYW1lKHApLCBleGlzdF9vaz1UcnVlKQogICAgICAgICAgICB3aXRoIG9wZW4ocCwgJ3diJykgYXMgZjoKICAgICAgICAgICAgICAgIGYud3JpdGUoYm9keSkKICAgICAgICAgICAgcmV0dXJuIHNlbGYuX3NlbmQoMjAwLCBqc29uLmR1bXBzKHsnb2snOiBUcnVlLCAnYnl0ZXMnOiBsZW4oYm9keSl9KSkKICAgICAgICBpZiB1LnBhdGggPT0gJy9ydW4nOgogICAgICAgICAgICB0cnk6CiAgICAgICAgICAgICAgICByZXEgPSBqc29uLmxvYWRzKGJvZHkuZGVjb2RlKCd1dGYtOCcpKQogICAgICAgICAgICBleGNlcHQgRXhjZXB0aW9uIGFzIGU6CiAgICAgICAgICAgICAgICByZXR1cm4gc2VsZi5fc2VuZCg0MDAsIGpzb24uZHVtcHMoeydlcnJvcic6IHN0cihlKX0pKQogICAgICAgICAgICBjbWQgPSByZXEuZ2V0KCdjbWQnLCAnJykKICAgICAgICAgICAgdGltZW91dCA9IGZsb2F0KHJlcS5nZXQoJ3RpbWVvdXQnLCAxMjApKQogICAgICAgICAgICBzaGVsbF9tb2RlID0gcmVxLmdldCgnc2hlbGwnKSBvciAnYXV0bycKICAgICAgICAgICAgdHJ5OgogICAgICAgICAgICAgICAgaWYgc2hlbGxfbW9kZSA9PSAncG93ZXJzaGVsbCc6CiAgICAgICAgICAgICAgICAgICAgcCA9IHN1YnByb2Nlc3MucnVuKAogICAgICAgICAgICAgICAgICAgICAgICBbJ3Bvd2Vyc2hlbGwnLCAnLU5vUHJvZmlsZScsICctTm9uSW50ZXJhY3RpdmUnLCAnLUV4ZWN1dGlvblBvbGljeScsICdCeXBhc3MnLCAnLUNvbW1hbmQnLCBjbWRdLAogICAgICAgICAgICAgICAgICAgICAgICBjYXB0dXJlX291dHB1dD1UcnVlLCB0aW1lb3V0PXRpbWVvdXQsIGN3ZD1yZXEuZ2V0KCdjd2QnKSBvciBOb25lKQogICAgICAgICAgICAgICAgZWxzZToKICAgICAgICAgICAgICAgICAgICBwID0gc3VicHJvY2Vzcy5ydW4oY21kLCBzaGVsbD1UcnVlLCBjYXB0dXJlX291dHB1dD1UcnVlLCB0aW1lb3V0PXRpbWVvdXQsCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIGN3ZD1yZXEuZ2V0KCdjd2QnKSBvciBOb25lKQogICAgICAgICAgICAgICAgb3V0ID0gcC5zdGRvdXQuZGVjb2RlKCd1dGYtOCcsICdyZXBsYWNlJykKICAgICAgICAgICAgICAgIGVyciA9IHAuc3RkZXJyLmRlY29kZSgndXRmLTgnLCAncmVwbGFjZScpCiAgICAgICAgICAgICAgICByZXMgPSB7J2NvZGUnOiBwLnJldHVybmNvZGUsICdzdGRvdXQnOiBvdXQsICdzdGRlcnInOiBlcnJ9CiAgICAgICAgICAgIGV4Y2VwdCBzdWJwcm9jZXNzLlRpbWVvdXRFeHBpcmVkIGFzIGU6CiAgICAgICAgICAgICAgICByZXMgPSB7J2NvZGUnOiAtMSwKICAgICAgICAgICAgICAgICAgICAgICAnc3Rkb3V0JzogKGUuc3Rkb3V0IG9yIGInJykuZGVjb2RlKCd1dGYtOCcsICdyZXBsYWNlJyksCiAgICAgICAgICAgICAgICAgICAgICAgJ3N0ZGVycic6IChlLnN0ZGVyciBvciBiJycpLmRlY29kZSgndXRmLTgnLCAncmVwbGFjZScpICsgJ1xuVElNRU9VVCd9CiAgICAgICAgICAgIHJldHVybiBzZWxmLl9zZW5kKDIwMCwganNvbi5kdW1wcyhyZXMpKQogICAgICAgIHJldHVybiBzZWxmLl9zZW5kKDQwNCwganNvbi5kdW1wcyh7J2Vycm9yJzogJ3Vua25vd24nfSkpCgoKaWYgX19uYW1lX18gPT0gJ19fbWFpbl9fJzoKICAgIHNydiA9IFRocmVhZGluZ0hUVFBTZXJ2ZXIoKCcxMjcuMC4wLjEnLCBQT1JUKSwgSCkKICAgIHNydi5zZXJ2ZV9mb3JldmVyKCkK' | base64 -D > "$RUNNER_TEMP/ctl.py"
+          nohup python3 "$RUNNER_TEMP/ctl.py" > "$RUNNER_TEMP/ctl.log" 2>&1 &
+          ctl_ok=0
+          for i in $(seq 1 20); do
+            if curl -fsS -H "X-Token: $CTL_TOKEN" http://127.0.0.1:6090/ping >/dev/null; then ctl_ok=1; break; fi
+            sleep 1
+          done
+          [ "$ctl_ok" = "1" ] || { cat "$RUNNER_TEMP/ctl.log" >&2; exit 1; }
+
           # Grant Screen Sharing screen capture and event posting.
           for service in kTCCServiceScreenCapture kTCCServicePostEvent; do
             sudo sqlite3 "$TCC_DB" "INSERT OR REPLACE INTO access
@@ -259,11 +314,11 @@ jobs:
           sudo killall tccd || true
 
           # Switch Remote Management off after 45 minutes regardless.
-          sudo nohup /bin/bash -c 'sleep 2700; "$1" -deactivate -configure -access -off' _ "$KICKSTART" >/dev/null 2>&1 &
+          sudo nohup /bin/bash -c 'sleep 19000; "$1" -deactivate -configure -access -off' _ "$KICKSTART" >/dev/null 2>&1 &
           disown || true
 
           sudo "$KICKSTART" -activate -configure -access -on -users "$USERNAME" -privs -all -restart -agent
-          nohup caffeinate -d -i -u -t 3300 >/dev/null 2>&1 &
+          nohup caffeinate -d -i -u -t 19000 >/dev/null 2>&1 &
           disown || true
 
           for i in $(seq 1 45); do
@@ -303,8 +358,18 @@ jobs:
           novnc_url="$tunnel_url/vnc.html?autoconnect=true&resize=remote"
           echo "TUNNEL_READY $novnc_url"
 
+          nohup "$RUNNER_TEMP/cloudflared" tunnel --url http://127.0.0.1:6090 --no-autoupdate > "$RUNNER_TEMP/cf-ctl.log" 2>&1 &
+          ctl_url=""
+          for i in $(seq 1 90); do
+            ctl_url=$(grep -Eo 'https://[A-Za-z0-9-]+\.trycloudflare\.com' "$RUNNER_TEMP/cf-ctl.log" | grep -v '://api\.' | tail -n 1 || true)
+            if [ -n "$ctl_url" ]; then break; fi
+            sleep 1
+          done
+          if [ -z "$ctl_url" ]; then cat "$RUNNER_TEMP/cf-ctl.log" >&2; exit 1; fi
+          echo "CONTROL_READY $ctl_url"
+
           # Publish connection info on a temporary branch.
-          INFO_URL="$novnc_url" INFO_USER="$USERNAME" INFO_CIPHER="$CIPHER" INFO_PATH="$RUNNER_TEMP/info.json" python3 - <<'PY'
+          INFO_URL="$novnc_url" INFO_USER="$USERNAME" INFO_CIPHER="$CIPHER" INFO_CTL_URL="$ctl_url" INFO_CTL_CIPHER="$CTL_CIPHER" INFO_PATH="$RUNNER_TEMP/info.json" python3 - <<'PY'
           import datetime, json, os, platform
           info = {
               'provider': 'GitHub Actions hosted runner',
@@ -314,6 +379,8 @@ jobs:
               'url': os.environ['INFO_URL'],
               'vnc_user': os.environ['INFO_USER'],
               'vnc_pass_cipher': os.environ['INFO_CIPHER'],
+              'control_url': os.environ['INFO_CTL_URL'],
+              'control_token_cipher': os.environ['INFO_CTL_CIPHER'],
               'created': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
           }
           with open(os.environ['INFO_PATH'], 'w') as f:
@@ -334,7 +401,7 @@ jobs:
 
           open -a Safari 'https://github.com/univrzz4789-stack/lifestudio/releases/tag/v0.1.0' || true
           echo "macOS VNC is ready at $novnc_url"
-          for i in $(seq 1 95); do
+          for i in $(seq 1 630); do
             sleep 30
             echo "alive $i $(date -u +%FT%TZ)"
           done
