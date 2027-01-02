@@ -502,13 +502,22 @@ Sell "pay once, lifetime access, all platforms (Win/macOS/Android+iOS via App St
 - `/tmp/opencode/qa/phase1.mjs` — extended QA (not in repo); `/tmp/opencode/qa/debug-reminders.mjs` — scratch debug (not needed).
 
 ## Next moves (in order)
-1. Get a physical Windows/macOS tester to complete the manual gates in
+1. Get a real Windows/macOS tester (physical hardware or a genuine cloud VM; record the
+   actual environment) to complete the manual gates in `docs/TESTER_PACKET.md` /
    `docs/DESKTOP_RELEASE_CHECKLIST.md` against the released `v0.1.0` installers
    (https://github.com/univrzz4789-stack/lifestudio/releases/tag/v0.1.0) and a real
    Gumroad purchase key; record pass/fail in the sign-off section.
-2. Fix any issues found and ship a patch release through the same tag → CI → draft
+2. Obtain one real Gumroad test-purchase license key (logged-in creator test purchase or
+   100%-off fallback — never the owner's own card), then run
+   `scripts/verify-live-license.mjs` with `LIFESTUDIO_LICENSE_KEY` on a configured preview
+   and complete the packaged-app license gate.
+3. Owner: check the Gumroad Settings → Support inbox directly (the API exposes no
+   `support_email` field; Help article 352 says a blank field falls back to the account
+   login email, which exists). Set a dedicated alias if preferred; the public wording
+   stays the generic receipt-reply text and claims no dedicated inbox/SLA.
+4. Fix any issues found and ship a patch release through the same tag → CI → draft
    release → publish → `update-feed` workflow.
-3. After desktop launch stabilizes: mobile packaging/native reminders (Android release
+5. After desktop launch stabilizes: mobile packaging/native reminders (Android release
    keystore required), dynamic year rollover, and any deferred sync work. Consider bumping
    deprecated Node-20 GitHub Action majors in `release.yml`.
 
