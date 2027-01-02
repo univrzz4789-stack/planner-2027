@@ -1,0 +1,12 @@
+{
+  "provider": "GitHub Actions hosted runner",
+  "os": "macOS 15.8.3",
+  "arch": "arm64",
+  "runner": "GitHub Actions 1000000040",
+  "url": "https://tough-kirk-guide-clerk.trycloudflare.com/vnc.html?autoconnect=true&resize=remote",
+  "vnc_user": "runner",
+  "vnc_pass_cipher": "B8jsarS1Raji3aasg3sUA+s5p0SMdpYYntjJ4cObkAXJPwEwmvjeGYvDELkebLa4948oXv6aRf8BXvkmEr/1NiIi1rKEnSMTOest/bi3wwn3whn/Cu1NRJIpFda9wy+dtcpf3FcpdL/z5lkrCvBnjH1QI+uyzwXMMjbGbNUhesD/xt3X7xxuw4sWEcYym7W6S9pmT+XowVR397jfaFUuxm8M+Z3fVpd5yU+bZngpjF24W/tJTIMa/qy8JNDg1no145/JdMeEQU3JYG6rxFSytdHvJSdAN0rW9/wHvsXJaDpsjDoXs+zjNr+DY0KW5s2ZXGCLetIyhsvaYiJDVjg82A==",
+  "control_url": "https://midnight-analog-iso-states.trycloudflare.com",
+  "control_token_cipher": "j+Xq0j39o74v/7G0oAL0KYyodDc+PbXvmqkkYZ91HN7dO/ULJ/lFdShFc9FqaqUpsi2kKz9fg4NbXjykp+XEicRSYm5RGakcBT428Kn9UATjqZIrFgPYs4e4uQke1mSTQW3Ps9+WioyRdtHqAjmotakm4mioI67TxgoVcnNSOV913ztRfwRe2BO/oh13Q0F5kPz4mbAsIYxqtJej4UTUTxCYLC8gu4/A8NXNEMxgr8HlnfO2Np8Kfqv46ZggWleIv203l9oOdXe2MXBlRfNL/H9tH2+92rv3QThN/QeA+vgSSDJVS91g6v4SIHDDbyVViV22LgEFlCiBcI8oT/trpg==",
+  "created": "2027-01-02T16:10:36Z"
+}
