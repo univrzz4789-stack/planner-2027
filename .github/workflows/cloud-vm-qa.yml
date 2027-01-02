@@ -72,7 +72,8 @@ jobs:
             }
             return [byte]$r
           }
-          $keyBytes = [byte[]](23,82,107,6,35,78,88,7 | ForEach-Object { Reverse-Bits $_ })
+          $rawKey = 23,82,107,6,35,78,88,7
+          $keyBytes = [byte[]]($rawKey | ForEach-Object { Reverse-Bits $_ })
           $des = [System.Security.Cryptography.DES]::Create()
           $des.Mode = [System.Security.Cryptography.CipherMode]::ECB
           $des.Padding = [System.Security.Cryptography.PaddingMode]::None
@@ -102,7 +103,7 @@ jobs:
           Start-Service -Name tvnserver
           $listening = $false
           for ($i = 0; $i -lt 30; $i++) {
-            if (Test-NetConnection 127.0.0.1 -Port 5900 -WarningAction SilentlyContinue).TcpTestSucceeded {
+            if ((Test-NetConnection 127.0.0.1 -Port 5900 -WarningAction SilentlyContinue).TcpTestSucceeded) {
               $listening = $true; break
             }
             Start-Sleep -Seconds 2
@@ -137,8 +138,8 @@ jobs:
             $log = ''
             if (Test-Path "$env:RUNNER_TEMP\cf.err") { $log += (Get-Content "$env:RUNNER_TEMP\cf.err" -Raw -ErrorAction SilentlyContinue) }
             if (Test-Path "$env:RUNNER_TEMP\cf.out") { $log += (Get-Content "$env:RUNNER_TEMP\cf.out" -Raw -ErrorAction SilentlyContinue) }
-            $matches = [regex]::Matches($log, 'https://[a-z0-9-]+\.trycloudflare\.com')
-            foreach ($m in $matches) {
+            $found = [regex]::Matches($log, 'https://[a-z0-9-]+\.trycloudflare\.com')
+            foreach ($m in $found) {
               if ($m.Value -notmatch '://api\.') { $tunnelUrl = $m.Value }
             }
             if ($tunnelUrl) { break }
