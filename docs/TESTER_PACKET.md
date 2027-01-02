@@ -1,6 +1,8 @@
 # LifeStudio v0.1.0 — tester packet
 
-Status (2027-01-02): **manual Windows/macOS GUI and real-key gates are still pending.**
+Status (2027-01-02): **manual Windows/macOS GUI and packaged-app gates are still pending.**
+The live frontend license flow has passed with a real test-purchase key via Playwright
+(see section 6), but the installed desktop app still needs the manual checks below.
 The GitHub-hosted CI smoke tests only install/launch/uninstall the packages and check
 bundle metadata; they do not replace these checks. No physical or cloud Windows/macOS
 tester has run this packet yet.
@@ -216,9 +218,12 @@ PLAYWRIGHT_MODULE=/path/to/playwright/index.mjs \
 
 Optional: set `LIFESTUDIO_REFUNDED_KEY` to a refunded/revoked test-purchase key to check
 that activation is rejected. The script prints a masked key only and never writes the key
-to disk. As of 2027-01-02 the live invalid-key dry run passed and the full flow passed in a
-local mock-endpoint harness; the **real-key** portion has not been run because no real
-test-purchase key has been obtained yet.
+to disk. As of 2027-01-02 the live invalid-key dry run passed, and a real test-purchase
+key passed the full live flow against the Gumroad product (activation, rechecks, 13-day
+grace, 15-day lockout, recovery, deactivation; optional refunded-key check skipped). That
+was the configured web frontend in Chromium with a simulated Tauri flag, **not** the
+installed Windows/macOS app; the manual packaged-app gates in this packet are still
+pending.
 
 ## 7. What to send back
 

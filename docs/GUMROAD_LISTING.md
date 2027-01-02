@@ -144,7 +144,11 @@ listing gallery.
 - License block: rich-content page **Start here** contains the Gumroad `licenseKey` block.
   An invalid-key probe against `POST /v2/licenses/verify` with this product ID returned
   Gumroad's 404 `"That license does not exist for the provided product."` A real
-  purchase-key activation has not been tested yet; see
+  test-purchase key activated successfully in the live frontend flow on 2027-01-02
+  (Playwright against live Gumroad with a simulated Tauri flag; activation, rechecks,
+  13-day offline grace, 15-day lockout, recovery, and two-tap deactivation all passed; the
+  key is not stored in this repo). Packaged desktop-app activation remains a manual gate.
+  References:
   [Gumroad Help — Testing a purchase](https://gumroad.com/help/article/62-testing-a-purchase)
   (logged-in creator test purchase needs no payment method; 100%-off code fallback) and
   [License keys](https://gumroad.com/help/article/76-license-keys).

@@ -3,7 +3,7 @@
 ## Goal
 Sell "pay once, lifetime access, all platforms (Win/macOS/Android+iOS via App Store unlocked by same key), $29, roll-over into future years, public repo". Launch at $0 cost first (unsigned builds).
 
-## STATUS — LIFESTUDIO v0.1.0 LAUNCHED ON GITHUB + GUMROAD; REAL WINDOWS/macOS GUI & REAL-KEY GATES PENDING (2027-01-02)
+## STATUS — LIFESTUDIO v0.1.0 LAUNCHED ON GITHUB + GUMROAD; REAL WINDOWS/macOS GUI & PACKAGED-APP GATES PENDING (2027-01-02)
 
 ### Zero-cost follow-up checks (2027-01-02, latest work)
 - **Missing-Gumroad-variables guard exercised at runtime.** Temporary public throwaway repo
@@ -30,18 +30,27 @@ Sell "pay once, lifetime access, all platforms (Win/macOS/Android+iOS via App St
   `LIFESTUDIO_LICENSE_KEY` env (never hardcoded/logged), runs configured web frontend with
   simulated Tauri flag against live Gumroad: invalid key, activation, increment flags/uses
   count, settings, planner-edit persistence, 13-day grace, 15-day lockout, online recovery,
-  two-tap deactivation keeping planner data, optional refunded key. Dry run 2027-01-02
-  without key on configured build: live invalid-key preflight PASS, live-key portion SKIP
-  exit 0 (`/tmp/opencode/live-license-dryrun.log`). Local mock-endpoint harness ALL PASS
-  (`/tmp/opencode/live-license-mocktest3.log`) — not a live-key result; real-key run
-  pending a real Gumroad test-purchase key.
+  two-tap deactivation keeping planner data, optional refunded key. Results 2027-01-02:
+  - Dry run without key on configured build: live invalid-key preflight PASS, live-key
+    portion SKIP exit 0 (`/tmp/opencode/live-license-dryrun.log`).
+  - Local mock-endpoint harness ALL PASS (`/tmp/opencode/live-license-mocktest3.log`) —
+    not a live-key result.
+  - **Real Gumroad test-purchase key live run: ALL PASS**
+    (`/tmp/opencode/live-license-real.log`): activation succeeded; rechecks used
+    `increment_uses_count=false` and did not change `uses`; planner edit persisted without
+    key in planner data; 13-day offline grace active; 15-day offline lockout; online
+    recovery unlocked without incrementing uses; two-tap deactivation cleared activation
+    and preserved planner data. Key passed only via env, masked output, never written to
+    repo; optional refunded-key check skipped (no refunded test key). This is the live
+    frontend flow with simulated Tauri, not the packaged Windows/macOS GUI.
 - Docs updated: `docs/DESKTOP_RELEASE_CHECKLIST.md` (zero-cost checks, guard checkbox,
-  support record, tester packet), `docs/GUMROAD_LISTING.md` (support/license help refs,
-  tester pending wording), `docs/TESTER_PACKET.md`, `README.md`, `NOTES.md`, this file.
+  support record, tester packet, live-key run), `docs/GUMROAD_LISTING.md` (support/license
+  help refs, live-key result, tester pending wording), `docs/TESTER_PACKET.md`, `README.md`,
+  `NOTES.md`, this file.
 - Still pending: real Windows/macOS GUI/runtime gates (physical hardware or genuine cloud
   VM, actual environment recorded): SmartScreen/Gatekeeper, clean-PC WebView2 bootstrap,
   notification permission/toasts, tray/close-to-tray/Quit, native save dialog, packaged CSP,
-  real Gumroad purchase-key activation/offline-grace/deactivation, update-feed
+  packaged-app real-key activation/offline-grace/deactivation GUI, update-feed
   click-through; no Windows/macOS tester or cloud VM used yet. Owner to decide
   Gumroad support inbox (fallback vs dedicated alias). Android/iOS packaging + native
   reminders, phone↔laptop sync, external calendar sync, and dynamic year rollover remain
@@ -507,10 +516,10 @@ Sell "pay once, lifetime access, all platforms (Win/macOS/Android+iOS via App St
    `docs/DESKTOP_RELEASE_CHECKLIST.md` against the released `v0.1.0` installers
    (https://github.com/univrzz4789-stack/lifestudio/releases/tag/v0.1.0) and a real
    Gumroad purchase key; record pass/fail in the sign-off section.
-2. Obtain one real Gumroad test-purchase license key (logged-in creator test purchase or
-   100%-off fallback — never the owner's own card), then run
-   `scripts/verify-live-license.mjs` with `LIFESTUDIO_LICENSE_KEY` on a configured preview
-   and complete the packaged-app license gate.
+2. Packaged-app license gate: the owner's real test-purchase key passed the live frontend
+   Playwright flow on 2027-01-02; reuse that key privately (never commit it) when the
+   tester exercises activation/offline-grace/deactivation in the installed Windows/macOS
+   apps.
 3. Owner: check the Gumroad Settings → Support inbox directly (the API exposes no
    `support_email` field; Help article 352 says a blank field falls back to the account
    login email, which exists). Set a dedicated alias if preferred; the public wording

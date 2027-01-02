@@ -210,17 +210,29 @@ dialogs, or real Gumroad keys.
   fallback inbox is acceptable or set a dedicated alias. The user-facing wording remains
   the generic "reply to your Gumroad receipt email" (no dedicated inbox/SLA claimed), so
   `START_HERE.md` and the shipped PDF are unchanged.
-- **Real-key Playwright script prepared.** `scripts/verify-live-license.mjs` reads
-  `LIFESTUDIO_LICENSE_KEY` from the environment (never hardcoded or printed; masked output
-  only), runs the configured web frontend with a simulated Tauri flag against the live
-  Gumroad API, and covers invalid-key rejection, activation, increment flags/uses count,
-  settings display, planner-edit persistence, 13-day offline grace, 15-day lockout, online
-  recovery, two-tap deactivation preserving planner data, and optional refunded-key
-  rejection. Dry run 2027-01-02 without a key against a configured build (real product
-  values): live invalid-key rejection passed and the live-key section **skipped cleanly
-  with exit 0** (`/tmp/opencode/live-license-dryrun.log`). The full flow passed in a local
-  mock-endpoint harness (`/tmp/opencode/live-license-mocktest3.log`), which is **not** a
-  live-key result; the real-key run is pending a real test-purchase key.
+- **Real-key Playwright script + live run passed.** `scripts/verify-live-license.mjs`
+  reads `LIFESTUDIO_LICENSE_KEY` from the environment (never hardcoded or printed; masked
+  output only), runs the configured web frontend with a simulated Tauri flag against the
+  live Gumroad API, and covers invalid-key rejection, activation, increment flags/uses
+  count, settings display, planner-edit persistence, 13-day offline grace, 15-day lockout,
+  online recovery, two-tap deactivation preserving planner data, and optional refunded-key
+  rejection. Results on 2027-01-02:
+  - Dry run without a key against a configured build (real product values): live
+    invalid-key rejection passed and the live-key section **skipped cleanly with exit 0**
+    (`/tmp/opencode/live-license-dryrun.log`).
+  - **Real test-purchase key run against the live Gumroad product: ALL PASS**
+    (`/tmp/opencode/live-license-real.log`). Activation succeeded with
+    `increment_uses_count=true`; Settings showed Licensed/masked key/buyer email; manual
+    rechecks sent `increment_uses_count=false` and did **not** increment `uses`; a planner
+    edit persisted and the license key was absent from planner data; 13 days offline stayed
+    active, 15 days offline locked with the grace-expiry message, and reconnecting unlocked
+    with `increment_uses_count=false`; two-tap deactivation cleared activation while
+    preserving planner data. The key was passed only via env, masked in output, never
+    written to the repo; the optional refunded-key check was skipped (no refunded test
+    key). This verifies the live frontend license flow, not the packaged Windows/macOS GUI.
+  - The same script flow also previously passed against a local mock-endpoint harness
+    (`/tmp/opencode/live-license-mocktest3.log`); that harness result is not a live-key
+    result.
 - **Tester packet created.** [`TESTER_PACKET.md`](TESTER_PACKET.md) covers download URLs and
   SHA-256 checksums, environment/evidence fields, SmartScreen/Gatekeeper steps, real test
   key acquisition/privacy (creator test purchase or 100%-off fallback; never owner's card),
@@ -362,16 +374,19 @@ hardware or a cloud VM.
 - macOS result: CI packaging smoke test PASS (2027-01-02); real macOS GUI/install/
   Gatekeeper/reminder/tray/license gates pending
 - Automated follow-up: missing-variables guard failure path PASS in temporary repo run
-  53243684211 (repo deleted afterwards); live invalid-key preflight PASS and live-key
-  script skipped cleanly without a key (local mock harness ALL PASS; not a real-key run).
+  53243684211 (repo deleted afterwards); live invalid-key preflight PASS without a key;
+  real test-purchase-key Playwright run against live Gumroad ALL PASS (activation,
+  recheck uses count, 13-day grace, 15-day lockout, recovery, deactivation; not a packaged
+  Windows/macOS GUI run).
 - CI workflow runs (Windows / macOS / publish+feed):
   - Build: https://github.com/univrzz4789-stack/lifestudio/actions/runs/53169335954
     (attempt 2 success — Desktop windows, Desktop macos, Draft release)
   - Update feed: https://github.com/univrzz4789-stack/lifestudio/actions/runs/53237512807
     (success)
 - Known issues accepted for launch: unsigned/not-notarized installers (SmartScreen /
-  Gatekeeper warnings documented); real Windows/macOS GUI and real Gumroad purchase-key
-  activation/offline-grace/update-click-through gates still pending; Gumroad Support email
+  Gatekeeper warnings documented); real Windows/macOS GUI and packaged-app purchase-key
+  activation/offline-grace/update-click-through gates still pending (live frontend
+  license flow passed with a real test-purchase key via Playwright); Gumroad Support email
   setting is not exposed by the API (receipt replies fall back to the account login email
   when blank per Gumroad Help article 352 — owner to confirm fallback inbox or set a
   dedicated alias), and support wording remains the generic Gumroad receipt-reply wording

@@ -266,24 +266,28 @@ carried over.
     activation, increment flags/uses count, 13-day grace, 15-day lockout, recovery,
     deactivation, optional refunded key). Dry run without key passed live invalid-key
     preflight and skipped cleanly; full flow passed against local mock endpoint (not a
-    live-key result). Real-key run pending real test-purchase key.
+    live-key result); **real Gumroad test-purchase key live run ALL PASS** (activation,
+    non-incrementing rechecks, planner-edit persistence, 13-day grace, 15-day lockout,
+    online recovery, two-tap deactivation; refunded-key check skipped). Key passed only via
+    env, masked output, never written to the repo. This is the live frontend flow with a
+    simulated Tauri flag, not the packaged desktop app.
 - Still unverified: real Windows/macOS GUI/runtime gates in
   `docs/DESKTOP_RELEASE_CHECKLIST.md` (SmartScreen/Gatekeeper, clean-PC WebView2,
-  notifications/tray/close-to-tray, native save dialog, packaged CSP, real purchase-key
-  activation/offline grace/update click-through). Packaging smoke tests cover mechanics
-  only; no physical or cloud Windows/macOS environment has been used yet.
+  notifications/tray/close-to-tray, native save dialog, packaged CSP, packaged-app
+  purchase-key activation/offline grace, update click-through). Packaging smoke tests cover
+  mechanics only; no physical or cloud Windows/macOS environment has been used yet.
 
 ## Not done / next
 
-- License flow verified against mocked Gumroad responses (Playwright), the live product's
-  invalid-key rejection, and the prepared live-key script dry run; still needs one real
-  purchase key against the live Gumroad product (`LIFESTUDIO_LICENSE_KEY=... node
-  scripts/verify-live-license.mjs` on a configured preview).
+- Live frontend license flow is verified (Playwright against live Gumroad): invalid-key
+  rejection, and a real test-purchase key passed activation, non-incrementing rechecks,
+  13-day grace, 15-day lockout, online recovery, and two-tap deactivation. Payload
+  packaging/app installation is still unverified for the desktop app.
 - Real Windows/macOS GUI behavior needs a tester run on the released installers using
   `docs/TESTER_PACKET.md`: SmartScreen/Gatekeeper dialogs, CSP in the packaged webview,
   native backup save dialog, opener links, icons, notification toasts/tray/close-to-tray,
-  and real Gumroad license activation. Physical hardware or a genuine Windows/macOS cloud
-  VM is acceptable; record the actual environment.
+  and packaged-app Gumroad license activation. Physical hardware or a genuine
+  Windows/macOS cloud VM is acceptable; record the actual environment.
 - No local laptop/PC is available in this workspace, so GUI checks cannot be completed
   here; have a real Windows/macOS tester (or cloud VM) run the packet before broad
   promotion. Owner also to decide Gumroad support inbox (account-email fallback vs
