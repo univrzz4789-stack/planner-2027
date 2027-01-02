@@ -1,0 +1,10 @@
+{
+  "version": "0.1.0",
+  "releasedAt": "2027-01-02",
+  "notes": "A new version of LifeStudio is available. Open Settings → About & updates for the download link.",
+  "gumroad": "https://builtbyjo.gumroad.com/l/lifestudio",
+  "downloads": {
+    "windows": "https://github.com/univrzz4789-stack/lifestudio/releases/download/v0.1.0/LifeStudio-0.1.0-windows-x64-setup.exe",
+    "macos": "https://github.com/univrzz4789-stack/lifestudio/releases/download/v0.1.0/LifeStudio-0.1.0-macos-universal.dmg"
+  }
+}
