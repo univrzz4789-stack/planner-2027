@@ -137,6 +137,10 @@ systems.
     version `11.0`, icon, `Architectures: x86_64 arm64`, launch and single-instance
     handoff (`macOS DMG smoke test PASS`); artifact `desktop-macos` (9,511,004-byte zip)
     downloaded and checksum-verified locally.
+  - Both build jobs passed `Check release configuration` with the Gumroad repo Variables
+    configured (no `License gate off` warning) and logged the auto-derived update-feed URL
+    `https://raw.githubusercontent.com/univrzz4789-stack/lifestudio/update-feed/latest.json`,
+    so the released installers are gated builds.
   - **Draft release** — created release `507161413` with 5 assets (three installers,
     combined `SHA256SUMS.txt`, `latest.json`); all assets downloaded and verified against
     `SHA256SUMS.txt`. Release published 2027-01-02T02:43:59Z; public download URLs were
@@ -310,8 +314,9 @@ build**, not `npm run dev`, on real Windows and macOS hardware.
   purchase-key activation/offline-grace/update-click-through gates still pending; support
   wording is the generic Gumroad receipt-reply wording with no dedicated inbox/SLA;
   Android/iOS packaging and native reminders, phone↔laptop sync, external calendar sync,
-  and dynamic year rollover deferred; GitHub Actions Node 20 deprecation notices
-  non-blocking.
+  and dynamic year rollover deferred; GitHub Actions Node 20 deprecation notices and the
+  Tauri warning that bundle id `com.lifestudio.app` ends with `.app` are non-blocking
+  (identifier kept stable to avoid changing app identity/data paths).
 - Release tag / workflow run: `v0.1.0` at
   `c62ae57c1345d93307df1060f309a2e11f7e18b0`; build run 53169335954 (attempt 2);
   update-feed run 53237512807; release

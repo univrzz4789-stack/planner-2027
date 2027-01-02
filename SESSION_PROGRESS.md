@@ -21,6 +21,10 @@ Sell "pay once, lifetime access, all platforms (Win/macOS/Android+iOS via App St
   - Desktop (macos): universal DMG 9,558,683 bytes; DMG smoke test PASS (bundle id,
     version 0.1.0, min macOS 11.0, icon, arm64 + x86_64, single-instance); artifact
     `desktop-macos` 9,511,004 bytes.
+  - Both build jobs passed `Check release configuration` with Gumroad repo Variables
+    configured (no `License gate off` warning) and logged the default update-feed URL, so
+    the released installers are gated builds. Non-blocking Tauri warning: bundle id
+    `com.lifestudio.app` ends with `.app`; kept stable as the agreed identifier.
   - Draft release `507161413` created with three installers, combined `SHA256SUMS.txt`,
     and `latest.json`; all assets downloaded and checksum-verified:
     - exe `bd1093815d4874c6afbe2951a1c8419c036b8a07915a6fe3874186c9d1d0122b`
