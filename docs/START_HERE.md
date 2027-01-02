@@ -3,8 +3,8 @@
 A calm, local-first desktop planner and tracker. Everything you plan stays on your
 computer: no account, no cloud sync, and no calendar access.
 
-> **Draft for the desktop release.** Final support wording and Gumroad links should be
-> confirmed before publishing this as the Start Here PDF.
+Your download and license key live in your Gumroad receipt and library:
+https://builtbyjo.gumroad.com/l/lifestudio
 
 The **v0.1.0 release** ships the Windows and macOS desktop apps. Android and iOS apps
 are planned for later releases, and the same license key will unlock them when they
@@ -15,7 +15,7 @@ arrive.
 ### Windows 10 / 11 (64-bit)
 
 1. Download the Windows installer from your Gumroad receipt/library:
-   `LifeStudio-<version>-windows-x64-setup.exe` (or the `.msi` if you prefer).
+   `LifeStudio-0.1.0-windows-x64-setup.exe` (or the `.msi` if you prefer).
 2. Run the installer. Because the app is not code-signed yet, Windows SmartScreen may
    show **"Windows protected your PC"**. Click **More info → Run anyway**, then finish
    the installer. The installer includes the WebView2 bootstrapper and may need an
@@ -27,7 +27,7 @@ administrator password.
 
 ### macOS 11 Big Sur or later (Apple Silicon and Intel)
 
-1. Download `LifeStudio-<version>-macos-universal.dmg`.
+1. Download `LifeStudio-0.1.0-macos-universal.dmg`.
 2. Open the DMG and drag **LifeStudio** into **Applications**.
 3. The first time, right-click **LifeStudio** in Applications and choose **Open**, or
    go to **System Settings → Privacy & Security** and click **Open Anyway**. The app is

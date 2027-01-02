@@ -1,11 +1,12 @@
 # Desktop release verification checklist
 
 Use this checklist to gate the first Windows/macOS desktop release (`v0.1.0`). Automated
-checks ran on Linux in this workspace. The pre-rebrand release candidate also passed
-real-OS installer smoke tests on GitHub-hosted Windows/macOS runners (2027-01-01), but
-those old-brand runs and artifacts were deleted and are superseded by the LifeStudio
-rebrand candidate below. Physical Windows/macOS GUI checks still need a human/tester
-against the LifeStudio workflow artifacts.
+checks ran on Linux in this workspace. The LifeStudio release candidate passed real-OS
+installer smoke tests on GitHub-hosted Windows/macOS runners (2027-01-02), and its
+artifacts were downloaded and checksum-verified, attached to the live Gumroad product,
+and published in the GitHub release. Physical Windows/macOS GUI checks still need a
+human/tester against the released installers; packaging smoke tests do not click through
+the GUI.
 
 ## Release candidate identity
 
@@ -31,13 +32,14 @@ Record for each candidate:
 
 | Field | Value |
 | --- | --- |
-| Commit | Pending LifeStudio rebrand commit (old pre-rebrand CI candidate was `0638212`) |
-| Build date | Pending LifeStudio CI run (2027-01-01) |
-| Windows SHA-256 (exe / msi) | Pending LifeStudio CI run |
-| macOS SHA-256 (dmg) | Pending LifeStudio CI run |
-| License product configured? | Yes — Gumroad draft product ID `o5ODooMqubZOQuKcTHTiZA==`, permalink `lifestudio`, URL `https://builtbyjo.gumroad.com/l/lifestudio` (repo Actions Variables set; product unpublished) |
-| Update feed URL configured? | Auto-derived default: `https://raw.githubusercontent.com/univrzz4789-stack/lifestudio/update-feed/latest.json` |
-| CI workflow run URL | Pending LifeStudio tagged run |
+| Commit | `c62ae57c1345d93307df1060f309a2e11f7e18b0` (`Rebrand to LifeStudio`) |
+| Build date | 2027-01-02 (build run started 2027-01-01 16:56 UTC, completed 2027-01-02 02:40 UTC; release published 2027-01-02 02:43:59 UTC) |
+| Windows SHA-256 (exe / msi) | `bd1093815d4874c6afbe2951a1c8419c036b8a07915a6fe3874186c9d1d0122b` / `e291d27c3547170319323ecad30f50755027959d8113158ff347c39c1c3d8eb2` |
+| macOS SHA-256 (dmg) | `080f06c7f06e1f14f6f8cf7be026b7a60f76eab5591edf9ae4d82304a185952d` |
+| License product configured? | Yes — Gumroad product ID `o5ODooMqubZOQuKcTHTiZA==`, permalink `lifestudio`, URL `https://builtbyjo.gumroad.com/l/lifestudio`; published 2027-01-02 with `licenseKey` block, 5 attached files, 11 covers, square thumbnail, `$29` one-time |
+| Update feed URL configured? | Auto-derived default: `https://raw.githubusercontent.com/univrzz4789-stack/lifestudio/update-feed/latest.json` (live) |
+| CI workflow run URL | Build: https://github.com/univrzz4789-stack/lifestudio/actions/runs/53169335954 (attempt 2 success); update-feed: https://github.com/univrzz4789-stack/lifestudio/actions/runs/53237512807 |
+| GitHub release | https://github.com/univrzz4789-stack/lifestudio/releases/tag/v0.1.0 (published 2027-01-02) |
 
 ### Superseded pre-rebrand run (historical reference only)
 
@@ -50,15 +52,15 @@ Record for each candidate:
   at `de5f776` produced the old-brand draft release `506649513` and tag `v0.1.0`.
 - On 2027-01-01 the old draft release and tag were deleted, the repository was renamed to
   `lifestudio`, the product/Gumroad identifiers were rebound to LifeStudio, and the
-  LifeStudio rebrand is being re-tagged as `v0.1.0` for fresh artifacts.
+  LifeStudio rebrand was re-tagged as `v0.1.0` for fresh artifacts.
 
 ## Automated gates — completed locally (Linux)
 
 Run from `/root/lock-in` on 2026-12-31 / 2027-01-01 (pre-rebrand) and re-run after the
-LifeStudio rebrand unless noted:
+LifeStudio rebrand; outputs below are the LifeStudio re-runs:
 
-- `npm run lint` — clean (re-run after rebrand).
-- `npm run build` — TypeScript + Vite production build clean (re-run after rebrand).
+- `npm run lint` — clean.
+- `npm run build` — TypeScript + Vite production build clean.
 - `phase1.mjs` — **161 checks, ALL PASS** (license/gate/backup/reminders/PWA/cache,
   including desktop-reminder simulation and license gate). LifeStudio rebrand re-run:
   output `/tmp/opencode/qa/phase1-lifestudio.txt`.
@@ -81,7 +83,7 @@ LifeStudio rebrand unless noted:
 - `pwa.mjs` — LifeStudio manifest name/short_name, icons, shortcuts, service worker cache
   `lifestudio-v5`, offline reload/navigation, theme/glass boot script, no console errors.
   ALL PASS. Output `/tmp/opencode/qa/pwa-lifestudio.txt`.
-- `cargo check` (in `src-tauri`) — clean (re-run after rebrand).
+- `cargo check` (in `src-tauri`) — clean.
 - Tauri debug build with single-instance plugin — `npx tauri build --debug --no-bundle
   --ci --config '{"build":{"beforeBuildCommand":""}}'` succeeded after running
   `npm run build` separately. (The CLI's own `beforeBuildCommand` spawn hit an
@@ -119,19 +121,40 @@ Note: local checks verify the web bundle, layout, Rust compilation, and a Linux 
 packaged-shell run. They do not replace running the installers on real Windows/macOS
 systems.
 
-## CI smoke tests — LifeStudio run pending / pre-rebrand run passed (2027-01-01)
+## CI smoke tests — LifeStudio run passed (2027-01-02)
 
-LifeStudio tagged/release CI results will be recorded here after the rebrand commit is
-pushed and `v0.1.0` is re-tagged. The pre-rebrand manual run (old 2027 Planner identity,
-old artifact names, old bundle id) passed on GitHub-hosted Windows/macOS runners:
-
-- **Desktop (windows)** — installed NSIS setup and MSI, verified launch and
-  second-instance handoff for each, uninstalled both (`Windows installer smoke test PASS`).
-- **Desktop (macos)** — mounted universal DMG, confirmed `Architectures: x86_64 arm64`
-  plus bundle metadata, verified launch and single-instance handoff
-  (`macOS DMG smoke test PASS`).
-- Those artifacts were **ungated test builds** because Gumroad Actions Variables were unset
-  at the time; they have been superseded and must not be distributed.
+- Tagged run [53169335954](https://github.com/univrzz4789-stack/lifestudio/actions/runs/53169335954)
+  at `c62ae57` (`v0.1.0`) completed **success** on attempt 2:
+  - Attempt 1: the Windows job succeeded, but the macOS job was cancelled before any
+    step ran (GitHub-hosted macOS runner allocation issue). `rerun-failed-jobs`
+    (attempt 2) ran macOS successfully.
+  - **Desktop (windows)** — built NSIS setup (4,997,668 bytes) + MSI (6,369,280 bytes);
+    silently installed both, verified launch and single-instance handoff for each, and
+    uninstalled both (`Windows installer smoke test PASS`); artifact
+    `desktop-windows` (11,029,370-byte zip) downloaded and checksum-verified locally.
+  - **Desktop (macos)** — built universal DMG (9,558,683 bytes); mounted the DMG,
+    confirmed bundle identifier `com.lifestudio.app`, version `0.1.0`, minimum system
+    version `11.0`, icon, `Architectures: x86_64 arm64`, launch and single-instance
+    handoff (`macOS DMG smoke test PASS`); artifact `desktop-macos` (9,511,004-byte zip)
+    downloaded and checksum-verified locally.
+  - **Draft release** — created release `507161413` with 5 assets (three installers,
+    combined `SHA256SUMS.txt`, `latest.json`); all assets downloaded and verified against
+    `SHA256SUMS.txt`. Release published 2027-01-02T02:43:59Z; public download URLs were
+    re-downloaded and their SHA-256 hashes match the local artifacts.
+  - **Publish update feed** — release-published run
+    [53237512807](https://github.com/univrzz4789-stack/lifestudio/actions/runs/53237512807)
+    succeeded: tag/version verification passed, `latest.json` was pushed to the orphan
+    `update-feed` branch, and
+    `https://raw.githubusercontent.com/univrzz4789-stack/lifestudio/update-feed/latest.json`
+    matches the release's `latest.json` (version `0.1.0`, `releasedAt` `2027-01-02`,
+    platform download URLs point at the `v0.1.0` release assets).
+  - Gumroad: the three installers, combined `SHA256SUMS.txt`, and
+    `LifeStudio-Start-Here.pdf` were uploaded to product `o5ODooMqubZOQuKcTHTiZA==`,
+    attached, re-downloaded from Gumroad signed URLs, and matched byte-for-byte by
+    SHA-256; the product was published at `$29` with 11 covers and a square thumbnail.
+- The pre-rebrand manual run (old 2027 Planner identity, old artifact names, old bundle id)
+  also passed on GitHub-hosted Windows/macOS runners, but was an ungated test build and is
+  superseded by the LifeStudio release above. Those old artifacts must not be distributed.
 
 `.github/workflows/release.yml` runs these checks after each desktop build:
 
@@ -149,10 +172,12 @@ process-level single-instance handoff. They do **not** click through the GUI or 
 SmartScreen/Gatekeeper dialogs, notification permission/toasts, tray clicks, native save
 dialogs, or real Gumroad keys.
 
-## Manual gates — required before publishing a release
+## Manual gates — still unverified (physical Windows/macOS hardware required)
 
-Mark each as Pass / Fail with notes. Test the **installed release build**, not `npm run
-dev`, on real Windows and macOS hardware.
+Status: **not yet run** — no physical Windows/macOS machine was available. The Gumroad
+product and GitHub release were published with these manual GUI/runtime checks explicitly
+recorded as pending. Mark each as Pass / Fail with notes. Test the **installed release
+build**, not `npm run dev`, on real Windows and macOS hardware.
 
 ### A. Install, launch, and remove
 
@@ -250,26 +275,45 @@ dev`, on real Windows and macOS hardware.
 - [x] Repo renamed public to GitHub: https://github.com/univrzz4789-stack/lifestudio.
 - [x] Actions Variables set for LifeStudio Gumroad product ID/permalink and product URL
       (`VITE_UPDATE_FEED_URL` optional; auto-derived when unset).
-- [ ] LifeStudio manual or tagged `workflow_dispatch` succeeds for Windows and macOS
-      artifacts, including both CI smoke tests.
+- [x] LifeStudio tagged workflow run succeeds for Windows and macOS artifacts, including
+      both CI smoke tests (run 53169335954 attempt 2: Windows first attempt, macOS rerun).
 - [ ] Tagged build fails clearly if no Gumroad product ID/permalink is configured (and
-      succeeds once configured).
-- [ ] Tagged build creates a draft release with the three LifeStudio installers,
+      succeeds once configured) — guard is in the workflow's `Check release configuration`
+      step, but the failure path was not executed with repo Actions Variables removed.
+- [x] Tagged build creates a draft release with the three LifeStudio installers,
       `SHA256SUMS.txt`, and `latest.json`.
-- [ ] Publishing the draft release runs `update-feed`, verifies tag matches
+- [x] Publishing the draft release runs `update-feed`, verifies tag matches
       `package.json`, and publishes `latest.json` to the orphan `update-feed` branch.
-- [ ] `latest.json` is fetchable at the default `VITE_UPDATE_FEED_URL` and installer
+- [x] `latest.json` is fetchable at the default `VITE_UPDATE_FEED_URL` and installer
       filenames match the download-link logic in `scripts/make-update-feed.mjs`.
-- [ ] Start Here/install guide published with the product, including unsigned install
+- [x] Start Here/install guide published with the product, including unsigned install
       warnings (SmartScreen / Gatekeeper) and tray/reminder behavior.
-- [ ] Gumroad product live at `$29` lifetime with downloads attached and listing copy/
-      screenshots from `/root/screenshots` (`docs/GUMROAD_LISTING.md`).
+- [x] Gumroad product live at `$29` lifetime with downloads attached and listing copy/
+      screenshots from `/root/screenshots` (`docs/GUMROAD_LISTING.md`): published
+      2027-01-02 at https://builtbyjo.gumroad.com/l/lifestudio with 5 byte-verified files,
+      11 covers, square thumbnail, and `licenseKey` rich-content block.
 
 ## Sign-off
 
-- Tester / date:
-- Windows result:
-- macOS result:
+- Tester / date: Not yet — no physical Windows/macOS tester available as of 2027-01-02
+- Windows result: CI packaging smoke test PASS (2027-01-02); physical GUI/install/
+  SmartScreen/reminder/tray/license gates pending
+- macOS result: CI packaging smoke test PASS (2027-01-02); physical GUI/install/
+  Gatekeeper/reminder/tray/license gates pending
 - CI workflow runs (Windows / macOS / publish+feed):
-- Known issues accepted for launch:
-- Release tag / workflow run:
+  - Build: https://github.com/univrzz4789-stack/lifestudio/actions/runs/53169335954
+    (attempt 2 success — Desktop windows, Desktop macos, Draft release)
+  - Update feed: https://github.com/univrzz4789-stack/lifestudio/actions/runs/53237512807
+    (success)
+- Known issues accepted for launch: unsigned/not-notarized installers (SmartScreen /
+  Gatekeeper warnings documented); physical Windows/macOS GUI and real Gumroad
+  purchase-key activation/offline-grace/update-click-through gates still pending; support
+  wording is the generic Gumroad receipt-reply wording with no dedicated inbox/SLA;
+  Android/iOS packaging and native reminders, phone↔laptop sync, external calendar sync,
+  and dynamic year rollover deferred; GitHub Actions Node 20 deprecation notices
+  non-blocking.
+- Release tag / workflow run: `v0.1.0` at
+  `c62ae57c1345d93307df1060f309a2e11f7e18b0`; build run 53169335954 (attempt 2);
+  update-feed run 53237512807; release
+  https://github.com/univrzz4789-stack/lifestudio/releases/tag/v0.1.0
+- Live Gumroad listing: https://builtbyjo.gumroad.com/l/lifestudio

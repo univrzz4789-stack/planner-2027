@@ -4,6 +4,11 @@ LifeStudio is a calm, glassy, local-first desktop planner and tracker for Window
 also installable as a PWA. Built from scratch with React 19, TypeScript, Vite, and Zustand,
 and packaged with Tauri v2.
 
+Available for Windows 10/11 and macOS 11+ at
+https://builtbyjo.gumroad.com/l/lifestudio ($29 one-time, lifetime access). Release
+installers, checksums, and update feed:
+https://github.com/univrzz4789-stack/lifestudio/releases/tag/v0.1.0.
+
 ## Run it
 
 ```bash
@@ -218,7 +223,7 @@ force-pushes `latest.json` to an orphan `update-feed` branch. Android/iOS packag
 deferred until after the desktop launch; the Android job was removed from this workflow
 (see *Deferred mobile packaging* below).
 
-Before the first release:
+Release setup (shipped for v0.1.0 on 2027-01-02; repeat for later versions):
 
 1. Push the repo to GitHub (public, so macOS minutes are free).
 2. In **Settings → Secrets and variables → Actions → Variables** add the build-time
@@ -265,16 +270,18 @@ Desktop release gates (local automated checks, CI smoke tests, and the manual
 Windows/macOS checklist) are tracked in
 [docs/DESKTOP_RELEASE_CHECKLIST.md](docs/DESKTOP_RELEASE_CHECKLIST.md). End-user
 install/activation/reminder instructions are in [docs/START_HERE.md](docs/START_HERE.md),
-and the Gumroad listing draft/screenshot order is in
-[docs/GUMROAD_LISTING.md](docs/GUMROAD_LISTING.md).
+and the Gumroad listing copy, live state, and screenshot order is in
+[docs/GUMROAD_LISTING.md](docs/GUMROAD_LISTING.md). The Store listing lives at
+https://builtbyjo.gumroad.com/l/lifestudio.
 
 ## Project map
 
 ```
 index.html                 app shell, PWA meta, pre-paint theme script
 public/                    icons, manifest.webmanifest, sw.js (offline cache)
-docs/START_HERE.md         end-user install, license, backup, and reminder guide (release draft)
-docs/GUMROAD_LISTING.md    Gumroad listing copy, screenshot order, and publishing checklist
+docs/START_HERE.md         end-user install, license, backup, and reminder guide
+docs/LifeStudio-Start-Here.pdf  four-page Start Here guide shipped with the Gumroad download
+docs/GUMROAD_LISTING.md    Gumroad listing copy, live state, screenshot order, and checklist
 docs/DESKTOP_RELEASE_CHECKLIST.md  local gates + CI smoke tests + manual Windows/macOS checklist
 docs/update-feed.example.json  example JSON served at VITE_UPDATE_FEED_URL
 scripts/make-update-feed.mjs   generates latest.json for a GitHub release (used by CI)

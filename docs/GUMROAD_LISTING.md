@@ -1,7 +1,9 @@
-# Gumroad listing draft — LifeStudio
+# Gumroad listing — LifeStudio
 
-> **Draft copy.** Confirm support wording and add the live Gumroad product URL/ID before
-> publishing. Pricing follows the existing plan: **$29 one-time, lifetime access**.
+> **Live listing (2027-01-02):** https://builtbyjo.gumroad.com/l/lifestudio
+> Product ID `o5ODooMqubZOQuKcTHTiZA==`, permalink `lifestudio`, price **$29 one-time,
+> lifetime access**. Installers, Start Here PDF, checksums, 11 gallery images, and square
+> thumbnail are attached.
 
 ## Product name
 
@@ -121,15 +123,43 @@ listing gallery.
 9. `lifestudio-1440x950/insights.png` — "What the last seven days add up to"
 10. `lifestudio-1440x950/settings.png` — "Appearance, reminders, backups, and license"
 
-## Publishing checklist (fill in before going live)
+## Live listing state (2027-01-02)
 
-- [ ] Gumroad product created with license keys enabled
-- [ ] Product ID / permalink pasted into repo Actions Variables
-      (`VITE_GUMROAD_PRODUCT_ID` or `VITE_GUMROAD_PRODUCT_PERMALINK`)
-- [ ] Product URL added as `VITE_GUMROAD_PRODUCT_URL`
+- Published: 2027-01-02; product page returns HTTP 200 with title **LifeStudio** and `$29`
+  price.
+- Price/currency: `2900` USD cents (`$29`), one-time (not a subscription/membership).
+- Category: `self-improvement/productivity` (`taxonomy_id: 85`); tags: `productivity`,
+  `planner`, `goals`, `habit-tracker`, `desktop-app`, `lifestudio`.
+- Attached files (5; each was downloaded back from Gumroad and matched byte-for-byte by
+  SHA-256 against the local/release artifacts):
+  - `LifeStudio-0.1.0-windows-x64-setup.exe` — 4,997,668 bytes
+  - `LifeStudio-0.1.0-windows-x64.msi` — 6,369,280 bytes
+  - `LifeStudio-0.1.0-macos-universal.dmg` — 9,558,683 bytes
+  - `LifeStudio-Start-Here.pdf` — 541,580 bytes (4 pages)
+  - `SHA256SUMS.txt` — 385 bytes (combined release checksums)
+- Covers: 11 images in order — LifeStudio cover art first, then the 10 refreshed 1440×950
+  LifeStudio screenshots (Dashboard, Today, Plan, Calendar, Goals, Habits, Trackers,
+  Reflect, Insights, Settings).
+- Thumbnail: 1000×1000 square JPEG (Gumroad-hosted).
+- License block: rich-content page **Start here** contains the Gumroad `licenseKey` block.
+  An invalid-key probe against `POST /v2/licenses/verify` with this product ID returned
+  Gumroad's 404 `"That license does not exist for the provided product."` A real
+  purchase-key activation has not been tested yet.
+
+## Publishing checklist (verified 2027-01-02)
+
+- [x] Gumroad product created with license keys enabled (`licenseKey` block on the
+      **Start here** page; invalid-key probe returns product-specific license error)
+- [x] Product ID / permalink pasted into repo Actions Variables
+      (`VITE_GUMROAD_PRODUCT_ID=o5ODooMqubZOQuKcTHTiZA==`,
+      `VITE_GUMROAD_PRODUCT_PERMALINK=lifestudio`)
+- [x] Product URL added as `VITE_GUMROAD_PRODUCT_URL`
+      (`https://builtbyjo.gumroad.com/l/lifestudio`)
 - [ ] A tester installs the release artifacts on Windows and macOS, activates a real
-      license key, sends a test reminder, and confirms tray/close-to-tray behavior
-- [ ] Installer files (`.exe`, `.msi`, `.dmg`), `SHA256SUMS.txt`, and the Start Here PDF
-      attached to the product
-- [ ] `docs/START_HERE.md` support wording and Gumroad links reviewed
-- [ ] Price confirmed at **$29 lifetime**
+      license key, sends a test reminder, and confirms tray/close-to-tray behavior —
+      **pending: no physical Windows/macOS tester available**
+- [x] Installer files (`.exe`, `.msi`, `.dmg`), `SHA256SUMS.txt`, and the Start Here PDF
+      attached to the product and verified by re-downloading from Gumroad
+- [x] `docs/START_HERE.md` support wording and Gumroad links reviewed (generic "reply to
+      your Gumroad receipt email" wording retained; no dedicated support inbox/SLA claimed)
+- [x] Price confirmed at **$29 lifetime**

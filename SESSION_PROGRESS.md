@@ -3,9 +3,82 @@
 ## Goal
 Sell "pay once, lifetime access, all platforms (Win/macOS/Android+iOS via App Store unlocked by same key), $29, roll-over into future years, public repo". Launch at $0 cost first (unsigned builds).
 
-## STATUS — LIFESTUDIO REBRAND COMPLETE LOCALLY; GUMROAD DRAFT REBRANDED; RE-TAGGING v0.1.0 FOR FRESH CI ARTIFACTS (2027-01-01)
+## STATUS — LIFESTUDIO v0.1.0 LAUNCHED ON GITHUB + GUMROAD; PHYSICAL GUI/LICENSE GATES PENDING (2027-01-02)
 
-### LifeStudio rebrand (2027-01-01, latest work)
+### LifeStudio v0.1.0 release + Gumroad publication (2027-01-02, latest work)
+- Rebrand commit `c62ae57c1345d93307df1060f309a2e11f7e18b0` pushed to `main`; tag `v0.1.0`
+  recreated at that commit and pushed. Local QA after rebrand: `phase1.mjs` 161/161 ALL
+  PASS, `calendar-sync.mjs`, `pages-align.mjs`, `desktop-audit.mjs`, `pwa.mjs` 12/12 ALL
+  PASS; `npm run lint`, `npm run build`, and `cargo check` clean (outputs under
+  `/tmp/opencode/qa/*-lifestudio.txt`).
+- Tagged CI run
+  [53169335954](https://github.com/univrzz4789-stack/lifestudio/actions/runs/53169335954)
+  completed **success** on attempt 2. Attempt 1: Desktop windows success; Desktop macos
+  cancelled before any step (GitHub-hosted macOS runner allocation). `rerun-failed-jobs`
+  (attempt 2) passed macOS and Draft release.
+  - Desktop (windows): NSIS setup 4,997,668 bytes + MSI 6,369,280 bytes; installer smoke
+    test PASS; artifact `desktop-windows` 11,029,370 bytes.
+  - Desktop (macos): universal DMG 9,558,683 bytes; DMG smoke test PASS (bundle id,
+    version 0.1.0, min macOS 11.0, icon, arm64 + x86_64, single-instance); artifact
+    `desktop-macos` 9,511,004 bytes.
+  - Draft release `507161413` created with three installers, combined `SHA256SUMS.txt`,
+    and `latest.json`; all assets downloaded and checksum-verified:
+    - exe `bd1093815d4874c6afbe2951a1c8419c036b8a07915a6fe3874186c9d1d0122b`
+    - msi `e291d27c3547170319323ecad30f50755027959d8113158ff347c39c1c3d8eb2`
+    - dmg `080f06c7f06e1f14f6f8cf7be026b7a60f76eab5591edf9ae4d82304a185952d`
+    - combined SHA256SUMS.txt `b2903bf0286eadde5006221bae72dd216c4b084699c21b5f21bf2971a01e807e`
+    - latest.json `b71c40311a3e737ebac886a6802eb935511913d10af7d198d564b6ce9138ba40`
+  - Draft release published 2027-01-02T02:43:59Z:
+    https://github.com/univrzz4789-stack/lifestudio/releases/tag/v0.1.0. The
+    release-published run
+    [53237512807](https://github.com/univrzz4789-stack/lifestudio/actions/runs/53237512807)
+    succeeded: tag matched package version, `latest.json` pushed to the orphan
+    `update-feed` branch, and the raw feed at
+    `https://raw.githubusercontent.com/univrzz4789-stack/lifestudio/update-feed/latest.json`
+    matches the release `latest.json`; public release asset URLs were re-downloaded and
+    hashes match.
+- Screenshots: all 10 pages recaptured at 1440×950 dark clear glass, 2027-01-01, into
+  `/root/screenshots/lifestudio-1440x950/` (zipped as
+  `/root/screenshots/lifestudio-screenshots.zip`, 14,464,624 bytes); page dims verified
+  (Settings scrolls, other desktop pages fit).
+- Start Here guide: `docs/START_HERE.md` finalized (draft note removed, version 0.1.0,
+  Gumroad link added); 4-page PDF `docs/LifeStudio-Start-Here.pdf` generated (541,580
+  bytes, SHA-256 `d5bc1e6274081a5db595a9dade34d263737ce8ecd42f1afc3ab0fce44980c3ae`).
+- Gumroad product `o5ODooMqubZOQuKcTHTiZA==` (builtbyjo_ account):
+  - Cover art + 10 screenshots imported from a temporary `product-media` branch raw URLs
+    (branch deleted afterwards): 11 covers in order (cover art first), main cover
+    `6abcc97f4344fe70308786ceb3baa9d2`; square 1000×1000 thumbnail attached.
+  - Files uploaded via presigned multipart flow (`/v2/files/presign` → local PUT →
+    `/v2/files/complete`) using a temporary `gumroad-upload-tmp` branch (deleted after
+    uploads; canonical URLs saved in `/root/release-artifacts-life/gumroad-files.json`):
+    `LifeStudio-0.1.0-windows-x64-setup.exe`, `LifeStudio-0.1.0-windows-x64.msi`,
+    `LifeStudio-0.1.0-macos-universal.dmg`, `LifeStudio-Start-Here.pdf`, `SHA256SUMS.txt`.
+    All 5 attached in one `PUT /v2/products/:id` (`files`); each was re-downloaded from its
+    Gumroad signed URL and matched byte-for-byte by SHA-256.
+  - Product published via `PUT /v2/products/:id/enable` (no warning); verified
+    `published: true`, `price: 2900`, permalink `lifestudio`, 5 files, 11 covers, square
+    thumbnail, `custom_summary`, tags, `taxonomy_id: 85`, and `licenseKey` preserved in the
+    **Start here** rich-content page. Public page
+    https://builtbyjo.gumroad.com/l/lifestudio returns HTTP 200 (title LifeStudio, `$29`).
+    An invalid-key probe against `/v2/licenses/verify` returned Gumroad 404 "That license
+    does not exist for the provided product."
+- Docs updated: `docs/START_HERE.md` + `docs/LifeStudio-Start-Here.pdf`,
+  `docs/DESKTOP_RELEASE_CHECKLIST.md` (CI/Gumroad/publication results + sign-off),
+  `docs/GUMROAD_LISTING.md` (live state + checklist), `README.md`, `NOTES.md`, this file.
+- Still blocked / unverified: physical Windows/macOS GUI and runtime gates
+  (SmartScreen/Gatekeeper, clean-PC WebView2 bootstrapper, notification permission/toasts,
+  tray/close-to-tray/Quit, native save dialog, packaged CSP, real Gumroad purchase-key
+  activation/offline grace/deactivation, update-feed click-through); no physical
+  Windows/macOS tester is available. Android/iOS packaging + native reminders,
+  phone↔laptop sync, external calendar sync, and dynamic year rollover remain deferred.
+  The tagged build's missing-Gumroad-credentials failure path was not exercised (the repo
+  Actions Variables were configured). Support wording remains generic ("reply to your
+  Gumroad receipt email"; no dedicated inbox/SLA claimed). GitHub Actions Node 20
+  deprecation notices remain non-blocking.
+
+## Previous status — LifeStudio rebrand complete locally (2027-01-01)
+
+### LifeStudio rebrand (2027-01-01)
 - Renamed the product from 2027 Planner to **LifeStudio** everywhere: app brand/logo
   (`src/assets/life-studio-mark.png` from the supplied `LifeStudio_Logo.zip`), document title,
   license gate/settings/about copy, reminders copy, backup filename
@@ -41,9 +114,10 @@ Sell "pay once, lifetime access, all platforms (Win/macOS/Android+iOS via App St
   https://builtbyjo.gumroad.com/l/lifestudio, $29, unpublished, category
   `self-improvement/productivity`, description/summary/tags updated, rich-content page
   `Start here` updated and `licenseKey` block preserved; still no files/covers/thumbnail.
-- Pending after this snapshot: commit/push rebrand, re-tag `v0.1.0` and wait for tagged
-  CI, verify new draft release assets/hashes, capture LifeStudio screenshots, generate Start
-  Here PDF, attach files/cover/thumbnail to Gumroad, publish product and release.
+- Pending after this snapshot (all completed 2027-01-02 — see latest status above):
+  commit/push rebrand, re-tag `v0.1.0` and wait for tagged CI, verify new draft release
+  assets/hashes, capture LifeStudio screenshots, generate Start Here PDF, attach
+  files/cover/thumbnail to Gumroad, publish product and release.
 
 
 ### Completed this session
@@ -380,10 +454,15 @@ Sell "pay once, lifetime access, all platforms (Win/macOS/Android+iOS via App St
 - `/tmp/opencode/qa/phase1.mjs` — extended QA (not in repo); `/tmp/opencode/qa/debug-reminders.mjs` — scratch debug (not needed).
 
 ## Next moves (in order)
-1. Real values: Gumroad product ID / permalink / URL → repo Actions Variables (or `.env.local` for local builds); do not invent them.
-2. Tag `v0.1.0` → verify tagged build + draft release assets (`SHA256SUMS.txt`, `latest.json`) → publish draft release to run `update-feed` and check the raw GitHub feed.
-3. Get a Windows/macOS tester to complete the manual gates in `docs/DESKTOP_RELEASE_CHECKLIST.md` against the draft-release installers (SmartScreen/Gatekeeper, WebView2, notifications/tray, native save dialog, real Gumroad activation).
-4. After desktop launch: mobile packaging/native reminders, year rollover, Start Here PDF, Gumroad listing links/screenshots. Consider bumping deprecated Node-20 GitHub Action majors in `release.yml`.
+1. Get a physical Windows/macOS tester to complete the manual gates in
+   `docs/DESKTOP_RELEASE_CHECKLIST.md` against the released `v0.1.0` installers
+   (https://github.com/univrzz4789-stack/lifestudio/releases/tag/v0.1.0) and a real
+   Gumroad purchase key; record pass/fail in the sign-off section.
+2. Fix any issues found and ship a patch release through the same tag → CI → draft
+   release → publish → `update-feed` workflow.
+3. After desktop launch stabilizes: mobile packaging/native reminders (Android release
+   keystore required), dynamic year rollover, and any deferred sync work. Consider bumping
+   deprecated Node-20 GitHub Action majors in `release.yml`.
 
 ## Environment notes
 - Preview: `npm run preview -- --host 0.0.0.0 --port 4173 --bypass-lock` (start when running QA; stopped after the 2027-01-01 checks).

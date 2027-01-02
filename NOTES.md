@@ -235,28 +235,46 @@ carried over.
   `tray-icon` feature on the `tauri` crate; `ReminderScheduler` also lives in Rust so the
   queue survives closing the window to the tray
 
+## Release status (2027-01-02)
+
+- LifeStudio v0.1.0 is live on GitHub
+  (https://github.com/univrzz4789-stack/lifestudio/releases/tag/v0.1.0) and Gumroad
+  (https://builtbyjo.gumroad.com/l/lifestudio, $29 lifetime). Tagged CI run 53169335954
+  passed Windows/macOS installer smoke tests and created the draft release; publishing it
+  ran update-feed run 53237512807, and the live feed at
+  https://raw.githubusercontent.com/univrzz4789-stack/lifestudio/update-feed/latest.json
+  matches the release `latest.json`.
+- Gumroad product `o5ODooMqubZOQuKcTHTiZA==` has 5 attached files (three installers,
+  `SHA256SUMS.txt`, 4-page `LifeStudio-Start-Here.pdf`; all re-downloaded from Gumroad
+  and SHA-256 verified), 11 covers, a 1000×1000 thumbnail, and the `licenseKey` block on
+  its **Start here** page. Public page returns 200; invalid-key probe returns Gumroad 404
+  "That license does not exist for the provided product."
+- Still unverified: physical Windows/macOS GUI/runtime gates in
+  `docs/DESKTOP_RELEASE_CHECKLIST.md` (SmartScreen/Gatekeeper, clean-PC WebView2,
+  notifications/tray/close-to-tray, native save dialog, packaged CSP, real purchase-key
+  activation/offline grace/update click-through). Packaging smoke tests cover mechanics
+  only; no local Windows/macOS machine was available.
+
 ## Not done / next
 
-- License flow verified against mocked Gumroad responses (Playwright); still needs one real
-  purchase key against a real Gumroad product
-- Rust compiles locally on Linux (`cargo check` + `cargo build` dev with WebKitGTK 2.52).
-  Real Windows/macOS GUI behavior still needs a human/tester run on the CI artifacts:
+- License flow verified against mocked Gumroad responses (Playwright) and the live
+  product's invalid-key rejection; still needs one real purchase key against the live
+  Gumroad product.
+- Real Windows/macOS GUI behavior needs a human/tester run on the released installers:
   SmartScreen/Gatekeeper dialogs, CSP in the packaged webview, native backup save dialog,
   opener links, icons, notification toasts/tray/close-to-tray, and real Gumroad license
-  activation. The release workflow now includes Windows/macOS installer smoke tests on
-  GitHub-hosted runners (silent install, launch, single-instance, uninstall, DMG metadata/
-  universal arches); those cover packaging mechanics, not GUI interaction.
+  activation.
 - No local laptop/PC is available in this workspace, so physical-hardware checks cannot
-  be completed here; recruit a beta tester with a Windows (and ideally macOS) machine
-  before charging, or clearly label the release as early/beta.
+  be completed here; have a Windows/macOS tester run the checklist before broad
+  promotion.
 - Android/iOS packaging and native reminder scheduling are deferred until after desktop
   launch; Android release signing (release keystore in GitHub Secrets + Gradle signing
   config) is required before shipping mobile builds.
-- Bundle identifier is `com.lifestudio.app`; keep it stable after release. Repo is pushed
-  to GitHub with Gumroad repo Variables configured
-  (`VITE_GUMROAD_PRODUCT_ID`/`VITE_GUMROAD_PRODUCT_PERMALINK`, `VITE_GUMROAD_PRODUCT_URL`).
+- Bundle identifier is `com.lifestudio.app`; keep it stable after release. Repo is live
+  with Gumroad repo Variables configured
+  (`VITE_GUMROAD_PRODUCT_ID`/`VITE_GUMROAD_PRODUCT_PERMALINK`, `VITE_GUMROAD_PRODUCT_URL`)
+  and the `update-feed` branch published.
 - Update feed notes in `latest.json` are a generic sentence for now; optionally feed
   release notes from the tag/commit or edit them.
 - Phone + laptop sync is deferred until there is budget for a sending domain/email service; external calendar sync (Google/Apple) is intentionally out of scope (the in-app Calendar is synced with Plan).
-- Dynamic year rollover still to do; also Start Here PDF (unsigned install warnings) and
-  Gumroad listing copy/screenshots.
+- Dynamic year rollover still to do.
