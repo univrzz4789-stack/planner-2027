@@ -1,0 +1,15 @@
+{
+  "provider": "GitHub Actions hosted runner",
+  "os": "Windows",
+  "caption": "Microsoft Windows Server 2025 Datacenter 10.0.26100 build 26100",
+  "version": "10.0.26100",
+  "build": "26100",
+  "arch": "AMD64",
+  "runner": "GitHub Actions 1000000039",
+  "url": "https://abstracts-exact-stevens-operational.trycloudflare.com/vnc.html?autoconnect=true&resize=remote",
+  "vnc_user": "",
+  "vnc_pass_cipher": "cqJp1j+vOkdRwI0DWdSJj5GZzrty4DWcJMnjbbXN9TITgaJ1ylIiInwCrCLCDz2BrsAtmqqlo6S8zEcG5uFg0LbJltcsS54iKfjjOGXLHzXkNVzHXHO+gUZCWtkHVzK7Ck2DAc/8AVYRGRMvrIcbQBJcVZE3BmBpJ19vQIyK6nAD+PMF3OyoBhcZAtAHpTI/08YbEaQCOwDilRvmPEWvflAoheOw5V2wtmz5uQvAVpVAxiMkKIYhJP8S/Q5CgwSZxeuVi14TafuKvfv6A3c3WGfqoQlfiorpNfDS65m6Ahr7658HKHwhVSsUJBR5ZNMMPJ3ASdCtfr4uIulCQkfBqA==",
+  "control_url": "https://cameras-sterling-seekers-carriers.trycloudflare.com",
+  "control_token_cipher": "k5/cZ/dToXVefKCW+RfvRjVwgQSFePt9lFXGHcKP/7G33FvgnVVfsYGs7DpxtH3QbRXjEv3rQ7zDiEpRslLRpr+slXf0f5zPp+48Zk1QHZ7+0nnEJvxA5wlKvjdSButyzR5ZJ6iTCssCsrcCgIx/mrBMt4yhAcZdAYO03Uq5NBwZzodOtsHGo9FHfGjhMILJwtxB4nBgKoq/9lKsz8sVoVCUv3+1XGm8uHL5bN0llx9uSME9NBvw31imEZrS5hWr+3qoFihrzaegpwaNDuzicvZk7Ez27oQPCf0TYJHATLWr2NQeSCJOzxerPZbMAqBeHYepBqIjYIZ/frRbXaNRgQ==",
+  "created": "2027-01-02T16:06:22Z"
+}
