@@ -249,24 +249,45 @@ carried over.
   and SHA-256 verified), 11 covers, a 1000×1000 thumbnail, and the `licenseKey` block on
   its **Start here** page. Public page returns 200; invalid-key probe returns Gumroad 404
   "That license does not exist for the provided product."
-- Still unverified: physical Windows/macOS GUI/runtime gates in
+- Zero-cost follow-ups (2027-01-02):
+  - Missing-variables release guard verified in temp repo run 53243684211 (no Actions
+    Variables): both Desktop jobs failed at `Check release configuration` with the
+    `License gate off` annotation, publish/feed skipped, 0 releases/artifacts; temp repo
+    deleted (404). Configured success side remains run 53169335954.
+  - Gumroad API exposes no `support_email` field (product `custom_receipt: null`, no
+    `custom_fields`); Help article 352 confirms receipt replies route to the Support email
+    setting or fall back to the account login email when blank. Dashboard field not
+    readable via API; owner still to confirm fallback inbox or set dedicated alias.
+    Generic "reply to your Gumroad receipt email" wording unchanged (PDF unchanged).
+  - Tester packet added at `docs/TESTER_PACKET.md` (checksums, environment/evidence fields,
+    real-key privacy, Windows/macOS run sheet, cloud-VM rules, optional script).
+  - `scripts/verify-live-license.mjs` added: reads `LIFESTUDIO_LICENSE_KEY` env, drives a
+    configured preview with simulated Tauri flag against live Gumroad (invalid key,
+    activation, increment flags/uses count, 13-day grace, 15-day lockout, recovery,
+    deactivation, optional refunded key). Dry run without key passed live invalid-key
+    preflight and skipped cleanly; full flow passed against local mock endpoint (not a
+    live-key result). Real-key run pending real test-purchase key.
+- Still unverified: real Windows/macOS GUI/runtime gates in
   `docs/DESKTOP_RELEASE_CHECKLIST.md` (SmartScreen/Gatekeeper, clean-PC WebView2,
   notifications/tray/close-to-tray, native save dialog, packaged CSP, real purchase-key
   activation/offline grace/update click-through). Packaging smoke tests cover mechanics
-  only; no local Windows/macOS machine was available.
+  only; no physical or cloud Windows/macOS environment has been used yet.
 
 ## Not done / next
 
-- License flow verified against mocked Gumroad responses (Playwright) and the live
-  product's invalid-key rejection; still needs one real purchase key against the live
-  Gumroad product.
-- Real Windows/macOS GUI behavior needs a human/tester run on the released installers:
-  SmartScreen/Gatekeeper dialogs, CSP in the packaged webview, native backup save dialog,
-  opener links, icons, notification toasts/tray/close-to-tray, and real Gumroad license
-  activation.
-- No local laptop/PC is available in this workspace, so physical-hardware checks cannot
-  be completed here; have a Windows/macOS tester run the checklist before broad
-  promotion.
+- License flow verified against mocked Gumroad responses (Playwright), the live product's
+  invalid-key rejection, and the prepared live-key script dry run; still needs one real
+  purchase key against the live Gumroad product (`LIFESTUDIO_LICENSE_KEY=... node
+  scripts/verify-live-license.mjs` on a configured preview).
+- Real Windows/macOS GUI behavior needs a tester run on the released installers using
+  `docs/TESTER_PACKET.md`: SmartScreen/Gatekeeper dialogs, CSP in the packaged webview,
+  native backup save dialog, opener links, icons, notification toasts/tray/close-to-tray,
+  and real Gumroad license activation. Physical hardware or a genuine Windows/macOS cloud
+  VM is acceptable; record the actual environment.
+- No local laptop/PC is available in this workspace, so GUI checks cannot be completed
+  here; have a real Windows/macOS tester (or cloud VM) run the packet before broad
+  promotion. Owner also to decide Gumroad support inbox (account-email fallback vs
+  dedicated alias).
 - Android/iOS packaging and native reminder scheduling are deferred until after desktop
   launch; Android release signing (release keystore in GitHub Secrets + Gradle signing
   config) is required before shipping mobile builds.

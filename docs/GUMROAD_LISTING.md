@@ -144,7 +144,18 @@ listing gallery.
 - License block: rich-content page **Start here** contains the Gumroad `licenseKey` block.
   An invalid-key probe against `POST /v2/licenses/verify` with this product ID returned
   Gumroad's 404 `"That license does not exist for the provided product."` A real
-  purchase-key activation has not been tested yet.
+  purchase-key activation has not been tested yet; see
+  [Gumroad Help — Testing a purchase](https://gumroad.com/help/article/62-testing-a-purchase)
+  (logged-in creator test purchase needs no payment method; 100%-off code fallback) and
+  [License keys](https://gumroad.com/help/article/76-license-keys).
+- Support setting: Gumroad Help
+  [Supporting your customers](https://gumroad.com/help/article/352-supporting-your-customers)
+  confirms receipt replies route to **Settings → Support → Email** and fall back to the
+  account login email when blank. Gumroad's API (`/v2/user`, product GET) exposes no
+  `support_email` field (`custom_receipt: null`, no `custom_fields`), so the dashboard field
+  itself cannot be read programmatically; the owner still needs to confirm the fallback
+  inbox is acceptable or set a dedicated support alias. The listing keeps the generic
+  "reply to your Gumroad receipt email" wording and claims no dedicated inbox/SLA.
 
 ## Publishing checklist (verified 2027-01-02)
 
@@ -155,11 +166,17 @@ listing gallery.
       `VITE_GUMROAD_PRODUCT_PERMALINK=lifestudio`)
 - [x] Product URL added as `VITE_GUMROAD_PRODUCT_URL`
       (`https://builtbyjo.gumroad.com/l/lifestudio`)
-- [ ] A tester installs the release artifacts on Windows and macOS, activates a real
-      license key, sends a test reminder, and confirms tray/close-to-tray behavior —
-      **pending: no physical Windows/macOS tester available**
+- [ ] A tester installs the release artifacts on a real Windows/macOS environment
+      (physical hardware or a genuine cloud VM; record actual environment), activates a
+      real test-purchase license key, sends a test reminder, and confirms tray/
+      close-to-tray behavior — **pending: no real Windows/macOS environment used yet; see
+      `docs/TESTER_PACKET.md`**
 - [x] Installer files (`.exe`, `.msi`, `.dmg`), `SHA256SUMS.txt`, and the Start Here PDF
       attached to the product and verified by re-downloading from Gumroad
 - [x] `docs/START_HERE.md` support wording and Gumroad links reviewed (generic "reply to
-      your Gumroad receipt email" wording retained; no dedicated support inbox/SLA claimed)
+      your Gumroad receipt email" wording retained; no dedicated support inbox/SLA claimed).
+      Gumroad Help article 352 confirms receipt replies route to the Support email setting
+      or the account login email fallback; the API cannot read the Support field, so the
+      owner still needs to confirm the fallback inbox or set a dedicated alias (the shipped
+      Start Here PDF is unchanged because the public wording is the same in either case)
 - [x] Price confirmed at **$29 lifetime**

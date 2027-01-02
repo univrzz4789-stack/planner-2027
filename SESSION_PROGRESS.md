@@ -3,9 +3,51 @@
 ## Goal
 Sell "pay once, lifetime access, all platforms (Win/macOS/Android+iOS via App Store unlocked by same key), $29, roll-over into future years, public repo". Launch at $0 cost first (unsigned builds).
 
-## STATUS — LIFESTUDIO v0.1.0 LAUNCHED ON GITHUB + GUMROAD; PHYSICAL GUI/LICENSE GATES PENDING (2027-01-02)
+## STATUS — LIFESTUDIO v0.1.0 LAUNCHED ON GITHUB + GUMROAD; REAL WINDOWS/macOS GUI & REAL-KEY GATES PENDING (2027-01-02)
 
-### LifeStudio v0.1.0 release + Gumroad publication (2027-01-02, latest work)
+### Zero-cost follow-up checks (2027-01-02, latest work)
+- **Missing-Gumroad-variables guard exercised at runtime.** Temporary public throwaway repo
+  `univrzz4789-stack/lifestudio-guard-path-test` (no Actions Variables) was pushed with
+  `main` + tag `v0.1.0` at `c62ae57`. Tagged run `53243684211`: `Version` passed; Desktop
+  (macos) and Desktop (windows) both failed at `Check release configuration` with the
+  `License gate off` annotation / `Set VITE_GUMROAD_PRODUCT_ID or ...` error after
+  `npm ci` + `npm run lint`; build/stage/checksum/smoke/upload skipped; `Draft release` and
+  `Publish update feed` skipped; 0 releases, 0 artifacts. Temp repo deleted (verify 404).
+  Local log `/tmp/opencode/guard-path-test.log`. Real repo/tag/Actions Variables untouched.
+- **Gumroad Support setting check (API-limited).** `GET /v2/user` and product GET expose
+  no `support_email`/support-contact field; product has `custom_receipt: null` and empty
+  `custom_fields`; account login email present (value not recorded in public repo). Per
+  Gumroad Help article 352, receipt replies route to Settings → Support → Email and fall
+  back to account login email when blank. Dashboard field can't be read via API; owner still
+  to confirm fallback inbox or set dedicated alias. Listing/guide wording stays generic
+  ("reply to your Gumroad receipt email"), no dedicated inbox/SLA; `START_HERE.md`/PDF
+  unchanged.
+- **Tester packet:** `docs/TESTER_PACKET.md` — exact release URLs + SHA-256s, environment/
+  evidence fields, SmartScreen/Gatekeeper steps, real test-key acquisition/privacy (creator
+  test purchase or 100%-off fallback; never owner's card), Windows/macOS run sheet, cloud
+  VM rules (record actual environment), optional live-license script.
+- **Real-key Playwright script:** `scripts/verify-live-license.mjs` reads
+  `LIFESTUDIO_LICENSE_KEY` env (never hardcoded/logged), runs configured web frontend with
+  simulated Tauri flag against live Gumroad: invalid key, activation, increment flags/uses
+  count, settings, planner-edit persistence, 13-day grace, 15-day lockout, online recovery,
+  two-tap deactivation keeping planner data, optional refunded key. Dry run 2027-01-02
+  without key on configured build: live invalid-key preflight PASS, live-key portion SKIP
+  exit 0 (`/tmp/opencode/live-license-dryrun.log`). Local mock-endpoint harness ALL PASS
+  (`/tmp/opencode/live-license-mocktest3.log`) — not a live-key result; real-key run
+  pending a real Gumroad test-purchase key.
+- Docs updated: `docs/DESKTOP_RELEASE_CHECKLIST.md` (zero-cost checks, guard checkbox,
+  support record, tester packet), `docs/GUMROAD_LISTING.md` (support/license help refs,
+  tester pending wording), `docs/TESTER_PACKET.md`, `README.md`, `NOTES.md`, this file.
+- Still pending: real Windows/macOS GUI/runtime gates (physical hardware or genuine cloud
+  VM, actual environment recorded): SmartScreen/Gatekeeper, clean-PC WebView2 bootstrap,
+  notification permission/toasts, tray/close-to-tray/Quit, native save dialog, packaged CSP,
+  real Gumroad purchase-key activation/offline-grace/deactivation, update-feed
+  click-through; no Windows/macOS tester or cloud VM used yet. Owner to decide
+  Gumroad support inbox (fallback vs dedicated alias). Android/iOS packaging + native
+  reminders, phone↔laptop sync, external calendar sync, and dynamic year rollover remain
+  deferred. GitHub Actions Node 20 notices remain non-blocking.
+
+### LifeStudio v0.1.0 release + Gumroad publication (2027-01-02)
 - Rebrand commit `c62ae57c1345d93307df1060f309a2e11f7e18b0` pushed to `main`; tag `v0.1.0`
   recreated at that commit and pushed. Local QA after rebrand: `phase1.mjs` 161/161 ALL
   PASS, `calendar-sync.mjs`, `pages-align.mjs`, `desktop-audit.mjs`, `pwa.mjs` 12/12 ALL
@@ -69,16 +111,18 @@ Sell "pay once, lifetime access, all platforms (Win/macOS/Android+iOS via App St
 - Docs updated: `docs/START_HERE.md` + `docs/LifeStudio-Start-Here.pdf`,
   `docs/DESKTOP_RELEASE_CHECKLIST.md` (CI/Gumroad/publication results + sign-off),
   `docs/GUMROAD_LISTING.md` (live state + checklist), `README.md`, `NOTES.md`, this file.
-- Still blocked / unverified: physical Windows/macOS GUI and runtime gates
+- Still blocked / unverified: real Windows/macOS GUI and runtime gates
   (SmartScreen/Gatekeeper, clean-PC WebView2 bootstrapper, notification permission/toasts,
   tray/close-to-tray/Quit, native save dialog, packaged CSP, real Gumroad purchase-key
-  activation/offline grace/deactivation, update-feed click-through); no physical
-  Windows/macOS tester is available. Android/iOS packaging + native reminders,
+  activation/offline grace/deactivation, update-feed click-through); no Windows/macOS
+  tester or cloud VM has been used yet. Android/iOS packaging + native reminders,
   phone↔laptop sync, external calendar sync, and dynamic year rollover remain deferred.
-  The tagged build's missing-Gumroad-credentials failure path was not exercised (the repo
-  Actions Variables were configured). Support wording remains generic ("reply to your
-  Gumroad receipt email"; no dedicated inbox/SLA claimed). GitHub Actions Node 20
-  deprecation notices remain non-blocking.
+  Follow-ups completed in the zero-cost section above: missing-Gumroad-variables failure
+  path verified in temporary repo run 53243684211; Gumroad Help article 352 confirms
+  receipt replies route to the Support email setting or account login email fallback (API
+  exposes no `support_email`, so owner to confirm fallback inbox/dedicated alias); support
+  wording remains generic ("reply to your Gumroad receipt email"; no dedicated inbox/SLA
+  claimed). GitHub Actions Node 20 deprecation notices remain non-blocking.
 
 ## Previous status — LifeStudio rebrand complete locally (2027-01-01)
 

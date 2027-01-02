@@ -4,9 +4,10 @@ Use this checklist to gate the first Windows/macOS desktop release (`v0.1.0`). A
 checks ran on Linux in this workspace. The LifeStudio release candidate passed real-OS
 installer smoke tests on GitHub-hosted Windows/macOS runners (2027-01-02), and its
 artifacts were downloaded and checksum-verified, attached to the live Gumroad product,
-and published in the GitHub release. Physical Windows/macOS GUI checks still need a
-human/tester against the released installers; packaging smoke tests do not click through
-the GUI.
+and published in the GitHub release. Real Windows/macOS GUI checks still need a
+tester (physical hardware or a genuine Windows/macOS cloud VM) against the released
+installers; packaging smoke tests do not click through the GUI. Use
+[`TESTER_PACKET.md`](TESTER_PACKET.md) for the manual run sheet and evidence fields.
 
 ## Release candidate identity
 
@@ -176,12 +177,64 @@ process-level single-instance handoff. They do **not** click through the GUI or 
 SmartScreen/Gatekeeper dialogs, notification permission/toasts, tray clicks, native save
 dialogs, or real Gumroad keys.
 
-## Manual gates — still unverified (physical Windows/macOS hardware required)
+## Zero-cost follow-up checks — completed (2027-01-02)
 
-Status: **not yet run** — no physical Windows/macOS machine was available. The Gumroad
-product and GitHub release were published with these manual GUI/runtime checks explicitly
-recorded as pending. Mark each as Pass / Fail with notes. Test the **installed release
-build**, not `npm run dev`, on real Windows and macOS hardware.
+- **Missing-credentials release guard exercised at runtime.** A temporary public throwaway
+  repo (`univrzz4789-stack/lifestudio-guard-path-test`) with no Actions Variables was
+  pushed with `main` and tag `v0.1.0` at `c62ae57`. Tagged run `53243684211`:
+  - `Version` succeeded; **Desktop (macos)** and **Desktop (windows)** both failed at
+    step 8 **Check release configuration** with the `License gate off` annotation and
+    `Set VITE_GUMROAD_PRODUCT_ID or VITE_GUMROAD_PRODUCT_PERMALINK (repo Variables) before
+    tagging a release.` after `npm ci` and `npm run lint` passed.
+  - Build, stage, checksum, smoke-test, and upload steps were skipped; `Draft release`
+    and `Publish update feed` were skipped; **0 releases and 0 Actions artifacts** were
+    created.
+  - The temporary repo was deleted and verified 404 afterwards (so its run URL is no
+    longer public). Local log: `/tmp/opencode/guard-path-test.log`. The configured success
+    side remains run `53169335954` above; the real repo, its tag, and its Actions Variables
+    were not modified.
+- **Live Gumroad/feed preflight checks.** `OPTIONS` and `POST` to
+  `https://api.gumroad.com/v2/licenses/verify` accept the packaged-app origin
+  (`access-control-allow-origin: *`), an invalid key returns Gumroad's 404 product-specific
+  message, the raw update feed returns `access-control-allow-origin: *`, and
+  `tauri.conf.json` CSP `connect-src` allows HTTPS + IPC. These confirm transport reachability
+  only, not a real-key activation.
+- **Gumroad Support setting check (API-limited).** Authenticated `GET /v2/user` and
+  `GET /v2/products/o5ODooMqubZOQuKcTHTiZA==` expose no `support_email` or support-contact
+  field; the product has `custom_receipt: null` and no `custom_fields`, and the account
+  login email exists (value deliberately not recorded in this public repo). Per Gumroad
+  Help [Supporting your customers](https://gumroad.com/help/article/352-supporting-your-customers),
+  receipt replies route to **Settings → Support → Email** and fall back to the account login
+  email when blank; product-specific support emails are also supported. The dashboard field
+  itself cannot be read through the API, so the owner still needs to confirm whether the
+  fallback inbox is acceptable or set a dedicated alias. The user-facing wording remains
+  the generic "reply to your Gumroad receipt email" (no dedicated inbox/SLA claimed), so
+  `START_HERE.md` and the shipped PDF are unchanged.
+- **Real-key Playwright script prepared.** `scripts/verify-live-license.mjs` reads
+  `LIFESTUDIO_LICENSE_KEY` from the environment (never hardcoded or printed; masked output
+  only), runs the configured web frontend with a simulated Tauri flag against the live
+  Gumroad API, and covers invalid-key rejection, activation, increment flags/uses count,
+  settings display, planner-edit persistence, 13-day offline grace, 15-day lockout, online
+  recovery, two-tap deactivation preserving planner data, and optional refunded-key
+  rejection. Dry run 2027-01-02 without a key against a configured build (real product
+  values): live invalid-key rejection passed and the live-key section **skipped cleanly
+  with exit 0** (`/tmp/opencode/live-license-dryrun.log`). The full flow passed in a local
+  mock-endpoint harness (`/tmp/opencode/live-license-mocktest3.log`), which is **not** a
+  live-key result; the real-key run is pending a real test-purchase key.
+- **Tester packet created.** [`TESTER_PACKET.md`](TESTER_PACKET.md) covers download URLs and
+  SHA-256 checksums, environment/evidence fields, SmartScreen/Gatekeeper steps, real test
+  key acquisition/privacy (creator test purchase or 100%-off fallback; never owner's card),
+  the Windows/macOS run sheet, cloud-VM rules (record actual environment), and the optional
+  live-license script.
+
+## Manual gates — still unverified (real Windows/macOS environment required)
+
+Status: **not yet run** — no real Windows/macOS environment (physical hardware or cloud VM)
+has been used yet. The Gumroad product and GitHub release were published with these manual
+GUI/runtime checks explicitly recorded as pending. Mark each as Pass / Fail with notes in
+[`TESTER_PACKET.md`](TESTER_PACKET.md). Test the **installed release build**, not
+`npm run dev`, on a real Windows or macOS system, and record whether it was physical
+hardware or a cloud VM.
 
 ### A. Install, launch, and remove
 
@@ -281,9 +334,12 @@ build**, not `npm run dev`, on real Windows and macOS hardware.
       (`VITE_UPDATE_FEED_URL` optional; auto-derived when unset).
 - [x] LifeStudio tagged workflow run succeeds for Windows and macOS artifacts, including
       both CI smoke tests (run 53169335954 attempt 2: Windows first attempt, macOS rerun).
-- [ ] Tagged build fails clearly if no Gumroad product ID/permalink is configured (and
-      succeeds once configured) — guard is in the workflow's `Check release configuration`
-      step, but the failure path was not executed with repo Actions Variables removed.
+- [x] Tagged build fails clearly if no Gumroad product ID/permalink is configured (and
+      succeeds once configured) — verified 2027-01-02: configured success path in tagged
+      run 53169335954; unconfigured failure path exercised in temporary throwaway repo run
+      53243684211 (no Actions Variables): both Desktop jobs failed at `Check release
+      configuration` with the `License gate off` annotation, publish jobs were skipped, and
+      0 releases/artifacts were created; temporary repo deleted afterwards.
 - [x] Tagged build creates a draft release with the three LifeStudio installers,
       `SHA256SUMS.txt`, and `latest.json`.
 - [x] Publishing the draft release runs `update-feed`, verifies tag matches
@@ -299,24 +355,31 @@ build**, not `npm run dev`, on real Windows and macOS hardware.
 
 ## Sign-off
 
-- Tester / date: Not yet — no physical Windows/macOS tester available as of 2027-01-02
-- Windows result: CI packaging smoke test PASS (2027-01-02); physical GUI/install/
+- Tester / date: Not yet — no real Windows/macOS tester or cloud VM used as of 2027-01-02;
+  packet ready at [`TESTER_PACKET.md`](TESTER_PACKET.md)
+- Windows result: CI packaging smoke test PASS (2027-01-02); real Windows GUI/install/
   SmartScreen/reminder/tray/license gates pending
-- macOS result: CI packaging smoke test PASS (2027-01-02); physical GUI/install/
+- macOS result: CI packaging smoke test PASS (2027-01-02); real macOS GUI/install/
   Gatekeeper/reminder/tray/license gates pending
+- Automated follow-up: missing-variables guard failure path PASS in temporary repo run
+  53243684211 (repo deleted afterwards); live invalid-key preflight PASS and live-key
+  script skipped cleanly without a key (local mock harness ALL PASS; not a real-key run).
 - CI workflow runs (Windows / macOS / publish+feed):
   - Build: https://github.com/univrzz4789-stack/lifestudio/actions/runs/53169335954
     (attempt 2 success — Desktop windows, Desktop macos, Draft release)
   - Update feed: https://github.com/univrzz4789-stack/lifestudio/actions/runs/53237512807
     (success)
 - Known issues accepted for launch: unsigned/not-notarized installers (SmartScreen /
-  Gatekeeper warnings documented); physical Windows/macOS GUI and real Gumroad
-  purchase-key activation/offline-grace/update-click-through gates still pending; support
-  wording is the generic Gumroad receipt-reply wording with no dedicated inbox/SLA;
-  Android/iOS packaging and native reminders, phone↔laptop sync, external calendar sync,
-  and dynamic year rollover deferred; GitHub Actions Node 20 deprecation notices and the
-  Tauri warning that bundle id `com.lifestudio.app` ends with `.app` are non-blocking
-  (identifier kept stable to avoid changing app identity/data paths).
+  Gatekeeper warnings documented); real Windows/macOS GUI and real Gumroad purchase-key
+  activation/offline-grace/update-click-through gates still pending; Gumroad Support email
+  setting is not exposed by the API (receipt replies fall back to the account login email
+  when blank per Gumroad Help article 352 — owner to confirm fallback inbox or set a
+  dedicated alias), and support wording remains the generic Gumroad receipt-reply wording
+  with no dedicated inbox/SLA; Android/iOS packaging and native reminders, phone↔laptop
+  sync, external calendar sync, and dynamic year rollover deferred; GitHub Actions Node 20
+  deprecation notices and the Tauri warning that bundle id `com.lifestudio.app` ends with
+  `.app` are non-blocking (identifier kept stable to avoid changing app identity/data
+  paths).
 - Release tag / workflow run: `v0.1.0` at
   `c62ae57c1345d93307df1060f309a2e11f7e18b0`; build run 53169335954 (attempt 2);
   update-feed run 53237512807; release

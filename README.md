@@ -115,7 +115,7 @@ How licensing behaves:
   is older than 24 hours it quietly re-checks on launch, focus, or reconnect. If the grace
   period runs out offline, the activation screen asks you to reconnect; planner data is
   left untouched.
-- **Settings → License** shows the masked key, masked email, last check, a manual
+- **Settings → License** shows the buyer email, masked key, last check, a manual
   "Check now", and a two-tap "Deactivate this device". Deactivating keeps all planner data.
 - **Settings → About & updates** shows the app version (`package.json` → injected as
   `__APP_VERSION__`) and "Check for updates". It fetches `VITE_UPDATE_FEED_URL` and compares
@@ -268,11 +268,19 @@ npm run build   # production build (runs tsc + vite build)
 
 Desktop release gates (local automated checks, CI smoke tests, and the manual
 Windows/macOS checklist) are tracked in
-[docs/DESKTOP_RELEASE_CHECKLIST.md](docs/DESKTOP_RELEASE_CHECKLIST.md). End-user
+[docs/DESKTOP_RELEASE_CHECKLIST.md](docs/DESKTOP_RELEASE_CHECKLIST.md); the manual run sheet
+and evidence fields for a physical or cloud-VM tester are in
+[docs/TESTER_PACKET.md](docs/TESTER_PACKET.md). End-user
 install/activation/reminder instructions are in [docs/START_HERE.md](docs/START_HERE.md),
 and the Gumroad listing copy, live state, and screenshot order is in
 [docs/GUMROAD_LISTING.md](docs/GUMROAD_LISTING.md). The Store listing lives at
 https://builtbyjo.gumroad.com/l/lifestudio.
+
+`scripts/verify-live-license.mjs` is an optional Playwright check for the live Gumroad
+license flow (activation, recheck uses count, 14-day offline grace boundary, recovery, and
+deactivation) against a configured web preview. It reads a real test key from
+`LIFESTUDIO_LICENSE_KEY`, never hardcodes or prints it, and skips cleanly when no key is
+set; it does not replace the packaged-app manual gates.
 
 ## Project map
 
@@ -283,11 +291,13 @@ docs/START_HERE.md         end-user install, license, backup, and reminder guide
 docs/LifeStudio-Start-Here.pdf  four-page Start Here guide shipped with the Gumroad download
 docs/GUMROAD_LISTING.md    Gumroad listing copy, live state, screenshot order, and checklist
 docs/DESKTOP_RELEASE_CHECKLIST.md  local gates + CI smoke tests + manual Windows/macOS checklist
+docs/TESTER_PACKET.md      manual Windows/macOS run sheet, checksums, evidence fields, cloud-VM rules
 docs/update-feed.example.json  example JSON served at VITE_UPDATE_FEED_URL
 scripts/make-update-feed.mjs   generates latest.json for a GitHub release (used by CI)
 scripts/make-checksums.mjs     writes SHA256SUMS.txt for staged release assets
 scripts/ci-smoke-windows.ps1   silent install/launch/single-instance/uninstall smoke test
 scripts/ci-smoke-macos.sh      DMG metadata/universal-binary/launch/single-instance smoke test
+scripts/verify-live-license.mjs optional real-key Playwright check of the live Gumroad license flow
 .github/workflows/release.yml  tag → Windows/macOS builds + smoke → draft release; publish → feed
 src-tauri/                 Tauri v2 shell: config, capabilities, Rust entry, icons (desktop + mobile)
 src/globals.d.ts           declares the build-time __APP_VERSION__ global
